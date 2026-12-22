@@ -1,0 +1,111 @@
+# All features
+
+Every tab has a **Choose what this tab shows** button at the top right. With it you can hide any part named here and bring it back later. Whole tabs can be moved or hidden with the arrows at the bottom of the side bar.
+
+- [Home](#-home) · [Disks](#-disks) · [Battery and electricity](#-battery-and-electricity) · [Network](#-network) · [Activity and History](#️-activity-and-history)
+- [Downloads](#️-downloads) · [Share](#-share) · [Life](#-life) · [Explore](#-explore)
+- [Security](#️-security) · [Cyber Lab](#-cyber-lab) · [Updates](#-updates) · [Satas Bar and look](#-satas-bar-and-look)
+
+## 🏠 Home
+
+- One line that says if everything is fine, and what is worth a look
+- Processor, memory and battery, live
+- Power modes, and a button that frees memory
+- Junk cleaner, uninstaller, programs that start with Windows, crash history
+- Every running app with its memory and processor use
+- All details about the PC: board, memory, graphics, Windows and more
+
+## 💽 Disks
+
+- Health in percent, with the reasons in plain words
+- Temperature, hours of use, how much was written in all
+- A history for every drive, also for the ones that are not plugged in now
+- Speed test, and which apps write the most
+- What fills the space, and a finder for files that are saved twice
+
+## 🔋 Battery and electricity
+
+On a laptop:
+
+- Real capacity compared with new, wear, full charges, how long it should still last
+- Watts in and out, live; time until full or empty
+- Every time you charged, and which apps use the battery most
+
+On any PC, also a desktop without a battery:
+
+- **What the electricity of the PC costs** today, this month, the whole month and a year
+- You type your own price for one kWh, or the total and the units of one bill. The currency sign comes from your Windows and can be changed
+- How much of your home's bill is this PC
+- Room for a monitor or other things on the same socket
+- A page about this PC: maker, model, processor, graphics, memory
+
+No PC measures its own wall socket. On battery the numbers are measured; plugged in, or on a desktop, they are a careful estimate, and Satas says so.
+
+## 📶 Network
+
+- Live speed, data used per app, per day and per Wi-Fi
+- Wi-Fi signal and safety, ping, speed test
+- Devices on your network
+- Who can see what about you online, encrypted DNS
+
+## ⏱️ Activity and History
+
+- Screen time per app and per hour, sittings, when the PC was on or asleep
+- How often keys and mouse buttons were pressed (numbers only, never what you type)
+- One page for every day, kept as long as you like
+
+## ⬇️ Downloads
+
+- Paste one link or many: video, music, pictures, playlists, files, magnet links and torrent files
+- Choose quality, only the sound, subtitles, or only a part of a video
+- Pause, continue, start later
+- Files from Telegram groups you are in, with your own account
+
+Download only what you are allowed to download.
+
+## 🔁 Share
+
+- Send and receive on the same Wi-Fi, also with phones that have LocalSend
+- Send to anyone with a short code (Wormhole)
+- A list of free VPNs
+- A history of what was sent, how much and how fast, USB drives too
+
+## 📝 Life
+
+Tasks with repeats, calendar and events, habits, notes, plans, budget, calories and medicine, gym, weight, BMI, exact age, ZIP and 7z with or without a password, files locked with AES-256.
+
+## 🧭 Explore
+
+- Bookmarks from your browsers, sorted into categories by themselves (you can turn that off)
+- **Edit categories**: add, rename, give them an icon and a colour, move, delete and bring back. A category you delete stays deleted
+- A check that shows which links work, moved or are dead
+- A big list of free websites, without torrent, pirate and crack sites
+
+## 🛡️ Security
+
+- Password vault and login codes (2FA), encrypted on this PC
+- Is this link safe? Was my password leaked?
+- Antivirus, firewall and Windows Update at one look
+- Who used the camera, microphone and location, and what starts with Windows
+
+## 🧪 Cyber Lab
+
+- About 30 safety checks, each explained, many with a one-click fix that can be undone
+- Wi-Fi guard: new devices, false routers and copies of your Wi-Fi
+- What is running, what starts by itself, who talks to the internet
+- Check a file, an e-mail, a website or your router
+- Bait files that warn early about ransomware
+- Short lessons with questions, cheat sheets, small helpers
+
+Scan and record only your own devices and networks.
+
+## 🔄 Updates
+
+Programs, Windows, drivers and the tools Satas uses, in one list. Update one, or everything.
+
+## 🍎 Satas Bar and look
+
+- A slim bar at the top of the screen with clock, calendar, sound, brightness and more. It is off at first
+- Colour themes, glass style, moving background, text size
+- A backup of everything Satas saved, in one locked file
+- Search with **Ctrl + K** opens any tab or tool
