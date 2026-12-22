@@ -1,0 +1,42 @@
+# Credits
+
+Satas is built on the work of many people who share it for free. Thank you!
+
+## Inside the app
+
+| Project | Used for | Licence |
+|:--|:--|:--|
+| [Flutter](https://github.com/flutter/flutter) and its packages | The app itself | BSD-3-Clause |
+| [fl_chart](https://github.com/imaNNeo/fl_chart) | Charts | MIT |
+
+The full licence texts are installed with the app, in `data\flutter_assets\NOTICES.Z`.
+
+## Fetched only when you need them
+
+These are **not** in the installer. Satas gets each one from its makers' own page when you use the part that needs it.
+
+| Project | Used for | Licence |
+|:--|:--|:--|
+| [yt-dlp](https://github.com/yt-dlp/yt-dlp) | Video and music downloads | Unlicense |
+| [FFmpeg](https://ffmpeg.org) ([these builds](https://github.com/yt-dlp/FFmpeg-Builds)) | Joining and converting video and sound | GPL |
+| [Deno](https://github.com/denoland/deno) | Needed for some video sites | MIT |
+| [aria2](https://github.com/aria2/aria2) | Torrents and big files | GPL-2.0 |
+| [tdl](https://github.com/iyear/tdl) | Telegram downloads with your own account | AGPL-3.0 |
+| [wormhole-william](https://github.com/psanford/wormhole-william) | Sending files with a code | MIT |
+| [7-Zip](https://github.com/ip7z/7zip) | ZIP and 7z with a password | LGPL-2.1 and others |
+| [smartmontools](https://github.com/smartmontools/smartmontools) | Health of drives behind USB | GPL-2.0 |
+
+## Works together with
+
+| Project | Used for | Licence |
+|:--|:--|:--|
+| [LocalSend](https://github.com/localsend/localsend) | Satas speaks the same language, so both can send files to each other | Apache-2.0 |
+| [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) | Processor heat, if you install it | MPL-2.0 |
+| [Nmap](https://nmap.org) and [Wireshark](https://www.wireshark.org) | Network lessons and scans, if you install them | their own licences |
+| [FMHY](https://fmhy.net) | The lists of free websites. Torrent, pirate and crack sites are left out | |
+
+Satas is not connected to, or approved by, any of these projects.
+
+## Made with AI
+
+The code of Satas was written with the help of AI.
