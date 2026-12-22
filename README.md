@@ -3,126 +3,127 @@
 </p>
 
 <p align="center">
-  <b>Version 1.26.22</b> &nbsp;·&nbsp; Windows 10 / 11, 64-bit &nbsp;·&nbsp; no account &nbsp;·&nbsp; no ads &nbsp;·&nbsp; no Satas server
+  <b>Version 1.26.23</b> &nbsp;·&nbsp; Windows 10 / 11, 64-bit &nbsp;·&nbsp; free &nbsp;·&nbsp; no account &nbsp;·&nbsp; no ads
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><b>⬇️ Download Satas-Setup-1.26.22.exe</b></a>
+  <a href="../../releases/latest"><b>⬇️ Download Satas</b></a>
+  &nbsp;·&nbsp; <a href="docs/INSTALL.md">How to install</a>
+  &nbsp;·&nbsp; <a href="docs/FEATURES.md">All features</a>
+  &nbsp;·&nbsp; <a href="docs/FAQ.md">Questions</a>
+  &nbsp;·&nbsp; <a href="PRIVACY.md">Privacy</a>
 </p>
 
 ---
 
-Satas is a desktop app that shows how your PC is doing and puts everyday tools in one place: drive health, battery, network, screen time, downloads, file sharing, notes and safety checks. The text in the app is simple English.
+## 💭 Why I made this
 
-This page holds only the installer. The source code is not published here.
+I got tired of two things.
+
+**First, trust.** For every small job there is some random app online: a video downloader, a battery checker, a disk checker, a file sender. Who made it? What does it do with my files? Most of the time I could not tell.
+
+**Second, one job = one app.** One app for the disk, one for the battery, one for downloads, one for notes, one for passwords… My PC was full of apps that each did a single thing.
+
+So I put everything I need into **one app** and called it **Satas**. One install, one look, and your data stays on your own PC. Now I am sharing it, because maybe you are tired of the same two things.
+
+> 🤖 **Yes, I made it with AI.** I am saying it myself, right here at the top. The idea, the choices and the testing are mine; the code was written with the help of AI, on top of good **open-source** projects. All of them are named, with thanks, in [CREDITS](CREDITS.md).
 
 ## ✨ What is inside
 
-| Area | What it does |
-|---|---|
-| 🏠 **Home** | Processor, memory, drive and network at a glance. Running apps, power modes, crash history, junk cleaner, uninstaller |
-| 💽 **Disks** | Health and temperature of SSDs and hard disks, with the reasons in plain words. History per drive, speed test, what fills the space, duplicate files |
-| 🔋 **Battery** | Real capacity, wear, charge history, which apps use it, and what the laptop's electricity costs in taka |
-| 📶 **Network** | Live speed, Wi-Fi details, ping, speed test, devices on your network, data used per app and per Wi-Fi, encrypted DNS |
-| ⏱️ **Activity & History** | Screen time per app, on / sleep times, a page for every day, number of clicks and key presses |
-| ⬇️ **Downloads** | Video, music and files through yt-dlp, big files and torrents through aria2, Telegram through tdl |
-| 🔁 **Share** | Send files nearby (works with LocalSend) or far away with a code (Magic Wormhole), VPN page |
-| 📝 **Life** | Tasks, calendar, notes, plans, budget, food and health, gym, weight, BMI, age, ZIP / 7z, DESCO and WZPDCL electricity bills |
-| 🧭 **Explore** | Your browser bookmarks and a big list of free, useful websites |
-| 🛡️ **Security & Cyber Lab** | Password vault, 2FA codes, link check, about 30 safety checks for Windows, Wi-Fi guard, who is on your Wi-Fi, short lessons |
-| 🔄 **Updates** | New versions of your programs, Windows and drivers in one list |
-| 🍎 **Satas Bar** | A slim menu bar at the top of the screen, if you want one (off at first) |
+| | What you can do with it | So you don't need a separate… |
+|:--|:--|:--|
+| 🏠 **Home** | See at one look if your PC is fine: speed, memory, drive, heat, internet. Close heavy apps, clean junk, remove programs you don't use | task manager, cleaner, uninstaller |
+| 💽 **Disks** | Find out if your SSD or hard disk is healthy **before** it dies. See its temperature, test its speed, find what eats your space and files you saved twice | disk health checker, space finder |
+| 🔋 **Battery & electricity** | Real battery health, charging history, which apps drain it. Type your own electricity price and see **what your PC costs** a day, a month and a year. Works in any currency, on laptops and desktops | battery checker, power calculator |
+| 📶 **Network** | Live internet speed, speed test, Wi-Fi quality, who is connected to your Wi-Fi, and which app is eating your data | speed test, data counter, Wi-Fi scanner |
+| ⏱️ **Activity & History** | How long you used the PC, which apps took your time, when it was on or asleep. Every day is kept, like a diary | screen time app |
+| ⬇️ **Downloads** | Paste a link and save videos, music, pictures, playlists, big files or torrents. Choose the quality, pause, continue later | video downloader, download manager |
+| 🔁 **Share** | Send files to a phone or PC beside you over Wi-Fi, or to anyone in the world with a short secret code | file sharing app |
+| 📝 **Life** | Tasks, calendar, notes, plans, budget, food and medicine, gym, weight, BMI, age, zip files, lock files with a password | notes, to-do, budget and zip apps |
+| 🧭 **Explore** | All your browser bookmarks sorted into categories, a check that tells which links are dead, and a big list of free, useful websites | bookmark manager |
+| 🛡️ **Security** | Keep passwords and login codes locked, check if a link is safe, see who used your camera or microphone | password manager, authenticator |
+| 🧪 **Cyber Lab** | A 30-point safety check of your PC with one-click fixes, a guard for your Wi-Fi, and short lessons to learn cyber security from zero | security scanner |
+| 🔄 **Updates** | Every program, Windows and driver that needs an update, in one list | updater |
+| 🍎 **Satas Bar** | A slim, pretty bar at the top of the screen, if you like that look (off at first) | menu bar app |
 
-## 📥 How to install
+Want every detail? Read [**All features**](docs/FEATURES.md).
 
-1. Open [**Releases**](../../releases/latest) and download `Satas-Setup-1.26.22.exe`.
-2. Run it. It installs for your own Windows account and needs no administrator.
-3. Windows will probably show a blue **"Windows protected your PC"** box. That is because the file is **not signed** with a paid certificate, so Windows does not know who made it. If you trust this page, press **More info → Run anyway**. If you are not sure, don't install it.
+## 🎛️ Make it yours
 
-### Check that your download is the real one
+- **Hide what you don't use.** Every tab has a button at the top right (<b>Choose what this tab shows</b>). Turn a part off, and turn it on again whenever you like. Nothing is deleted.
+- **Hide or move whole tabs** with the small arrows at the bottom of the side bar.
+- **Your own categories** in Explore: add, rename, change the icon, move, delete, bring back.
+- **Your own price and currency** for electricity.
+- Themes, glass style, text size and more in Settings.
 
-Open PowerShell in the download folder and run:
+<p align="center">
+  <img src="images/life.jpg" alt="The Life tab with its tools" width="49%">
+  <img src="images/explore.jpg" alt="The Explore tab with its categories" width="49%">
+</p>
+<p align="center">
+  <img src="images/electricity.jpg" alt="What the electricity of this PC costs" width="49%">
+  <img src="images/your-tabs.jpg" alt="Hiding and moving tabs" width="49%">
+</p>
+<p align="center"><sub>Real pictures of the app, filled with example data.</sub></p>
 
-```powershell
-Get-FileHash .\Satas-Setup-1.26.22.exe -Algorithm SHA256
-```
+## 📥 Install in one minute
 
-It must show exactly this:
+1. Open [**Releases**](../../releases/latest) and download `Satas-Setup-1.26.23.exe`.
+2. Run it. No administrator needed.
+3. Windows will probably show a blue **"Windows protected your PC"** box. That is because I have not bought a certificate to sign the file, so Windows does not know me. If you trust this page, press **More info → Run anyway**. If you are not sure, don't install it.
 
-```
-de36a6800f40bf100bc9448cb22735591e03e80f976aa873536c9d941ed2cd41
-```
+Want to be sure the file is really mine? [Compare its fingerprint](docs/INSTALL.md#check-that-your-download-is-the-real-one).
 
-## 🔒 What stays on your PC
+## 🔒 Your data stays with you
 
-- Everything Satas saves is in `%LOCALAPPDATA%\Satas` on your PC. There is no account and no Satas server.
-- Settings, notes, saved passwords and 2FA keys are encrypted with your Windows account (Windows DPAPI). History, such as screen time and Wi-Fi names, is in normal files in the same folder.
-- **Clicks and keys are counted as numbers only**: how many times each key or button was pressed, per day and hour. What you type, and in which order, is never saved.
+- Everything is saved in one folder **on your own PC**. There is no account and no Satas server.
+- Notes, passwords and login codes are encrypted.
+- Satas counts how often keys and buttons are pressed, **never what you type**.
+- Screen time and the Wi-Fi guard are on from the start. You can turn both off.
 
-**Satas goes online for:**
+What is saved, and when Satas goes online: [PRIVACY](PRIVACY.md).
 
-- what you open or press: downloads, link and website checks, speed test, public IP, bills, sharing, VPN list, link lists;
-- a check about once a day for new versions of the tools it has fetched (GitHub) and of your programs (Windows' own `winget`), and once a week for the link lists. The tools and link lists then update by themselves; you can turn that off in **Updates**.
+## 🧪 Tested?
 
-Those websites see your request, as they would in a browser.
-
-**Good to know before you start:**
-
-- Screen time recording starts with Windows and is **on** after the first start. Turn it off in **Activity**.
-- The Wi-Fi guard is on too. It only looks at your own network and warns you about new devices. Turn it off in **Cyber Lab**.
-
-## 🧰 Free tools Satas can fetch
-
-The installer does **not** contain these. Satas gets each one from its makers' official GitHub page when you set up the part that needs it. Thank you to everyone who makes them!
-
-| Tool | Used for | Licence |
-|---|---|---|
-| [yt-dlp](https://github.com/yt-dlp/yt-dlp) | Video and music downloads | Unlicense |
-| [FFmpeg](https://ffmpeg.org) ([yt-dlp's builds](https://github.com/yt-dlp/FFmpeg-Builds)) | Joining and converting video and sound | GPL |
-| [Deno](https://github.com/denoland/deno) | Needed by yt-dlp for YouTube | MIT |
-| [aria2](https://github.com/aria2/aria2) | Torrents and big files | GPL-2.0 |
-| [tdl](https://github.com/iyear/tdl) | Telegram downloads with your own account | AGPL-3.0 |
-| [wormhole-william](https://github.com/psanford/wormhole-william) | Sending files with a code | MIT |
-| [7-Zip](https://github.com/ip7z/7zip) | ZIP / 7z with a password | LGPL-2.1 and others |
-| [smartmontools](https://github.com/smartmontools/smartmontools) | Health of drives behind USB | GPL-2.0 |
-
-Satas also works with [Nmap](https://nmap.org), [Wireshark](https://www.wireshark.org) and [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) if you have them. The website lists in Explore come from [FMHY](https://fmhy.net); torrent, pirate and crack sites are left out. Satas is made with [Flutter](https://flutter.dev). It is not connected to any of these projects.
-
-## 🧪 What has not been tested yet
-
-Satas is a one-person project and has been tried on **one Windows 11 laptop**. Windows 10 has not been tried. These parts are built but not tested for real:
-
-- Telegram sign-in
-- connecting to a free VPN
-- LocalSend with a real phone
-- counting files copied to USB
-- some USB and older drives
-- brightness keys in the click counter
-- installing updates from the Updates tab
-- the duplicate finder on screen
-- changing the DNS server, and the one-click fixes in the safety check
-- WZPDCL with a real bill
+Yes. I have checked its features myself, on **my own Windows 11 laptop**. That is one PC. I could not try Windows 10, a desktop PC or every brand of drive, so something may look or work differently on yours. If you find a problem, [tell me](../../issues/new/choose) so I can look at it.
 
 Satas is given as it is, without any guarantee. Keep a backup of important files, as you should with any program.
 
-## 🙏 Please use it fairly
+## 🧰 What it is built with
 
-Download only what you are allowed to download. Scan only your own network and devices.
+Satas stands on free, open-source work:
 
-## 🗑️ How to remove it
+- **The app itself:** [Flutter](https://flutter.dev)
+- **Downloads:** [yt-dlp](https://github.com/yt-dlp/yt-dlp), [FFmpeg](https://ffmpeg.org), [Deno](https://github.com/denoland/deno), [aria2](https://github.com/aria2/aria2), [tdl](https://github.com/iyear/tdl)
+- **Sharing:** the [LocalSend](https://localsend.org) way of sending, [wormhole-william](https://github.com/psanford/wormhole-william)
+- **Files and drives:** [7-Zip](https://github.com/ip7z/7zip), [smartmontools](https://github.com/smartmontools/smartmontools)
+- **Works together with:** [Nmap](https://nmap.org), [Wireshark](https://www.wireshark.org), [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor)
+- **Website lists:** [FMHY](https://fmhy.net), without the torrent, pirate and crack sites
 
-1. In Satas, open **Settings** and turn off *Keep disk history when Satas is closed* and *Satas Bar*.
-2. To delete your data too, press **Settings → Delete all Satas data**.
-3. Remove **Satas** in Windows Settings → Apps.
+These tools are **not** inside the installer. Satas gets one from its makers' own page only when you use the part that needs it. What each one does, and its licence: [CREDITS](CREDITS.md). Satas is not connected to any of these projects. A big thank you to everyone who makes them! 🙏
 
-Without step 2, your data stays in `%LOCALAPPDATA%\Satas`, so a later install finds it again.
+## 📂 What is in this repository
+
+| | |
+|:--|:--|
+| [docs/FEATURES.md](docs/FEATURES.md) | Every tab, in detail |
+| [docs/INSTALL.md](docs/INSTALL.md) | Install, check, update and remove |
+| [docs/FAQ.md](docs/FAQ.md) | Questions and answers |
+| [PRIVACY.md](PRIVACY.md) | What is saved, and when Satas goes online |
+| [CREDITS.md](CREDITS.md) | The open-source projects behind it |
+| [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
+| [SECURITY.md](SECURITY.md) | How to report a security problem |
+| [checksums.txt](checksums.txt) | Fingerprint of the installer |
+
+The app is in [Releases](../../releases/latest). The source code is not published here.
 
 ---
 
 ## 🇧🇩 বাংলায় সংক্ষেপে
 
-**Satas** একটা Windows অ্যাপ। এক জায়গায় দেখা যায় ডিস্কের স্বাস্থ্য, ব্যাটারি, নেটওয়ার্ক, স্ক্রিন টাইম; সাথে আছে ডাউনলোড, ফাইল শেয়ার, নোট, পাসওয়ার্ড আর নিরাপত্তা পরীক্ষা।
+অনলাইনের সব অ্যাপ বিশ্বাস করা যায় না, আবার একেকটা কাজের জন্য একেকটা অ্যাপ রাখতে হয়। তাই সব কাজ এক জায়গায় এনে **Satas** বানিয়েছি: ডিস্কের স্বাস্থ্য, ব্যাটারি, বিদ্যুৎ খরচ, নেটওয়ার্ক, স্ক্রিন টাইম, ডাউনলোড, ফাইল শেয়ার, নোট, পাসওয়ার্ড আর নিরাপত্তা।
 
-- **ইনস্টল:** [Releases](../../releases/latest) থেকে `Satas-Setup-1.26.22.exe` নামিয়ে চালান। ফাইলটা সাইন করা নয়, তাই Windows নীল সতর্কবার্তা দেখাতে পারে। বিশ্বাস করলে **More info → Run anyway** চাপুন।
-- **আপনার তথ্য:** সব আপনার PC-তেই থাকে। কোনো অ্যাকাউন্ট বা Satas সার্ভার নেই। কী-বোর্ডের শুধু সংখ্যা গোনা হয়, কী লিখছেন তা কখনো সেভ হয় না।
-- **মনে রাখবেন:** স্ক্রিন টাইম রেকর্ড শুরু থেকেই চালু থাকে; **Activity** থেকে বন্ধ করা যায়।
+- **AI দিয়ে বানানো:** আইডিয়া, সিদ্ধান্ত আর পরীক্ষা আমার; কোড লেখা হয়েছে AI-এর সাহায্যে, ওপেন সোর্স রিসোর্স ব্যবহার করে।
+- **ইনস্টল:** [Releases](../../releases/latest) থেকে `Satas-Setup-1.26.23.exe` নামিয়ে চালান। ফাইলটা সাইন করা নয়, তাই Windows নীল সতর্কবার্তা দেখাতে পারে। বিশ্বাস করলে **More info → Run anyway** চাপুন।
+- **আপনার তথ্য:** সব আপনার PC-তেই থাকে। কোনো অ্যাকাউন্ট বা Satas সার্ভার নেই। কী লিখছেন তা কখনো সেভ হয় না, শুধু কতবার চাপলেন তা গোনা হয়।
+- **নিজের মতো সাজান:** যে ট্যাব বা অংশ লাগে না তা লুকিয়ে রাখুন, পরে আবার ফিরিয়ে আনুন।
