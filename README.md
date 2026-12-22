@@ -18,6 +18,7 @@
   <img src="https://img.shields.io/badge/Dart-96%25-0175C2?logo=dart&logoColor=white" alt="Dart 96%">
   <img src="https://img.shields.io/badge/C%2B%2B-3%25-00599C?logo=cplusplus&logoColor=white" alt="C++ 3%">
   <img src="https://img.shields.io/badge/Made%20with-Flutter-02569B?logo=flutter&logoColor=white" alt="Made with Flutter">
+  <a href="LICENSE.md"><img src="https://img.shields.io/badge/Licence-PolyForm%20Noncommercial-2EA44F" alt="Licence: PolyForm Noncommercial"></a>
 </p>
 
 ---
@@ -109,6 +110,19 @@ Satas stands on free, open-source work:
 
 These tools are **not** inside the installer. Satas gets one from its makers' own page only when you use the part that needs it. What each one does, and its licence: [CREDITS](CREDITS.md). Satas is not connected to any of these projects. A big thank you to everyone who makes them! 🙏
 
+## 📜 Licence: free to use, not for sale
+
+| ✅ You may | ❌ You may not |
+|:--|:--|
+| Use Satas for yourself, at school, in a charity or in a public office | Sell Satas, or a version of it that you changed |
+| Read the code and learn from it | Put Satas, or a part of it, into something you sell |
+| Change it and make your own version | Use it to make money or to run a business |
+| Share it for free, together with [the licence](LICENSE.md) and my name | Take my name off it |
+
+These are the main points. The exact rules are in the [PolyForm Noncommercial License 1.0.0](LICENSE.md), and those are the ones that count.
+
+The code is open for everyone to read, change and share. But because selling is not allowed, Satas is not "open source" in the strict sense of the word. The projects Satas is built with, and the FMHY website lists, are not mine, so this licence does not cover them.
+
 ## 📂 What is in this repository
 
 | | |
@@ -118,6 +132,7 @@ These tools are **not** inside the installer. Satas gets one from its makers' ow
 | [docs/INSTALL.md](docs/INSTALL.md) | Install, check, update and remove |
 | [docs/FAQ.md](docs/FAQ.md) | Questions and answers |
 | [PRIVACY.md](PRIVACY.md) | What is saved, and when Satas goes online |
+| [LICENSE.md](LICENSE.md) | What you may do with Satas, and what not |
 | [CREDITS.md](CREDITS.md) | The open-source projects behind it |
 | [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
 | [SECURITY.md](SECURITY.md) | How to report a security problem |
