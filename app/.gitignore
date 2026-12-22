@@ -54,3 +54,9 @@ app.*.map.json
 *.keystore
 key.properties
 .env
+
+# Signing keys never belong here
+*.pfx
+*.p12
+*.pvk
+*.spc

@@ -27,6 +27,11 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 CloseApplications=force
 RestartApplications=no
+; installer\release.ps1 turns this on. Without a certificate the setup file is made as before, unsigned.
+#ifdef Sign
+SignTool=satas
+SignedUninstaller=yes
+#endif
 
 [Tasks]
 Name: "desktopicon"; Description: "Make a desktop shortcut"; GroupDescription: "Shortcuts:"

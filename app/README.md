@@ -30,6 +30,16 @@ flutter build windows --release
 
 The app is then in `build\windows\x64\runner\Release`. For a setup file, run `ISCC.exe installer\satas.iss` with [Inno Setup 6](https://jrsoftware.org/isinfo.php).
 
+### Sign it
+
+A digital signature tells Windows who made the file and that nobody changed it. It needs a code signing certificate from a company Windows trusts; one you make yourself does not count on other PCs. With the certificate in the Windows certificate store, this builds, signs and checks everything:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File installer\release.ps1 -Thumbprint YOUR_CERTIFICATE_THUMBPRINT
+```
+
+Without `-Thumbprint` it lists the certificates it can find. Never put a certificate file or its password in this folder.
+
 The tests write settings, so give them an empty data folder first:
 
 ```powershell
