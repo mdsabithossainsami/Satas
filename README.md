@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="images/banner.svg" alt="Satas for Windows and Linux" width="100%">
+  <img src="images/banner.svg" alt="Satas for Windows, Linux and Android" width="100%">
 </p>
 
 <p align="center">
-  <b>Version 1.26.23</b> &nbsp;·&nbsp; Windows 10 / 11 and Linux, 64-bit &nbsp;·&nbsp; free &nbsp;·&nbsp; no account &nbsp;·&nbsp; no ads
+  <b>Version 1.26.23</b> &nbsp;·&nbsp; Windows 10 / 11, Linux and Android &nbsp;·&nbsp; free &nbsp;·&nbsp; no account &nbsp;·&nbsp; no ads
 </p>
 
 <p align="center">
@@ -31,7 +31,7 @@ I got tired of two things.
 
 **Second, one job = one app.** One app for the disk, one for the battery, one for downloads, one for notes, one for passwords… My PC was full of apps that each did a single thing.
 
-So I put everything I need into **one app** and called it **Satas**. One install, one look, and your data stays on your own PC. Now I am sharing it, because maybe you are tired of the same two things. The whole source code is here too ([Windows](app), [Linux](app-linux)), so you don't have to take my word for it.
+So I put everything I need into **one app** and called it **Satas**. One install, one look, and your data stays on your own PC. Now I am sharing it, because maybe you are tired of the same two things. The whole source code is here too ([Windows](app), [Linux](app-linux), [Android](app-android)), so you don't have to take my word for it.
 
 > 🤖 **Yes, I made it with AI.** I am saying it myself, right here at the top. The idea, the choices and the testing are mine; the code was written with the help of AI, on top of good **open-source** projects. All of them are named, with thanks, in [CREDITS](CREDITS.md).
 
@@ -43,9 +43,9 @@ Satas is not only one app. It is a small **ecosystem**: the same look, the same 
 |:--|:--|:--|
 | 🪟 **Satas for Windows** | Windows 10 and 11, 64-bit | [Setup file (`.exe`)](#-windows-10--11) |
 | 🐧 **Satas for Linux** | Ubuntu, Mint, Debian, Fedora, Arch, openSUSE and more, 64-bit | [One file (`.AppImage`)](#-linux) |
-| 🤖 **Satas for Android** | Android phones | **Coming soon** |
+| 🤖 **Satas for Android** | Phones with Android 7 or newer | [App file (`.apk`)](#-android-7-or-newer) |
 
-They work **together** too: send photos and files from one device to another over your own Wi-Fi, without a cable, an account or a cloud. A phone can already join in with the free [LocalSend](https://localsend.org) app. And each Satas also works alone, so take only what you need.
+They work **together** too: send photos and files from one device to another over your own Wi-Fi, without a cable, an account or a cloud. Any other phone can join in with the free [LocalSend](https://localsend.org) app. And each Satas also works alone, so take only what you need.
 
 ## ✨ What is inside
 
@@ -66,6 +66,22 @@ They work **together** too: send photos and files from one device to another ove
 | 🍎 **Satas Bar** | A slim, pretty bar at the top of the screen, if you like that look (Windows only, off at first) | menu bar app |
 
 Want every detail? Read [**All features**](docs/FEATURES.md). A few things work only on Windows: [what is different on Linux](docs/FEATURES.md#-what-is-different-on-linux).
+
+## 📱 Satas on your phone
+
+The Android version is an app of its own, made for a phone: one app instead of ten small ones. [Everything it can do](docs/FEATURES.md#-satas-on-android).
+
+| | What you can do with it |
+|:--|:--|
+| ⬇️ **Downloader** | Share a link to Satas and save the video, the music or the picture. Choose the quality, the language and subtitles |
+| 🎵 **YT Music** | Find a song, play it, keep it on the phone, read the lyrics |
+| 📊 **Activity & data** | Screen time, unlocks, which app uses your data, a warning before your data pack is empty |
+| 🔋 **Battery & storage** | Charging, health and heat; what fills the phone, and files you saved twice |
+| 📶 **Network** | Speed test, who is on your Wi-Fi, Wi-Fi history, ad-blocking DNS, your own WireGuard VPN |
+| 🔐 **Private things** | Secure Folder for photos and files, passwords, login codes, a lock for Satas, a photo of who typed a wrong PIN |
+| 🛡️ **Safety** | Is this link, QR code or APK safe? Which apps used the camera or microphone? Block an app from the internet |
+| 📝 **Life & study** | Calendar, habits, notes, budget, food, gym, weight; class routine, exams and CGPA; scan paper to PDF or Word |
+| 🔁 **Share** | Send files to a PC or phone beside you, also to Satas on the PC |
 
 ## 🎛️ Make it yours
 
@@ -107,13 +123,23 @@ It does not start? Take `Satas-1.26.23-linux-x64.tar.gz` instead: [how to](docs/
   <img src="images/linux.jpg" alt="Satas on Linux" width="70%">
 </p>
 
+### 📱 Android 7 or newer
+
+1. On the phone, open [**Releases**](../../releases/latest) and download `Satas-Android-1.0.0.apk`.
+2. Open the file. The first time, Android asks if your browser may install apps: allow it for this one time.
+3. Google Play Protect may want to **scan** the app, because it does not come from the Play Store. Let it scan, and keep Play Protect on.
+
+Almost every phone since about 2017 can run it (64-bit ARM). [More about installing](docs/INSTALL.md#android).
+
+### Is it the real file?
+
 Want to be sure the file is really mine? [Compare its fingerprint](docs/INSTALL.md#check-that-your-download-is-the-real-one).
 
 ## 🔒 Your data stays with you
 
-- Everything is saved in one folder **on your own PC**. There is no account and no Satas server.
+- Everything is saved **on your own PC or phone**. There is no account and no Satas server.
 - Notes, passwords and login codes are encrypted.
-- On Windows, Satas counts how often keys and buttons are pressed, **never what you type**. On Linux it does not count them at all.
+- On Windows, Satas counts how often keys and buttons are pressed, **never what you type**. On Linux and Android it does not count them at all.
 - Screen time and the Wi-Fi guard are on from the start. You can turn both off.
 
 What is saved, and when Satas goes online: [PRIVACY](PRIVACY.md).
@@ -136,13 +162,15 @@ Yes. I have checked its features myself, on **my own Windows 11 laptop**. That i
 
 **The Linux version is new.** It was started, with its window checked, on Ubuntu 22.04, Debian 13, Fedora 44, Arch, openSUSE Tumbleweed and AlmaLinux 8. That was inside a virtual machine, **not yet on a real Linux PC**. Wi-Fi, real graphics cards and the window that asks for your password could not be tried there.
 
+**The Android version is new too.** I have tried it on my own phone. There are thousands of kinds of Android phones, so something may work differently on yours.
+
 Satas is given as it is, without any guarantee. Keep a backup of important files, as you should with any program.
 
 ## 🧰 What it is built with
 
 Satas stands on free, open-source work:
 
-- **Languages:** [Dart](https://dart.dev) (about 96%, the whole app), C++ (about 3%, the window around it), and a little GLSL for the moving background
+- **Languages:** [Dart](https://dart.dev) (almost 90%, everything you see), [Kotlin](https://kotlinlang.org) (about 11%, the Android part), C++ (about 1%, the window on a PC), and a little GLSL for the moving background
 - **The app itself:** [Flutter](https://flutter.dev)
 - **Downloads:** [yt-dlp](https://github.com/yt-dlp/yt-dlp), [FFmpeg](https://ffmpeg.org), [Deno](https://github.com/denoland/deno), [aria2](https://github.com/aria2/aria2), [tdl](https://github.com/iyear/tdl)
 - **Sharing:** the [LocalSend](https://localsend.org) way of sending, [wormhole-william](https://github.com/psanford/wormhole-william)
@@ -151,7 +179,7 @@ Satas stands on free, open-source work:
 - **On Linux:** [GTK](https://www.gtk.org) for the window, [AppImage](https://appimage.org) to put everything in one file
 - **Website lists:** [FMHY](https://fmhy.net), without the torrent, pirate and crack sites
 
-The tools for downloads, sharing, files and drives are **not** inside the installer. Satas gets one from its makers' own page only when you use the part that needs it. What each one does, and its licence: [CREDITS](CREDITS.md). Satas is not connected to any of these projects. A big thank you to everyone who makes them! 🙏
+The tools for downloads, sharing, files and drives are **not** inside the installer for the PC (in the Android app, those for downloads are inside). Satas gets one from its makers' own page only when you use the part that needs it. What each one does, and its licence: [CREDITS](CREDITS.md). Satas is not connected to any of these projects. A big thank you to everyone who makes them! 🙏
 
 ## 📜 Licence: free to use, not for sale
 
@@ -172,6 +200,7 @@ The code is open for everyone to read, change and share. But because selling is 
 |:--|:--|
 | [app](app) | **The source code** of Satas for Windows, and how to build it |
 | [app-linux](app-linux) | **The source code** of Satas for Linux, and how to build it |
+| [app-android](app-android) | **The source code** of Satas for Android, and how to build it |
 | [docs/FEATURES.md](docs/FEATURES.md) | Every tab, in detail |
 | [docs/INSTALL.md](docs/INSTALL.md) | Install, check, update and remove |
 | [docs/FAQ.md](docs/FAQ.md) | Questions and answers |
