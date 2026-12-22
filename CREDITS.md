@@ -37,6 +37,23 @@ These are **not** in the installer. Satas gets each one from its makers' own pag
 | [7-Zip](https://github.com/ip7z/7zip) | ZIP and 7z with a password | LGPL-2.1 and others |
 | [smartmontools](https://github.com/smartmontools/smartmontools) | Health of drives behind USB | GPL-2.0 |
 
+### Only in the Android version
+
+These come **inside** the APK. The programs are separate from Satas: Satas starts them, and they were not changed.
+
+| Project | Used for | Licence |
+|:--|:--|:--|
+| [yt-dlp](https://github.com/yt-dlp/yt-dlp) | Video and music downloads | Unlicense |
+| [Python](https://www.python.org) | Runs yt-dlp | PSF-2.0 |
+| [QuickJS](https://bellard.org/quickjs/) | Needed for some video sites | MIT |
+| [FFmpeg](https://ffmpeg.org) with x264, Xvid and others | Joining and converting video and sound | GPL |
+| [WireGuard for Android](https://github.com/WireGuard/wireguard-android) | VPN | Apache-2.0 |
+| [AndroidX and Media3](https://github.com/androidx/media) | The player and other parts | Apache-2.0 |
+| [Commons Compress](https://commons.apache.org/proper/commons-compress/) | Unpacking | Apache-2.0 |
+| [ML Kit](https://developers.google.com/ml-kit) | Scanner and reading text from a picture, on the phone | Google's own terms |
+
+The programs were built by [Termux](https://github.com/termux/termux-packages), where the source code and the build steps of each one are, and packed for Android apps by [youtubedl-android](https://github.com/yausername/youtubedl-android) 0.18.1. All licence texts are in the app: **Settings → Thanks and licences**.
+
 ## Works together with
 
 | Project | Used for | Licence |
