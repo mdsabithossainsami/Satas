@@ -11,6 +11,17 @@ Satas is built on the work of many people who share it for free. Thank you!
 
 The full licence texts are installed with the app, in `data\flutter_assets\NOTICES.Z`.
 
+### Only in the Linux version
+
+| Project | Used for | Licence |
+|:--|:--|:--|
+| [GTK](https://www.gtk.org) and the libraries it needs | The window. Unchanged files of Ubuntu 22.04, used only when your Linux does not have them | mostly LGPL-2.1, others next to each |
+| [AppImage runtime](https://github.com/AppImage/type2-runtime) | Puts everything in one file | MIT and others |
+| [Roboto](https://github.com/googlefonts/roboto-2) | Letters | Apache-2.0 |
+| [Noto Sans Bengali](https://github.com/notofonts/bengali) | Bangla letters | OFL-1.1 |
+
+Their licence texts, and the exact version of every library, are in the folder `usr/share/doc/satas` of the `.tar.gz`. The source code of the libraries is at [packages.ubuntu.com](https://packages.ubuntu.com).
+
 ## Fetched only when you need them
 
 These are **not** in the installer. Satas gets each one from its makers' own page when you use the part that needs it.
