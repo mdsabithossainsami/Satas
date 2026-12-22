@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Satas
+GenericName=PC care
+Comment=Disks, battery, network, downloads, safety and more in one app
+Exec=satas
+Icon=app.satas.satas
+Terminal=false
+Categories=System;Utility;
+Keywords=disk;battery;wifi;download;security;
+StartupWMClass=app.satas.satas
+StartupNotify=true

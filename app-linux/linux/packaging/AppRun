@@ -1,0 +1,52 @@
+#!/bin/sh
+# Starts Satas. Uses the libraries of this Linux; the ones it does not have are taken from the AppImage.
+here=$(dirname "$(readlink -f "$0")")
+app="$here/usr/lib/satas/satas"
+# the file that starts Satas next time (another AppImage may have left its own name in APPIMAGE)
+if [ -n "${APPIMAGE:-}" ] && [ "$(readlink -f "${APPDIR:-/}")" = "$here" ]; then SATAS_EXE="$APPIMAGE"; else SATAS_EXE="$here/AppRun"; fi
+export SATAS_EXE
+
+case "${1:-}" in
+  --tracker|--record) exec "$here/usr/lib/satas/satas-recorder" "$@" ;;
+esac
+
+if ! "$app" --version >/dev/null 2>&1; then
+  own="${XDG_RUNTIME_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}}/satas-libs"
+  rm -rf "$own"
+  mkdir -p "$own"
+  old="${LD_LIBRARY_PATH:-}"
+  export LD_LIBRARY_PATH="$own${old:+:$old}"
+  export SATAS_OLD_LIBS="$old" # Satas gives this back to the programs it opens
+  tries=0
+  while [ $tries -lt 12 ]; do
+    tries=$((tries + 1))
+    missing=$(LD_TRACE_LOADED_OBJECTS=1 "$app" 2>/dev/null | sed -n 's/^[[:space:]]*\(.*\) => not found.*/\1/p' | sort -u)
+    [ -n "$missing" ] || missing=$("$app" --version 2>&1 | sed -n 's/^\(lib[^:]*\): cannot open shared object file.*/\1/p')
+    [ -n "$missing" ] || break
+    added=0
+    for lib in $missing; do
+      if [ -e "$here/usr/lib/spare/$lib" ] && [ ! -e "$own/$lib" ]; then
+        ln -s "$here/usr/lib/spare/$lib" "$own/$lib"
+        added=1
+        # these two belong together: one from here and one of the PC do not understand each other
+        [ "$lib" != libEGL.so.1 ] || ln -sf "$here/usr/lib/spare/libGLdispatch.so.0" "$own/"
+      fi
+    done
+    [ $added = 1 ] || break
+  done
+  # what GTK needs besides its libraries
+  export XDG_DATA_DIRS="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}:$here/usr/share"
+  if ! err=$("$app" --version 2>&1); then
+    msg="Satas cannot start on this Linux.
+$err
+
+Satas needs a 64-bit (x86_64) Linux with glibc GLIBC_WANTED or newer, for example Ubuntu 22.04, Debian 12, Fedora 36, Mint 21 or any newer one."
+    printf '%s\n' "$msg" >&2
+    if command -v zenity >/dev/null 2>&1; then zenity --error --no-markup --text="$msg" 2>/dev/null
+    elif command -v kdialog >/dev/null 2>&1; then kdialog --error "$msg" 2>/dev/null
+    elif command -v xmessage >/dev/null 2>&1; then xmessage "$msg" 2>/dev/null
+    elif command -v notify-send >/dev/null 2>&1; then notify-send "Satas" "$msg"; fi
+    exit 1
+  fi
+fi
+exec "$app" "$@"

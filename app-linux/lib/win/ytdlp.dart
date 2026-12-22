@@ -1,0 +1,489 @@
+// Download engine: yt-dlp (+ ffmpeg for merging, converting, cutting). Works for 1000+ sites and plain file links.
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+
+import '../core/paths.dart';
+import '../core/store.dart';
+import 'engine.dart';
+import 'fetchers.dart';
+import 'sysinfo.dart' show readProcs;
+
+export 'engine.dart';
+
+/// Tells the pages that a download program came or went.
+final engineChanged = () {
+  final n = ValueNotifier(0);
+  Engine.onChange = () => n.value++;
+  return n;
+}();
+
+/// Finds out what a link is and which helper is right for it.
+Future<LinkInfo> readLink(String url) async {
+  if (isTorrent(url) || (url.endsWith('.torrent') && File(url).existsSync())) {
+    if (!Helper.aria.ready) throw Exception('Torrents need aria2. Install it from the engine card.');
+    return openTorrent(url);
+  }
+  LinkInfo tg() => LinkInfo({'_type': 'telegram', 'title': 'Telegram ${Uri.parse(url).pathSegments.where((s) => s.isNotEmpty).join(' / ')}', 'extractor_key': 'Telegram'});
+  if (isPrivateTelegram(url)) return tg();
+  final file = await probeFile(url);
+  if (file != null) return file;
+  if (!Engine.ready) return await pageMedia(url);
+  try {
+    final i = await _ytRead(url, const []);
+    // a picture post, or a page yt-dlp only half understands: look at the page itself
+    if (!i.isList && !i.hasVideo && i.duration == null && (i.raw['formats'] as List? ?? const []).isEmpty) return await pageMedia(url);
+    if (i.isList && i.entries.isEmpty) return await pageMedia(url);
+    return i;
+  } catch (e) {
+    if (isTelegram(url)) return tg();
+    // Some sites let only real browsers in: ask again looking like one.
+    if (RegExp('403|Cloudflare|impersonat|429', caseSensitive: false).hasMatch('$e')) {
+      try {
+        return (await _ytRead(url, _likeBrowser))..raw['as_browser'] = true;
+      } catch (_) {}
+    }
+    if (RegExp('Private video|DRM', caseSensitive: false).hasMatch('$e')) rethrow;
+    try {
+      return await pageMedia(url);
+    } catch (_) {
+      throw e is Exception ? e : Exception('$e');
+    }
+  }
+}
+
+const _likeBrowser = ['--impersonate', 'chrome', '--extractor-args', 'generic:impersonate'];
+
+Future<LinkInfo> _ytRead(String url, List<String> more) async {
+  final r = await Engine.run(['-J', '--flat-playlist', '--no-warnings', '--socket-timeout', '15', ...Engine.common, ..._cookieArgs(), ...more, url]).timeout(const Duration(seconds: 90));
+  if (r.exitCode != 0) {
+    final err = '${r.stderr}'.trim().split('\n').where((l) => l.contains('ERROR')).join('\n');
+    throw Exception(_plainError(err.isEmpty ? '${r.stderr}' : err));
+  }
+  return LinkInfo(Map<String, dynamic>.from(jsonDecode('${r.stdout}') as Map));
+}
+
+List<String> _cookieArgs() {
+  final b = Store.get('dl_cookies');
+  return b == null || b.isEmpty ? [] : ['--cookies-from-browser', b];
+}
+
+String _plainError(String e) {
+  final t = e.replaceAll(RegExp(r'^ERROR:\s*', multiLine: true), '').trim();
+  if (t.contains('Unsupported URL')) return 'This site or link is not supported.';
+  if (t.contains('Sign in to confirm') || t.contains('login') || t.contains('cookies')) return 'This site wants you to be signed in. Turn on "Use my browser sign-in" in downloader settings, then try again.\n$t';
+  if (t.contains('getaddrinfo') || t.contains('Failed to resolve') || t.contains('timed out')) return 'No internet connection, or the site did not answer.';
+  if (t.contains('Private video')) return 'This video is private.';
+  if (t.contains('Requested format is not available')) {
+    return Engine.complete ? 'That quality is not offered for this video. Try "Best".' : 'This video needs the full engine. Open Downloader settings and press "Install the rest" (adds ffmpeg and Deno).';
+  }
+  if (t.contains('ffmpeg')) return 'This needs ffmpeg. Install it from the engine card in settings.\n$t';
+  return t.length > 400 ? '${t.substring(0, 400)}…' : t;
+}
+
+// ---------------------------------------------------------------- jobs
+
+enum JobState { queued, scheduled, running, paused, done, failed }
+
+class DlJob {
+  String id, url, title;
+  String? thumb, site, file, error;
+  Map<String, dynamic> opt; // see buildArgs
+  JobState state;
+  double progress = 0, speed = 0; // 0..1, bytes/s
+  int? eta, total, done;
+  String stage = '';
+  int added, finished = 0, startAt = 0;
+  Process? proc;
+
+  DlJob({required this.id, required this.url, required this.title, this.thumb, this.site, required this.opt, this.state = JobState.queued, int? added})
+      : added = added ?? DateTime.now().millisecondsSinceEpoch;
+
+  Map<String, dynamic> toJson() => {
+        'id': id, 'url': url, 'title': title, 'thumb': thumb, 'site': site, 'file': file, 'error': error, 'opt': opt,
+        'state': state.name, 'progress': progress, 'total': total, 'added': added, 'finished': finished, 'startAt': startAt,
+      };
+
+  static DlJob fromJson(Map m) => DlJob(
+        id: m['id'], url: m['url'], title: m['title'] ?? '', thumb: m['thumb'], site: m['site'], opt: Map<String, dynamic>.from(m['opt'] ?? {}),
+        state: JobState.values.firstWhere((s) => s.name == m['state'], orElse: () => JobState.failed), added: m['added'],
+      )
+        ..file = m['file']
+        ..error = m['error']
+        ..progress = (m['progress'] as num?)?.toDouble() ?? 0
+        ..total = m['total']
+        ..finished = m['finished'] ?? 0
+        ..startAt = m['startAt'] ?? 0;
+}
+
+File _outFile(DlJob j) => File('${(Directory('${dataDir.path}/jobs')..createSync(recursive: true)).path}/${j.id}.txt');
+
+int get dlParts => (Store.jsonOf('dl_frags') as num?)?.toInt() ?? 8;
+
+String get dlFolder => (Store.get('dl_folder') ?? '').isEmpty ? defaultFolder() : Store.get('dl_folder')!;
+
+/// aria2 or tdl for what they do best; null = yt-dlp.
+(String, List<String>)? otherEngine(DlJob j) {
+  final o = j.opt, kind = '${o['kind'] ?? ''}';
+  final folder = Store.flagOf('dl_per_site', def: true) ? '$dlFolder/${safeName(kind == 'torrent' ? 'Torrents' : (j.site ?? 'Files'))}' : dlFolder;
+  if (kind == 'telegram') return (Helper.tdl.exe.path, Telegram.args(j.url, folder));
+  if (kind != 'torrent' && !(kind == 'file' && Helper.aria.ready)) return null;
+  Directory(folder).createSync(recursive: true);
+  final limit = Store.get('dl_rate') ?? '';
+  o['dir'] = folder;
+  return (Helper.aria.exe.path, [
+    '-d', folder, '-c', '--file-allocation=none', '--summary-interval=1', '--human-readable=false', '--console-log-level=warn', '--stop-with-process=$pid', '--max-tries=10', '--retry-wait=3', '--connect-timeout=15', //
+    if (limit.isNotEmpty) '--max-overall-download-limit=$limit',
+    if (kind == 'torrent') ...[
+      // what is still being fetched is shared with others, 1 MB/s at most (who gives nothing gets little); it stops when done
+      '--seed-time=0', '--max-overall-upload-limit=1M', '--bt-max-peers=120', '--bt-request-peer-speed-limit=20M', '--listen-port=6890-6999', '--dht-listen-port=6890-6999', '--dht-entry-point=dht.transmissionbt.com:6881', '--bt-stop-timeout=900', '--bt-remove-unselected-file=true', '--dht-file-path=${dataDir.path}/dht.dat', '--follow-torrent=mem',
+      if (o['private'] != true && (Store.jsonOf('trackers') as List? ?? const []).isNotEmpty) '--bt-tracker=${(Store.jsonOf('trackers') as List).join(',')}',
+      if ('${o['pick'] ?? ''}'.isNotEmpty) '--select-file=${o['pick']}',
+      '${o['torrent']}',
+    ] else ...[
+      '-x${dlParts.clamp(1, 16)}', '-s${dlParts.clamp(1, 16)}', '-k1M', '--auto-file-renaming=${j.done == null}', '-o', safeName(j.title),
+      '--user-agent=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
+      if ('${o['referer'] ?? ''}'.isNotEmpty) '--referer=${o['referer']}',
+      j.url,
+    ],
+  ]);
+}
+
+String defaultFolder() => '$downloadsDir/Satas';
+
+/// Turns the chosen options into yt-dlp arguments.
+List<String> buildArgs(DlJob j) {
+  final o = j.opt;
+  final ff = Engine.hasFfmpeg;
+  final folder = (Store.get('dl_folder') ?? '').isEmpty ? defaultFolder() : Store.get('dl_folder')!;
+  final perSite = Store.flagOf('dl_per_site', def: true);
+  final list = o['list'] == true;
+  final name = list ? '%(playlist_title).80B/%(playlist_index)03d - %(title).120B [%(id)s].%(ext)s' : '%(title).150B [%(id)s].%(ext)s';
+  final a = <String>[
+    '--newline', '--no-simulate', '--progress', '--no-mtime', '--windows-filenames', '--no-colors', '--continue',
+    '--progress-template', 'download:SATAS %(progress.status)s|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s',
+    '--print-to-file', 'after_move:%(filepath)s', _outFile(j).path,
+    '-P', folder,
+    '-o', perSite ? '%(extractor_key)s/$name' : name,
+    if (ff) ...['--ffmpeg-location', Engine.ffmpegDir!],
+    ...Engine.common,
+    '-N', '$dlParts',
+    '--retries', '20', '--fragment-retries', '20', '--retry-sleep', 'exp=1:20',
+    // one big file: aria2 fetches it in parts (not for YouTube, which has its own fast way)
+    if (Helper.aria.ready && o['slow'] != true && !RegExp(r'youtu\.?be').hasMatch(j.url)) ...[
+      '--downloader', 'http,https:${Helper.aria.exe.path}', '--downloader-args',
+      'aria2c:-x${dlParts.clamp(1, 16)} -s${dlParts.clamp(1, 16)} -k1M --summary-interval=1 --human-readable=false --console-log-level=warn --file-allocation=none',
+    ] else ...['--http-chunk-size', '10M'],
+    if (o['as_browser'] == true) ..._likeBrowser,
+    if ('${o['referer'] ?? ''}'.isNotEmpty) ...['--referer', '${o['referer']}'],
+    if ((Store.get('dl_rate') ?? '').isNotEmpty) ...['-r', Store.get('dl_rate')!],
+    if (Store.flagOf('dl_archive')) ...['--download-archive', '${dataDir.path}/downloaded.txt'],
+    ..._cookieArgs(),
+    list ? '--yes-playlist' : '--no-playlist',
+    if (list && (o['items'] ?? '').toString().isNotEmpty) ...['-I', '${o['items']}'],
+  ];
+  if (o['audio'] == true) {
+    final f = '${o['afmt'] ?? 'best'}';
+    if (f == 'best' || !ff) {
+      a.addAll(['-f', 'ba[ext=m4a]/ba/b']);
+    } else {
+      a.addAll(['-f', 'ba/b', '-x', '--audio-format', f, '--audio-quality', '${o['abr'] ?? '0'}']);
+    }
+  } else if (o['kind'] != 'file') {
+    final h = (o['height'] as num?)?.toInt();
+    final ext = '${o['ext'] ?? 'mp4'}';
+    if (ff) {
+      a.addAll(['-f', h == null ? 'bv*+ba/b' : 'bv*[height<=$h]+ba/b[height<=$h]/bv*+ba/b', '--merge-output-format', ext]);
+      a.addAll(['-S', ext == 'mp4' ? 'res${h == null ? '' : ':$h'},vcodec:h264,acodec:aac' : 'res${h == null ? '' : ':$h'}']);
+    } else {
+      a.addAll(['-f', h == null ? 'b' : 'b[height<=$h]/b']);
+    }
+  }
+  if (o['subs'] == true) {
+    a.addAll(['--write-subs', if (o['autoSubs'] != false) '--write-auto-subs', '--sleep-subtitles', '1', '--ignore-errors', '--sub-langs', '${o['langs'] ?? 'en.*'}', '--convert-subs', 'srt']);
+    if (ff && o['audio'] != true && o['subFile'] != true) a.add('--embed-subs');
+  }
+  if (ff && o['meta'] != false) a.addAll(['--embed-metadata', if (o['audio'] == true || o['ext'] != 'webm') '--embed-thumbnail', '--embed-chapters']);
+  if (ff && o['sponsor'] == true) a.addAll(['--sponsorblock-remove', 'sponsor,selfpromo,interaction']);
+  if (ff && (o['from'] ?? '').toString().isNotEmpty) a.addAll(['--download-sections', '*${o['from']}-${(o['to'] ?? '').toString().isEmpty ? 'inf' : o['to']}', '--force-keyframes-at-cuts']);
+  if (ff && o['chapters'] == true) a.add('--split-chapters');
+  if (o['thumbFile'] == true) a.add('--write-thumbnail');
+  a.add(j.url);
+  return a;
+}
+
+/// Runs the queue: a few at a time, saved between starts of the app.
+class DlManager extends ChangeNotifier {
+  static final i = DlManager._();
+  DlManager._();
+
+  final jobs = <DlJob>[];
+  Timer? _tick, _saveSoon;
+  bool _loaded = false;
+
+  int get parallel => (Store.jsonOf('dl_parallel') as num?)?.toInt() ?? 2;
+  int get active => jobs.where((j) => j.state == JobState.running).length;
+
+  void load() {
+    if (_loaded) return;
+    _loaded = true;
+    for (final m in (Store.jsonOf('dl_jobs') as List? ?? [])) {
+      final j = DlJob.fromJson(m as Map);
+      if (j.state == JobState.running) j.state = JobState.queued; // app was closed mid-way: carry on
+      jobs.add(j);
+    }
+    _tick = Timer.periodic(const Duration(seconds: 15), (_) => pump());
+    Engine.find().then((_) => pump());
+  }
+
+  void _save() {
+    _saveSoon?.cancel();
+    _saveSoon = Timer(const Duration(milliseconds: 600), () {
+      final keep = jobs.take(400).map((j) => j.toJson()).toList();
+      Store.setJson('dl_jobs', keep);
+    });
+  }
+
+  void add(DlJob j) {
+    jobs.insert(0, j);
+    _save();
+    pump();
+    notifyListeners();
+  }
+
+  /// Starts waiting jobs while there is room.
+  void pump() {
+    if (!Engine.ready && !Helper.aria.ready && !Helper.tdl.ready) return;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    for (final j in jobs.reversed) {
+      if (active >= parallel) break;
+      if (j.state == JobState.scheduled && j.startAt <= now) j.state = JobState.queued;
+      if (j.state == JobState.queued) _run(j);
+    }
+    notifyListeners();
+  }
+
+  Future<void> _run(DlJob j) async {
+    j
+      ..state = JobState.running
+      ..error = null
+      ..stage = 'Starting…';
+    _save();
+    final errs = <String>[];
+    try {
+      final other = otherEngine(j);
+      if (j.opt['kind'] == 'telegram' && !Helper.tdl.ready) throw 'Telegram needs tdl. Install it from the engine card.';
+      if (j.opt['kind'] == 'torrent' && !Helper.aria.ready) throw 'Torrents need aria2. Install it from the engine card.';
+      if (other == null && !Engine.ready) throw 'The download engine is not installed yet.';
+      final p = other == null ? await Engine.start(buildArgs(j)) : await Process.start(other.$1, other.$2);
+      j.proc = p;
+      p.stdin.close().catchError((_) {});
+      p.stdout.transform(const Utf8Decoder(allowMalformed: true)).transform(const LineSplitter()).listen((l) {
+        _line(j, l);
+        if (other != null && RegExp('ERROR|errorCode|error:', caseSensitive: false).hasMatch(l)) errs.add(l);
+      });
+      p.stderr.transform(const Utf8Decoder(allowMalformed: true)).transform(const LineSplitter()).listen((l) {
+        if (l.contains('ERROR') || other != null) errs.add(l);
+      });
+      final code = await p.exitCode;
+      j.proc = null;
+      final out = _outFile(j);
+      if (out.existsSync()) {
+        final files = out.readAsLinesSync().where((l) => l.trim().isNotEmpty).toList();
+        if (files.isNotEmpty) j.file = files.length == 1 ? files.first.trim() : File(files.last.trim()).parent.path;
+        if (code == 0) out.deleteSync();
+      }
+      if (other != null && code == 0) {
+        final dir = '${j.opt['dir'] ?? ''}', f = '$dir/${safeName(j.title)}';
+        j.file = File(f).existsSync() || Directory(f).existsSync() ? f : (j.opt['kind'] == 'telegram' ? otherEngine(j)!.$2[4] : dir);
+      }
+      if (j.state != JobState.paused && code != 0 && other == null && j.opt['slow'] != true && Helper.aria.ready && !jobs.every((x) => x != j)) {
+        // the site did not like many parts at once: once more, the quiet way
+        j
+          ..opt['slow'] = true
+          ..state = JobState.queued;
+        return pump();
+      }
+      if (j.state == JobState.paused) {
+        // stopped by the user
+      } else if (code == 0) {
+        if (j.opt['lyrics'] == true) await _lyrics(j);
+        try {
+          final f = j.file == null ? null : File(j.file!);
+          if (f != null && f.existsSync()) j.total = f.lengthSync();
+        } catch (_) {}
+        j
+          ..state = JobState.done
+          ..progress = 1
+          ..finished = DateTime.now().millisecondsSinceEpoch
+          ..stage = '';
+      } else {
+        j
+          ..state = JobState.failed
+          ..error = other == null ? _plainError(errs.isEmpty ? 'Stopped with code $code' : errs.join('\n')) : _otherError(j, code, errs);
+      }
+    } catch (e) {
+      j
+        ..state = JobState.failed
+        ..error = '$e';
+    }
+    _save();
+    notifyListeners();
+    pump();
+  }
+
+  /// Saves the words next to the song, so players show them line by line.
+  Future<void> _lyrics(DlJob j) async {
+    final f = j.file;
+    if (f == null || !File(f).existsSync()) return;
+    j.stage = 'Looking for the lyrics…';
+    notifyListeners();
+    final t = await findLyrics(j.title, artist: '${j.opt['artist'] ?? ''}', seconds: (j.opt['secs'] as num?)?.toDouble());
+    j.opt['lyricsFound'] = t != null;
+    if (t != null) File('${f.substring(0, f.lastIndexOf('.'))}.lrc').writeAsStringSync(t);
+  }
+
+  static String _otherError(DlJob j, int code, List<String> errs) {
+    final e = errs.join('\n');
+    if (j.opt['kind'] == 'telegram') {
+      if (RegExp('not authorized|login|AUTH_KEY|unauthorized', caseSensitive: false).hasMatch(e)) return 'Sign in to Telegram first: Downloader settings, Telegram.';
+      return 'Telegram did not give this file. You must be a member of the group. ${errs.isEmpty ? '' : errs.last.trim()}';
+    }
+    if (j.opt['kind'] == 'torrent' && (code == 7 || code == 2)) return 'Nobody is sharing this torrent right now. Try again later: it goes on from where it stopped.';
+    return switch (code) {
+      3 || 4 => 'The file is not there any more (404).',
+      6 || 19 => 'No internet connection, or the site did not answer.',
+      9 => 'The disk is full.',
+      22 || 24 => 'The site does not give this file without signing in.',
+      _ => 'Stopped ($code). ${errs.isEmpty ? '' : errs.last.trim()}',
+    };
+  }
+
+  static final _aria = RegExp(r'\[#\w+ .*?(\d+)B/(\d+)B(?:\((\d+)%\))?(?:.*?CN:(\d+))?(?:.*?SD:(\d+))?(?:.*?DL:(\d+)B)?');
+
+  DateTime _lastNotify = DateTime(2000);
+
+  void _line(DlJob j, String l) {
+    if (l.startsWith('SATAS ')) {
+      final p = l.substring(6).split('|');
+      double? n(String s) => double.tryParse(s);
+      final got = n(p[1]), tot = n(p[2]) ?? n(p[3]);
+      j
+        ..done = got?.toInt()
+        ..total = tot?.toInt() ?? j.total
+        ..speed = n(p[4]) ?? 0
+        ..eta = n(p[5])?.toInt()
+        ..stage = p[0] == 'finished' ? 'Finishing…' : 'Downloading';
+      if (got != null && tot != null && tot > 0) j.progress = (got / tot).clamp(0, 1);
+    } else if (_aria.firstMatch(l) case final m?) {
+      final got = int.parse(m[1]!), tot = int.parse(m[2]!), sp = int.tryParse(m[6] ?? '') ?? 0;
+      j
+        ..done = got
+        ..total = tot > 0 ? tot : j.total
+        ..speed = sp.toDouble()
+        ..eta = sp > 0 && tot > got ? (tot - got) ~/ sp : null
+        ..stage = m[5] != null ? 'Torrent • ${m[4] ?? 0} connected, ${m[5]} with the whole file' : 'Downloading in ${m[4] ?? 1} parts';
+      if (tot > 0) j.progress = (got / tot).clamp(0, 1);
+    } else if (j.opt['kind'] == 'telegram') {
+      final pc = RegExp(r'(\d+(?:\.\d+)?)%').firstMatch(l), sp = RegExp(r'([\d.]+)\s*([KMG])i?B/s').firstMatch(l);
+      if (pc != null) j.progress = (double.parse(pc[1]!) / 100).clamp(0, 1);
+      if (sp != null) j.speed = double.parse(sp[1]!) * const {'K': 1e3, 'M': 1e6, 'G': 1e9}[sp[2]]!;
+      j.stage = 'From Telegram';
+    } else if (l.startsWith('[Merger]') || l.startsWith('[VideoRemuxer]')) {
+      j.stage = 'Joining video and sound…';
+    } else if (l.startsWith('[ExtractAudio]')) {
+      j.stage = 'Converting sound…';
+    } else if (l.startsWith('[EmbedSubtitle]') || l.startsWith('[EmbedThumbnail]') || l.startsWith('[Metadata]')) {
+      j.stage = 'Adding extras…';
+    } else if (l.startsWith('[SponsorBlock]') || l.startsWith('[ModifyChapters]')) {
+      j.stage = 'Removing sponsor parts…';
+    } else if (l.startsWith('[download] Downloading item')) {
+      j.stage = l.substring(11).trim();
+    }
+    final now = DateTime.now();
+    if (now.difference(_lastNotify).inMilliseconds > 250) {
+      _lastNotify = now;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _kill(DlJob j) async {
+    final p = j.proc;
+    if (p == null) return;
+    // the engine starts programs of its own; stop them all, the children first
+    final all = readProcs();
+    void stop(int id) {
+      for (final c in all.where((x) => x.parent == id)) {
+        stop(c.id);
+      }
+      Process.killPid(id, ProcessSignal.sigterm);
+    }
+
+    stop(p.pid);
+    // whoever does not listen is ended after a moment
+    await p.exitCode.timeout(const Duration(seconds: 4), onTimeout: () {
+      p.kill(ProcessSignal.sigkill);
+      return -1;
+    });
+  }
+
+  Future<void> pause(DlJob j) async {
+    if (j.state == JobState.running) {
+      j.state = JobState.paused;
+      await _kill(j);
+    } else if (j.state == JobState.queued || j.state == JobState.scheduled) {
+      j.state = JobState.paused;
+    }
+    _save();
+    notifyListeners();
+    pump();
+  }
+
+  void resume(DlJob j) {
+    j.state = JobState.queued;
+    j.startAt = 0;
+    _save();
+    pump();
+  }
+
+  Future<void> remove(DlJob j, {bool deleteFile = false}) async {
+    await _kill(j);
+    j.state = JobState.failed;
+    jobs.remove(j);
+    if (deleteFile && j.file != null) {
+      try {
+        File(j.file!).deleteSync();
+      } catch (_) {}
+    }
+    _save();
+    notifyListeners();
+  }
+
+  void clearFinished() {
+    jobs.removeWhere((j) => j.state == JobState.done);
+    _save();
+    notifyListeners();
+  }
+
+  Future<void> pauseAll() async {
+    for (final j in [...jobs]) {
+      if (j.state == JobState.running || j.state == JobState.queued) await pause(j);
+    }
+  }
+
+  void resumeAll() {
+    for (final j in jobs) {
+      if (j.state == JobState.paused || j.state == JobState.failed) j.state = JobState.queued;
+    }
+    _save();
+    pump();
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+}
