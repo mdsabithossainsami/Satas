@@ -1,7 +1,10 @@
 # Questions and answers
 
 **Is it free?**
-Yes. No ads, no account, nothing to pay.
+Yes, for yourself, for study and for everything else that is not about making money. No ads, no account, nothing to pay.
+
+**Can I sell it, or use it in my business?**
+No. You may use, change and share Satas for free, but not sell it or make money with it. The [short version](../README.md#-licence-free-to-use-not-for-sale) is in the README, the exact rules are in the [licence](../LICENSE.md).
 
 **Did you use AI?**
 Yes, and I am not hiding it. The idea, the choices and the testing are mine. The code was written with the help of AI, on top of open-source projects that are listed in [CREDITS](../CREDITS.md).
@@ -29,6 +32,9 @@ Explore → **Add, edit or delete** → *Bring one back*. Its links wait in the 
 
 **Where is the source code?**
 In the [app](../app) folder, with the steps to build it yourself.
+
+**So is Satas open source?**
+Almost. Everyone can read the code, change it and share it. But the usual meaning of "open source" also allows selling, and I don't allow that. The exact words are "source available, free for noncommercial use".
 
 **Something does not work. What now?**
 [Open an issue](../../../issues/new/choose) and say what you did, what happened and which Windows you have. Please leave out passwords and anything private.
