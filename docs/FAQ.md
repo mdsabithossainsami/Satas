@@ -12,6 +12,12 @@ Yes, and I am not hiding it. The idea, the choices and the testing are mine. The
 **Why does Windows warn me about the installer?**
 Signing a program needs a certificate that costs money every year, and I don't have one. Windows then says that it does not know the maker. You can [check the fingerprint](INSTALL.md#check-that-your-download-is-the-real-one) to be sure that you have the file I published. If you are still not sure, don't install it.
 
+**Is there a version for my phone?**
+Yes, for Android 7 or newer: [how to install it](INSTALL.md#android). It is an app of its own, made for a phone, so it does not have everything that the PC version has, and the other way round. There is none for iPhone.
+
+**Why does Play Protect want to scan the Android app?**
+Because it does not come from the Play Store. Let it scan, and keep Play Protect on.
+
 **Does it work on Linux?**
 Yes, since 1.26.23. One file works on the usual kinds of Linux: [how to start it](INSTALL.md#linux). It is new, and I could only try it inside a virtual machine, so please [tell me](../../../issues/new/choose) if something is wrong. A few things are [different on Linux](FEATURES.md#-what-is-different-on-linux).
 
@@ -34,7 +40,7 @@ Yes. A desktop shows the cost and the details of the PC. Because nothing in a de
 Explore → **Add, edit or delete** → *Bring one back*. Its links wait in the bin for 30 days.
 
 **Where is the source code?**
-In the [app](../app) folder for Windows and in [app-linux](../app-linux) for Linux, with the steps to build it yourself.
+In the [app](../app) folder for Windows, in [app-linux](../app-linux) for Linux and in [app-android](../app-android) for Android, with the steps to build it yourself.
 
 **So is Satas open source?**
 Almost. Everyone can read the code, change it and share it. But the usual meaning of "open source" also allows selling, and I don't allow that. The exact words are "source available, free for noncommercial use".

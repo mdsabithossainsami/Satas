@@ -1,6 +1,6 @@
 # Install, check, update and remove
 
-[Windows](#windows) · [Linux](#linux) · [Is my download the real one?](#check-that-your-download-is-the-real-one)
+[Windows](#windows) · [Linux](#linux) · [Android](#android) · [Is my download the real one?](#check-that-your-download-is-the-real-one)
 
 # Windows
 
@@ -80,6 +80,28 @@ Your settings, history and notes stay.
 
 Without step 1 your data stays in `~/.local/share/satas`.
 
+# Android
+
+## What you need
+
+- Android 7 or newer, on a phone with a 64-bit ARM processor (almost every phone since about 2017)
+- About 250 MB of space
+
+## Install on Android
+
+1. On the phone, open [Releases](../../../releases/latest) and download `Satas-Android-1.0.0.apk`.
+2. Open the file from the notification or from your Files app. If Android asks, allow that app to **install unknown apps**. You can turn this off again afterwards.
+3. If Play Protect offers to **scan the app**, let it. You don't have to turn Play Protect off, and I ask you not to.
+4. Satas asks for a permission only when you open the part that needs it. You can say no; then only that part does not work. What each one is for: [PRIVACY](../PRIVACY.md#android).
+
+## Update on Android
+
+Download the new APK and open it. It is installed over the old one, and your data stays. **Don't remove the old one first**: Android deletes the data of an app that is removed.
+
+## Remove from Android
+
+Hold the Satas icon → **Uninstall**. This also deletes what Satas saved, also the Secure Folder. Take your files out first, or make a backup in **Backup & restore**.
+
 # Check that your download is the real one
 
 Every file has a fingerprint (SHA-256). If yours is the same as the one on this page, you have exactly the file that I published.
@@ -111,6 +133,7 @@ They must show:
 | File | SHA-256 |
 |:--|:--|
 | AppImage | `f9b165741e8c3e53292e69c6f552fdbe7c7f7754b09588b2322461b88d4922b6` |
+| Android APK | `badf832b951aae10ae871ef2b9a43e9240b332cea0c3054261e2360069296ef5` |
 | tar.gz | `13db023c4e52925356c7dbff9113fe38fc6035b7c5e74746d030de05c2a8c4cc` |
 
 The same lines are in [checksums.txt](../checksums.txt).

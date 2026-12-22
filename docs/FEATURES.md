@@ -5,7 +5,7 @@ Every tab has a **Choose what this tab shows** button at the top right. With it 
 - [Home](#-home) · [Disks](#-disks) · [Battery and electricity](#-battery-and-electricity) · [Network](#-network) · [Activity and History](#️-activity-and-history)
 - [Downloads](#️-downloads) · [Share](#-share) · [Life](#-life) · [Explore](#-explore)
 - [Security](#️-security) · [Cyber Lab](#-cyber-lab) · [Updates](#-updates) · [Satas Bar and look](#-satas-bar-and-look)
-- [What is different on Linux](#-what-is-different-on-linux)
+- [What is different on Linux](#-what-is-different-on-linux) · [Satas on Android](#-satas-on-android)
 
 ## 🏠 Home
 
@@ -126,3 +126,46 @@ Almost everything above works on Linux too. These things do not, or not as well:
 | Changes to the system | Your desktop asks for your password in its own window. Satas never sees it |
 
 Passwords and login codes are encrypted on Linux as well, but the key lies in the same folder. Other accounts on the PC cannot read it; someone who takes the disk out can. If you are afraid of that, encrypt the whole disk.
+
+## 📱 Satas on Android
+
+An app of its own, made for a phone. **Find** opens every part by its name.
+
+**Downloads and music**
+
+- Downloader: share a link to Satas, or paste it. Video, music or picture; quality, language, subtitles, playlists; pause and continue
+- YT Music: search, play, save on the phone, lyrics, sound mixer
+
+**The phone**
+
+- Screen time, unlocks, how often each app was opened
+- Data for each app, a data pack with a warning, a history for every day
+- Battery: charging, health, heat
+- Storage: what fills the phone, files saved twice, big apps, ZIP
+
+**Network**
+
+- Speed test, devices on your Wi-Fi, a list of every Wi-Fi you joined, a warning about fake Wi-Fi
+- DNS that blocks ads, your own WireGuard VPN, a comparison of free VPNs
+- Firewall: no internet for the apps you choose
+
+**Private things and safety**
+
+- Secure Folder for photos and files, password vault, login codes (2FA)
+- A lock for Satas with PIN or fingerprint, and a photo of who typed a wrong PIN
+- Is this link, QR code or APK safe? Take the place and camera details out of a photo
+- Which apps used the camera and the microphone, and what each app is allowed to do
+- Satas Space: a second space on the phone for apps
+- Backup of all Satas data in one locked file
+
+**Life and study**
+
+- Calendar, tasks with reminders, habits, notes, plans, budget, food and medicine, gym, weight, BMI, age
+- Class routine, exams, grade average (CGPA)
+- Scan paper to PDF, Word or JPG
+
+**Share**
+
+- Send files to a PC or phone beside you, also to Satas on Windows or Linux
+
+What the PC version has and the phone does not: torrents, Telegram downloads, sending with a code, disk health, electricity cost, Cyber Lab, Updates and Satas Bar.
