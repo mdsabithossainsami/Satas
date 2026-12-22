@@ -1,5 +1,10 @@
 # What changed
 
+## 1.0.0 for Android
+
+- First public version for phones, an app of its own: downloader, music, screen time, data, battery, files, Wi-Fi tools, Secure Folder, notes, study and more
+- It does not ask for Accessibility or for reading your notifications
+
 ## 1.26.23 for Linux
 
 - Satas now runs on Linux: one file (AppImage) for the usual kinds, and a `.tar.gz`
