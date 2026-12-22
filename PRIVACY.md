@@ -26,6 +26,27 @@ You can turn off the automatic updates in **Updates**, and the weekly link check
 - **Wi-Fi guard.** It looks only at your own network and warns about new devices. Turn it off in **Cyber Lab**.
 - **Bookmarks from your browsers** are read on this PC for the Explore tab. Turn it off in **Explore → All links**.
 
+## Android
+
+Everything stays inside the app on your phone. Notes, passwords, login codes and the Secure Folder are encrypted with a key that the phone keeps. Nothing goes into Google's cloud backup.
+
+Satas on Android asks for a permission only for the part that needs it:
+
+| Permission | Why |
+|:--|:--|
+| Usage access | Screen time, unlocks and data per app |
+| All files | Storage, duplicates, ZIP and the file browser |
+| Location and nearby devices | Android hides the name of your Wi-Fi without it. Satas does not save where you are |
+| Camera | Scanner, QR codes, and the break-in photo if you turn it on |
+| Physical activity | Counting steps |
+| Notifications | Downloads, reminders and the data warning |
+| VPN | Your own WireGuard server, and the firewall, which stays on the phone |
+| Device admin | Only for **Satas Space**, a second space for apps, if you set it up |
+
+It does **not** ask for Accessibility, for reading your notifications, or for your SMS, contacts or calls.
+
+It goes online for the part you use (downloads, music, lyrics, link check, speed test, website lists), for the music lists you told it to follow, and at most once a day, before a download, to look for a new yt-dlp on GitHub.
+
 ## Delete everything
 
 **Settings → Delete all Satas data**, or delete the folder: `%LOCALAPPDATA%\Satas` on Windows, `~/.local/share/satas` on Linux.
