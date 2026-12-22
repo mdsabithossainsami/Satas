@@ -1,0 +1,38 @@
+name: 🐞 Something does not work
+description: Tell me what went wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for helping! Please leave out passwords and anything private, also in pictures.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what did you see?
+    validations:
+      required: true
+  - type: input
+    id: tab
+    attributes:
+      label: In which tab?
+      placeholder: Downloads
+  - type: input
+    id: version
+    attributes:
+      label: Satas version
+      placeholder: 1.26.23
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Windows
+      options: [Windows 11, Windows 10]
+    validations:
+      required: true
+  - type: dropdown
+    id: pc
+    attributes:
+      label: Kind of PC
+      options: [Laptop, Desktop, Other]
