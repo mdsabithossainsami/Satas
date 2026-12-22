@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Satas: a glassy "S" monogram, cyan to violet -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- soft glow behind the letter -->
+    <path android:pathData="M64.4,36 A12,12 0 1,0 54,54 A12,12 0 1,1 43.6,72" android:strokeWidth="17" android:strokeLineCap="round" android:fillColor="#00000000" android:strokeAlpha="0.18">
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear" android:startX="66" android:startY="32" android:endX="42" android:endY="76">
+                <item android:offset="0" android:color="#FF4DE1FF" />
+                <item android:offset="1" android:color="#FF9B7BFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- the letter -->
+    <path android:pathData="M64.4,36 A12,12 0 1,0 54,54 A12,12 0 1,1 43.6,72" android:strokeWidth="9" android:strokeLineCap="round" android:fillColor="#00000000">
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear" android:startX="66" android:startY="32" android:endX="42" android:endY="76">
+                <item android:offset="0" android:color="#FF6FE9FF" />
+                <item android:offset="0.5" android:color="#FF7C9BFF" />
+                <item android:offset="1" android:color="#FFB18CFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- glass highlight -->
+    <path android:pathData="M60.5,33.2 A12,12 0 0,0 44.5,38" android:strokeWidth="2.2" android:strokeLineCap="round" android:fillColor="#00000000" android:strokeColor="#73FFFFFF" />
+</vector>

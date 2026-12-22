@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Laid over the main manifest (see app/build.gradle.kts): takes out what needs Accessibility or Notification access -->
+    <application>
+        <service android:name=".ReelWatch" tools:node="remove" />
+        <service android:name=".NotifListener" tools:node="remove" />
+        <!-- these only show what the reel counter counts -->
+        <service android:name=".ReelCounterTile" tools:node="remove" />
+        <receiver android:name=".ReelWidget" tools:node="remove" />
+        <activity android:name=".AppLockActivity" tools:node="remove" />
+    </application>
+</manifest>

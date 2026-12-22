@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notification icon: the same "S" in white -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="60"
+    android:viewportHeight="60">
+    <group android:translateX="-24" android:translateY="-24">
+        <path android:pathData="M64.4,36 A12,12 0 1,0 54,54 A12,12 0 1,1 43.6,72" android:strokeWidth="9" android:strokeLineCap="round" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" />
+    </group>
+</vector>

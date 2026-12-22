@@ -1,0 +1,21 @@
+Programs that come with Satas for Android
+
+Satas starts these as separate programs. They are not part of Satas and keep their own licences.
+They were not changed for Satas.
+
+yt-dlp            The Unlicense                    https://github.com/yt-dlp/yt-dlp
+Python 3.12       Python Software Foundation 2     https://www.python.org
+QuickJS           MIT                              https://bellard.org/quickjs
+FFmpeg            GNU GPL (version 2 or later)     https://ffmpeg.org
+  with x264, Xvid and others                       https://www.videolan.org/developers/x264.html
+GNU Readline, GNU dbm (used by Python)
+                  GNU GPL version 3 or later       https://www.gnu.org/software
+
+Where the ready-made files come from, and their source code:
+  The programs were built by the Termux project. Its page has the exact steps, the changes, and
+  the address of the source code of every one of them:
+    https://github.com/termux/termux-packages
+  They were packed for Android apps by the youtubedl-android project, version 0.18.1:
+    https://github.com/yausername/youtubedl-android
+
+The full text of the GNU GPL, versions 2 and 3, is on this same page.

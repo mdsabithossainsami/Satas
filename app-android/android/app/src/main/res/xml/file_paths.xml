@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- any file on internal storage, SD card or USB drive -->
+    <root-path name="root" path="/" />
+    <external-path name="external" path="/" />
+</paths>

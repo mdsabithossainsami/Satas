@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reel_watch_desc">Satas counts the reels and shorts you swipe in Instagram, YouTube, Facebook, TikTok and other short-video apps, and can lock them when you hit your limit.\n\nIt only looks at those apps. It never reads what you type, your messages or other apps, and nothing leaves your phone.</string>
+    <string name="reel_watch_summary">Counts reels and shorts</string>
+    <string name="reel_widget_desc">Today\'s reel count</string>
+    <string name="music_channel">Music player</string>
+</resources>

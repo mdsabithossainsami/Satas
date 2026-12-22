@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rw_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/reel_widget_bg"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="14dp">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="REELS" android:textColor="#3EE6C8" android:textSize="11sp" android:textStyle="bold" android:letterSpacing="0.15" />
+    <TextView android:id="@+id/rw_count" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="0" android:textColor="#FFFFFF" android:textSize="44sp" android:textStyle="bold" />
+    <TextView android:id="@+id/rw_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="reels today" android:textColor="#CCE6E9FF" android:textSize="12sp" />
+    <TextView android:id="@+id/rw_sub" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" android:gravity="center" android:text="Satas is counting" android:textColor="#99E6E9FF" android:textSize="11sp" />
+</LinearLayout>
