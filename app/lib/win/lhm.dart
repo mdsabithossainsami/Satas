@@ -30,10 +30,9 @@ Future<String?> findLhm() async {
 /// (it ignores listenerIp 127.0.0.1), so a firewall rule keeps other devices out. With [always] also
 /// at every sign-in. Windows asks once for admin. Returns null when done, or why it did not work.
 Future<String?> connectLhm(String from, {required bool always}) async {
-  String q(String s) => "'${s.replaceAll("'", "''")}'";
   final (ok, text) = await runAdmin('''
 \$ErrorActionPreference = 'Stop'
-\$from = ${q(from)}
+\$from = ${psQuote(from)}
 \$to = Join-Path \$env:ProgramFiles 'LibreHardwareMonitor'
 \$running = @(Get-Process LibreHardwareMonitor -ErrorAction SilentlyContinue)
 foreach (\$p in \$running) { \$null = \$p.CloseMainWindow() }

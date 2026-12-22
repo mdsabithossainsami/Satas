@@ -15,6 +15,10 @@ class Wormhole extends ChangeNotifier {
   Wormhole._();
   static final i = Wormhole._();
   static File get exe => File('${binDir.path}\\wormhole-william.exe');
+
+  /// GitHub shows no checksum for a release this old, so the version Satas was tested with is written down here.
+  static const url = 'https://github.com/psanford/wormhole-william/releases/download/v1.0.8/wormhole-william-windows-amd64.exe';
+  static const sha = '3070dfb895630fc01b4deabeffc3574681bb63f1dbd82f959aa663a6e09891fe';
   static String get folder => Store.get('wh_folder') ?? '${Platform.environment['USERPROFILE']}\\Downloads\\Satas\\Wormhole';
 
   HoleState state = HoleState.idle;

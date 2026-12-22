@@ -43,7 +43,7 @@ class _FileLabPageState extends State<FileLabPage> {
       final h = (await sha256.bind(File(f.path).openRead()).first).toString();
       String? sig;
       if (rep.pe.isNotEmpty || f.path.toLowerCase().endsWith('.msi') || f.path.toLowerCase().endsWith('.ps1')) {
-        sig = await runPs("\$s = Get-AuthenticodeSignature -LiteralPath '${f.path.replaceAll("'", "''")}'; \"\$(\$s.Status) | \$(\$s.SignerCertificate.Subject)\"");
+        sig = await runPs("\$s = Get-AuthenticodeSignature -LiteralPath ${psQuote(f.path)}; \"\$(\$s.Status) | \$(\$s.SignerCertificate.Subject)\"");
       }
       setState(() {
         r = rep;

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../core/api.dart';
 import '../ui/glass.dart';
 import '../ui/theme.dart';
+import '../win/elevate.dart' show psQuote;
 import '../win/ps.dart';
 import 'vpn_free.dart';
 
@@ -77,7 +78,7 @@ $out = [pscustomobject]@{
     if (f == null) return;
     // WireGuard needs admin to add a tunnel: Windows shows its UAC prompt.
     final wg = '${Platform.environment['ProgramFiles']}\\WireGuard\\wireguard.exe';
-    await Process.run('powershell', ['-NoProfile', '-Command', "Start-Process -Verb RunAs -FilePath '$wg' -ArgumentList '/installtunnelservice','\"${f.path}\"'"]);
+    await Process.run('powershell', ['-NoProfile', '-Command', "Start-Process -Verb RunAs -FilePath ${psQuote(wg)} -ArgumentList '/installtunnelservice',${psQuote('"${f.path}"')}"]);
     Future.delayed(const Duration(seconds: 3), _load);
   }
 

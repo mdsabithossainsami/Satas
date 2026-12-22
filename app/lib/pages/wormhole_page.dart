@@ -36,7 +36,7 @@ class _WormholePageState extends State<WormholePage> {
     setState(() => installing = true);
     try {
       binDir.createSync(recursive: true);
-      await Engine.fetchTo('https://github.com/psanford/wormhole-william/releases/latest/download/wormhole-william-windows-amd64.exe', Wormhole.exe, (s) => mounted ? setState(() => setup = s) : null);
+      await Engine.fetchTo(Wormhole.url, Wormhole.exe, (s) => mounted ? setState(() => setup = s) : null, sha: Wormhole.sha);
     } catch (e) {
       setup = 'Could not download: ${errText(e)}';
     }

@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'ytdlp.dart' show Engine, binDir;
@@ -21,15 +20,9 @@ class SevenZip {
   static Future<void> install(void Function(String) say) async {
     binDir.createSync(recursive: true);
     final zr = File('${binDir.path}\\7zr.exe');
-    await Engine.fetchTo('https://github.com/ip7z/7zip/releases/latest/download/7zr.exe', zr, (p) => say('1/2 Getting 7-Zip… $p'));
-    final c = HttpClient()..userAgent = 'Satas';
-    final req = await c.getUrl(Uri.parse('https://api.github.com/repos/ip7z/7zip/releases/latest'));
-    final res = await req.close();
-    final j = jsonDecode(await utf8.decodeStream(res)) as Map;
-    c.close();
-    final url = ((j['assets'] as List).cast<Map>().firstWhere((a) => '${a['name']}'.endsWith('-extra.7z')))['browser_download_url'] as String;
+    await Engine.fetchRelease('ip7z/7zip', '7zr.exe', zr, (p) => say('1/2 Getting 7-Zip… $p'));
     final extra = File('${binDir.path}\\7z-extra.7z');
-    await Engine.fetchTo(url, extra, (p) => say('2/2 Getting 7-Zip… $p'));
+    await Engine.fetchRelease('ip7z/7zip', RegExp(r'.*-extra\.7z'), extra, (p) => say('2/2 Getting 7-Zip… $p'));
     final r = await Process.run(zr.path, ['x', extra.path, '-o${binDir.path}\\7z', '-y']);
     extra.deleteSync();
     if (r.exitCode != 0 || !ready) throw Exception('Could not unpack 7-Zip: ${r.stdout}');

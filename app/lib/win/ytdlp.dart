@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 
 import '../core/store.dart';
@@ -84,18 +85,18 @@ class Engine {
     binDir.createSync(recursive: true);
     try {
       if (!ready || pre.isNotEmpty) {
-        await _fetch('https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe', File('${binDir.path}\\yt-dlp.exe'), (p) => say('1/3 Getting yt-dlp… $p'));
+        await fetchRelease('yt-dlp/yt-dlp', 'yt-dlp.exe', File('${binDir.path}\\yt-dlp.exe'), (p) => say('1/3 Getting yt-dlp… $p'));
       }
       if (deno == null) {
         final zip = File('${binDir.path}\\deno.zip');
-        await _fetch('https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip', zip, (p) => say('2/3 Getting Deno (for YouTube)… $p'));
+        await fetchRelease('denoland/deno', 'deno-x86_64-pc-windows-msvc.zip', zip, (p) => say('2/3 Getting Deno (for YouTube)… $p'));
         final r = await Process.run('tar', ['-xf', zip.path, '-C', binDir.path]);
         zip.deleteSync();
         if (r.exitCode != 0) throw Exception('Could not unpack Deno: ${r.stderr}');
       }
       if (ffmpeg && !hasFfmpeg) {
         final zip = File('${binDir.path}\\ffmpeg.zip');
-        await _fetch('https://github.com/yt-dlp/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip', zip, (p) => say('3/3 Getting ffmpeg… $p'));
+        await fetchFfmpeg(zip, (p) => say('3/3 Getting ffmpeg… $p'));
         say('Unpacking ffmpeg…');
         final tmp = Directory('${binDir.path}\\ffx')..createSync();
         final r = await Process.run('tar', ['-xf', zip.path, '-C', tmp.path]);
@@ -114,9 +115,27 @@ class Engine {
     }
   }
 
-  static Future<void> fetchTo(String url, File to, void Function(String) say) => _fetch(url, to, say);
+  /// Gets a file from a project's GitHub release (the newest, or [tag]) and keeps it only when it is exactly the file
+  /// GitHub shows the checksum of.
+  static Future<void> fetchRelease(String repo, Pattern name, File to, void Function(String) say, {String? tag}) async {
+    final j = jsonDecode(await getText('https://api.github.com/repos/$repo/releases/${tag == null ? 'latest' : 'tags/$tag'}')) as Map;
+    final (url, sha) = releaseFile(j, name);
+    await fetchTo(url, to, say, sha: sha);
+  }
 
-  static Future<void> _fetch(String url, File to, void Function(String) say) async {
+  /// The address and SHA-256 of one file of a release, as GitHub's own answer gives them.
+  static (String, String) releaseFile(Map release, Pattern name) {
+    final a = ((release['assets'] as List?) ?? []).cast<Map>().where((a) => name.matchAsPrefix('${a['name']}')?.end == '${a['name']}'.length).firstOrNull;
+    if (a == null) throw Exception('The makers have no Windows version of it yet.');
+    final sha = RegExp(r'^sha256:([0-9a-f]{64})$').firstMatch('${a['digest']}')?.group(1);
+    if (sha == null) throw Exception('GitHub shows no checksum for it, so it was not installed.');
+    return ('${a['browser_download_url']}', sha);
+  }
+
+  static Future<void> fetchFfmpeg(File zip, void Function(String) say) => fetchRelease('yt-dlp/FFmpeg-Builds', 'ffmpeg-master-latest-win64-gpl.zip', zip, say, tag: 'latest');
+
+  /// Downloads [url]. With [sha] the file is kept only when that is its SHA-256.
+  static Future<void> fetchTo(String url, File to, void Function(String) say, {String? sha}) async {
     final c = HttpClient()..userAgent = 'Satas';
     try {
       final rq = await c.getUrl(Uri.parse(url));
@@ -132,6 +151,10 @@ class Engine {
         if (total > 0) say('${(got * 100 / total).toStringAsFixed(0)}% of ${(total / 1048576).toStringAsFixed(0)} MB');
       }
       await sink.close();
+      if (sha != null && '${await sha256.bind(part.openRead()).first}' != sha) {
+        part.deleteSync();
+        throw Exception('The download is not the file it should be. Nothing was installed.');
+      }
       if (to.existsSync()) to.deleteSync();
       part.renameSync(to.path);
     } finally {

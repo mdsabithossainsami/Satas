@@ -120,7 +120,7 @@ class Updates {
           if (r.exitCode != 0) return 'Deno: ${'${r.stderr}'.trim().split('\n').last}';
         case 'ffmpeg':
           final zip = File('${binDir.path}\\ffmpeg.zip');
-          await Engine.fetchTo('https://github.com/yt-dlp/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip', zip, (p) => say('Getting ffmpeg… $p'));
+          await Engine.fetchFfmpeg(zip, (p) => say('Getting ffmpeg… $p'));
           say('Unpacking ffmpeg…');
           final tmp = Directory('${binDir.path}\\ffx');
           if (tmp.existsSync()) tmp.deleteSync(recursive: true);

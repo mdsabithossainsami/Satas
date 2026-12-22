@@ -112,9 +112,9 @@ Future<List<NmapHost>> nmapScan(List<String> args, {void Function(String)? onLin
   final xml = File('${dir.path}\\scan.xml');
   try {
     if (asAdmin) {
-      final q = args.map((a) => "'${a.replaceAll("'", "''")}'").join(',');
+      final q = args.map(psQuote).join(',');
       onLine?.call('Waiting for the Windows admin question…');
-      final r = await runAdmin("& '$exe' @($q) -oX '${xml.path}'", timeout: timeout);
+      final r = await runAdmin('& ${psQuote(exe)} @($q) -oX ${psQuote(xml.path)}', timeout: timeout);
       for (final l in r.$2.split('\n')) {
         onLine?.call(l.trimRight());
       }
@@ -276,20 +276,37 @@ class LiveCapture {
 Future<(bool, String)> pktmonCapture(String outFile, int seconds) async {
   final etl = outFile.replaceAll(RegExp(r'\.pcapng$'), '.etl');
   final body = '''
+\$etl = ${psQuote(etl)}
+\$pcap = ${psQuote(outFile)}
 pktmon stop | Out-Null
 pktmon filter remove | Out-Null
-pktmon start --capture --pkt-size 0 --file-name "$etl" | Out-Null
+pktmon start --capture --pkt-size 0 --file-name "\$etl" | Out-Null
 Start-Sleep -Seconds $seconds
 pktmon stop | Out-Null
-pktmon etl2pcap "$etl" --out "$outFile" | Out-Null
-Remove-Item "$etl" -ErrorAction SilentlyContinue
-if (Test-Path "$outFile") { Write-Output 'saved' } else { Write-Output 'pktmon could not save the file' }
+pktmon etl2pcap "\$etl" --out "\$pcap" | Out-Null
+Remove-Item -LiteralPath \$etl -ErrorAction SilentlyContinue
+if (Test-Path -LiteralPath \$pcap) { Write-Output 'saved' } else { Write-Output 'pktmon could not save the file' }
 ''';
   final r = await runAdmin(body, timeout: Duration(seconds: seconds + 120));
   return (r.$1 && r.$2.contains('saved'), r.$2);
 }
 
 // ---------------------------------------------------------------- installing the tools
+
+/// Checks who signed the installer and runs it, as admin. Both happen in a new folder under Program Files, where no normal
+/// program can swap the file between the check and the start.
+String nmapSetupScript(String setup) => '''
+\$ErrorActionPreference = 'Stop'
+\$dir = Join-Path \$env:ProgramFiles ('Satas setup ' + [Guid]::NewGuid())
+New-Item -ItemType Directory \$dir | Out-Null
+try {
+  \$exe = Join-Path \$dir 'nmap-setup.exe'
+  Copy-Item -LiteralPath ${psQuote(setup)} -Destination \$exe
+  \$sig = Get-AuthenticodeSignature -LiteralPath \$exe
+  if (\$sig.Status -ne 'Valid' -or \$sig.SignerCertificate.Subject -notlike '*Nmap Software*') { throw 'The download is not signed by Nmap. Stopped for safety.' }
+  Start-Process -FilePath \$exe -Wait
+} finally { Remove-Item -LiteralPath \$dir -Recurse -Force -ErrorAction SilentlyContinue }
+''';
 
 /// Downloads the newest Nmap from nmap.org, checks its digital signature, and installs it
 /// (Windows asks "Yes / No"; the Npcap part shows its own small installer).
@@ -305,16 +322,14 @@ Future<String> installNmap(void Function(String) say) async {
     say('Downloading $name…');
     final res = await (await c.getUrl(Uri.parse('https://nmap.org/dist/$name'))).close();
     await res.pipe(f.openWrite());
-    say('Checking the digital signature…');
-    final sig = await runPs("(Get-AuthenticodeSignature -LiteralPath '${f.path}' | ForEach-Object { \"\$(\$_.Status)|\$(\$_.SignerCertificate.Subject)\" })");
-    if (!sig.startsWith('Valid|') || !sig.contains('Nmap Software')) return 'The download is not signed by Nmap. Stopped for safety.';
     // The free Nmap installer has no silent mode, so its normal window opens: click Next / Install.
-    say('Installer is open: click Yes, then Next → Install (keep Npcap ticked)…');
-    final r = await Process.run('powershell', ['-NoProfile', '-Command', "Start-Process '${f.path}' -Verb RunAs -Wait"]);
+    say('Click Yes. Satas checks the digital signature, then the installer opens: Next → Install (keep Npcap ticked)…');
+    final (ok, text) = await runAdmin(nmapSetupScript(f.path), timeout: const Duration(hours: 1));
     try {
       dir.deleteSync(recursive: true);
     } catch (_) {}
-    return r.exitCode == 0 && nmapExe() != null ? 'ok' : 'Install did not finish (the admin question may have been closed).';
+    if (!ok) return text.isEmpty ? 'Install did not finish.' : text.replaceFirst('error: ', '');
+    return nmapExe() != null ? 'ok' : 'Install did not finish.';
   } catch (e) {
     return 'Could not install: $e';
   } finally {

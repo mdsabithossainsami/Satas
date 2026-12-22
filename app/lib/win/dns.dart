@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
+import 'elevate.dart';
 import 'ps.dart';
 
 class DnsServer {
@@ -147,9 +148,23 @@ $out = @{ adapters = $ad }
 /// Returns null when done, or the reason it failed.
 Future<String?> dnsApply(DnsServer? s, {bool strict = false}) async {
   final dir = Directory.systemTemp.createTempSync('satas_dns');
-  final script = File('${dir.path}\\dns.ps1');
   final out = File('${dir.path}\\result.txt');
-  script.writeAsStringSync(r'''
+  try {
+    final err = await startAdmin(File('${dir.path}\\dns.ps1'), _dnsPs, {'ips': s?.ips.join(',') ?? '', 'tpl': s?.doh ?? '', 'strict': strict ? '1' : '0', 'out': out.path});
+    if (err != null) return err;
+    if (!out.existsSync()) return 'Windows did not allow it (the admin question was closed).';
+    final t = out.readAsStringSync().trim();
+    return t == 'ok' ? null : t.replaceFirst('error: ', '');
+  } catch (e) {
+    return '$e';
+  } finally {
+    try {
+      dir.deleteSync(recursive: true);
+    } catch (_) {}
+  }
+}
+
+const _dnsPs = r'''
 param([string]$ips, [string]$tpl, [int]$strict, [string]$out)
 $ErrorActionPreference = 'Stop'
 try {
@@ -174,22 +189,4 @@ try {
   Clear-DnsClientCache
   'ok' | Set-Content $out
 } catch { ('error: ' + $_.Exception.Message) | Set-Content $out }
-''');
-  final args = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"${script.path}\" -ips \"${s?.ips.join(',') ?? ''}\" -tpl \"${s?.doh ?? ''}\" -strict ${strict ? 1 : 0} -out \"${out.path}\"";
-  try {
-    final r = await Process.run('powershell', [
-      '-NoProfile',
-      '-Command',
-      "Start-Process powershell -Verb RunAs -Wait -WindowStyle Hidden -ArgumentList '${args.replaceAll("'", "''")}'",
-    ]);
-    if (r.exitCode != 0 || !out.existsSync()) return 'Windows did not allow it (the admin question was closed).';
-    final t = out.readAsStringSync().trim();
-    return t == 'ok' ? null : t.replaceFirst('error: ', '');
-  } catch (e) {
-    return '$e';
-  } finally {
-    try {
-      dir.deleteSync(recursive: true);
-    } catch (_) {}
-  }
-}
+''';

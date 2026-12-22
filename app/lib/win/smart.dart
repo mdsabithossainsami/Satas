@@ -88,7 +88,7 @@ class SmartHelper {
 \$dir = Join-Path \$env:ProgramFiles 'Satas Helper'
 New-Item -ItemType Directory -Force "\$dir\\data" | Out-Null
 \$exe = Join-Path \$dir 'setup.exe'
-Copy-Item -LiteralPath '${setup.replaceAll("'", "''")}' -Destination \$exe -Force
+Copy-Item -LiteralPath ${psQuote(setup)} -Destination \$exe -Force
 # checked again here, in a folder no normal program can change
 if ((Get-FileHash -Algorithm SHA256 -LiteralPath \$exe).Hash -ne '${_sha.toUpperCase()}') { Remove-Item \$exe; throw 'The installer was changed on the way. Nothing was installed.' }
 Start-Process -FilePath \$exe -ArgumentList '/S', "/D=\$dir\\smart" -Wait
