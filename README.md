@@ -30,7 +30,7 @@ I got tired of two things.
 
 **Second, one job = one app.** One app for the disk, one for the battery, one for downloads, one for notes, one for passwords… My PC was full of apps that each did a single thing.
 
-So I put everything I need into **one app** and called it **Satas**. One install, one look, and your data stays on your own PC. Now I am sharing it, because maybe you are tired of the same two things.
+So I put everything I need into **one app** and called it **Satas**. One install, one look, and your data stays on your own PC. Now I am sharing it, because maybe you are tired of the same two things. The whole [source code](app) is here too, so you don't have to take my word for it.
 
 > 🤖 **Yes, I made it with AI.** I am saying it myself, right here at the top. The idea, the choices and the testing are mine; the code was written with the help of AI, on top of good **open-source** projects. All of them are named, with thanks, in [CREDITS](CREDITS.md).
 
@@ -113,6 +113,7 @@ These tools are **not** inside the installer. Satas gets one from its makers' ow
 
 | | |
 |:--|:--|
+| [app](app) | **The source code** of Satas, and how to build it |
 | [docs/FEATURES.md](docs/FEATURES.md) | Every tab, in detail |
 | [docs/INSTALL.md](docs/INSTALL.md) | Install, check, update and remove |
 | [docs/FAQ.md](docs/FAQ.md) | Questions and answers |
@@ -122,7 +123,7 @@ These tools are **not** inside the installer. Satas gets one from its makers' ow
 | [SECURITY.md](SECURITY.md) | How to report a security problem |
 | [checksums.txt](checksums.txt) | Fingerprint of the installer |
 
-The app is in [Releases](../../releases/latest). The source code is not published here.
+The ready app is in [Releases](../../releases/latest).
 
 ---
 
@@ -132,5 +133,6 @@ The app is in [Releases](../../releases/latest). The source code is not publishe
 
 - **AI দিয়ে বানানো:** আইডিয়া, সিদ্ধান্ত আর পরীক্ষা আমার; কোড লেখা হয়েছে AI-এর সাহায্যে, ওপেন সোর্স রিসোর্স ব্যবহার করে।
 - **ইনস্টল:** [Releases](../../releases/latest) থেকে `Satas-Setup-1.26.23.exe` নামিয়ে চালান। ফাইলটা সাইন করা নয়, তাই Windows নীল সতর্কবার্তা দেখাতে পারে। বিশ্বাস করলে **More info → Run anyway** চাপুন।
+- **Source code:** পুরো কোড [app](app) ফোল্ডারে আছে, যে কেউ দেখতে পারেন।
 - **আপনার তথ্য:** সব আপনার PC-তেই থাকে। কোনো অ্যাকাউন্ট বা Satas সার্ভার নেই। কী লিখছেন তা কখনো সেভ হয় না, শুধু কতবার চাপলেন তা গোনা হয়।
 - **নিজের মতো সাজান:** যে ট্যাব বা অংশ লাগে না তা লুকিয়ে রাখুন, পরে আবার ফিরিয়ে আনুন।
