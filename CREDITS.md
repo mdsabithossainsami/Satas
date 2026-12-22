@@ -33,9 +33,13 @@ These are **not** in the installer. Satas gets each one from its makers' own pag
 | [LocalSend](https://github.com/localsend/localsend) | Satas speaks the same language, so both can send files to each other | Apache-2.0 |
 | [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) | Processor heat, if you install it | MPL-2.0 |
 | [Nmap](https://nmap.org) and [Wireshark](https://www.wireshark.org) | Network lessons and scans, if you install them | their own licences |
-| [FMHY](https://fmhy.net) | The lists of free websites. Torrent, pirate and crack sites are left out | |
+| [FMHY](https://fmhy.net) | The lists of free websites. Torrent, pirate and crack sites are left out | none stated for the lists |
 
 Satas is not connected to, or approved by, any of these projects.
+
+## Satas itself
+
+Satas is free to use and share, but not for sale: [PolyForm Noncommercial License 1.0.0](LICENSE.md). That covers only Satas, not the projects above.
 
 ## Made with AI
 
