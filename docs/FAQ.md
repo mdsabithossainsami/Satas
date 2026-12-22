@@ -28,7 +28,7 @@ Yes. A desktop shows the cost and the details of the PC. Because nothing in a de
 Explore → **Add, edit or delete** → *Bring one back*. Its links wait in the bin for 30 days.
 
 **Where is the source code?**
-It is not published here at the moment.
+In the [app](../app) folder, with the steps to build it yourself.
 
 **Something does not work. What now?**
 [Open an issue](../../../issues/new/choose) and say what you did, what happened and which Windows you have. Please leave out passwords and anything private.
