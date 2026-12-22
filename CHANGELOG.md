@@ -1,5 +1,11 @@
 # What changed
 
+## 1.26.23 for Linux
+
+- Satas now runs on Linux: one file (AppImage) for the usual kinds, and a `.tar.gz`
+- The same tabs as on Windows, with everything that reads the PC written again for Linux
+- What works only on Windows is listed in [All features](docs/FEATURES.md#-what-is-different-on-linux)
+
 ## 1.26.23
 
 **Made for everyone**
