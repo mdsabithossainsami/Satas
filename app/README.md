@@ -35,3 +35,7 @@ The tests write settings, so give them an empty data folder first:
 ```powershell
 $env:LOCALAPPDATA = "$env:TEMP\satas-test"; New-Item -ItemType Directory -Force $env:LOCALAPPDATA | Out-Null; flutter test
 ```
+
+## Licence
+
+Free to read, change and share, but not to sell: [PolyForm Noncommercial License 1.0.0](../LICENSE.md). It does not cover the website lists in `assets/fmhy`, which come from [FMHY](https://fmhy.net), and the starter files in `windows`, which Flutter makes for every Windows app (BSD-3-Clause).
