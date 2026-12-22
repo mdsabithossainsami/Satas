@@ -35,6 +35,18 @@ So I put everything I need into **one app** and called it **Satas**. One install
 
 > 🤖 **Yes, I made it with AI.** I am saying it myself, right here at the top. The idea, the choices and the testing are mine; the code was written with the help of AI, on top of good **open-source** projects. All of them are named, with thanks, in [CREDITS](CREDITS.md).
 
+## 🌍 One Satas, all your devices
+
+Satas is not only one app. It is a small **ecosystem**: the same look, the same idea and the same promise about your data, whatever device you use.
+
+| | Where it runs | Get it |
+|:--|:--|:--|
+| 🪟 **Satas for Windows** | Windows 10 and 11, 64-bit | [Setup file (`.exe`)](#-windows-10--11) |
+| 🐧 **Satas for Linux** | Ubuntu, Mint, Debian, Fedora, Arch, openSUSE and more, 64-bit | [One file (`.AppImage`)](#-linux) |
+| 🤖 **Satas for Android** | Android phones | **Coming soon** |
+
+They work **together** too: send photos and files from one device to another over your own Wi-Fi, without a cable, an account or a cloud. A phone can already join in with the free [LocalSend](https://localsend.org) app. And each Satas also works alone, so take only what you need.
+
 ## ✨ What is inside
 
 | | What you can do with it | So you don't need a separate… |
@@ -106,6 +118,18 @@ Want to be sure the file is really mine? [Compare its fingerprint](docs/INSTALL.
 
 What is saved, and when Satas goes online: [PRIVACY](PRIVACY.md).
 
+## ⌨️ Keyboard history, the safe way
+
+Satas for Windows can show how you use your keyboard and mouse: your most used keys, your busiest hour, laptop keyboard or external one, and every day since you started.
+
+**It is a counter, not a recorder:**
+
+- It saves only **numbers**, like "the A key: 412 times today". It never saves the order of the keys or the text you type, so your messages and passwords are not in it.
+- The numbers stay in a file **on your own PC**. Satas sends them nowhere.
+- Only Windows has it. On Linux and Android, Satas does not count keys at all.
+- You can turn it off with one switch: **Clicks and keys → Count keys and clicks**.
+- You don't have to believe me. The code that counts is open: [input_counter.cpp](app/windows/runner/input_counter.cpp) and [clicks.dart](app/lib/win/clicks.dart).
+
 ## 🧪 Tested?
 
 Yes. I have checked its features myself, on **my own Windows 11 laptop**. That is one PC. I could not try Windows 10, a desktop PC or every brand of drive, so something may look or work differently on yours. If you find a problem, [tell me](../../issues/new/choose) so I can look at it.
@@ -160,15 +184,3 @@ The code is open for everyone to read, change and share. But because selling is 
 
 The ready app is in [Releases](../../releases/latest).
 
----
-
-## 🇧🇩 বাংলায় সংক্ষেপে
-
-অনলাইনের সব অ্যাপ বিশ্বাস করা যায় না, আবার একেকটা কাজের জন্য একেকটা অ্যাপ রাখতে হয়। তাই সব কাজ এক জায়গায় এনে **Satas** বানিয়েছি: ডিস্কের স্বাস্থ্য, ব্যাটারি, বিদ্যুৎ খরচ, নেটওয়ার্ক, স্ক্রিন টাইম, ডাউনলোড, ফাইল শেয়ার, নোট, পাসওয়ার্ড আর নিরাপত্তা।
-
-- **AI দিয়ে বানানো:** আইডিয়া, সিদ্ধান্ত আর পরীক্ষা আমার; কোড লেখা হয়েছে AI-এর সাহায্যে, ওপেন সোর্স রিসোর্স ব্যবহার করে।
-- **Windows-এ ইনস্টল:** [Releases](../../releases/latest) থেকে `Satas-Setup-1.26.23.exe` নামিয়ে চালান। ফাইলটা সাইন করা নয়, তাই Windows নীল সতর্কবার্তা দেখাতে পারে। বিশ্বাস করলে **More info → Run anyway** চাপুন।
-- **Linux-এ চালানো:** [Releases](../../releases/latest) থেকে `Satas-1.26.23-x86_64.AppImage` নামিয়ে ফাইলটাকে program হিসেবে চলার অনুমতি দিন (right click → Properties), তারপর double click করুন। Ubuntu, Mint, Debian, Fedora, Arch, openSUSE-সহ প্রচলিত সব Linux-এর জন্য একটাই ফাইল। এই version নতুন: virtual machine-এ পরীক্ষা করা, আসল Linux PC-তে এখনও না।
-- **Source code:** পুরো কোড [app](app) (Windows) আর [app-linux](app-linux) (Linux) ফোল্ডারে আছে, যে কেউ দেখতে পারেন।
-- **আপনার তথ্য:** সব আপনার PC-তেই থাকে। কোনো অ্যাকাউন্ট বা Satas সার্ভার নেই। কী লিখছেন তা কখনো সেভ হয় না; Windows-এ শুধু কতবার চাপলেন তা গোনা হয়, Linux-এ সেটাও না।
-- **নিজের মতো সাজান:** যে ট্যাব বা অংশ লাগে না তা লুকিয়ে রাখুন, পরে আবার ফিরিয়ে আনুন।
