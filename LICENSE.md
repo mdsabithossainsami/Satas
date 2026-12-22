@@ -8,8 +8,9 @@ In short: free to use, read, change and share for anything that is not commercia
 
 These parts are not mine, so this licence does not cover them:
 
-- the lists of free websites in `app/assets/fmhy`, which come from [FMHY](https://fmhy.net)
-- the starter files in `app/windows` that [Flutter](https://github.com/flutter/flutter) makes for every Windows app (BSD-3-Clause)
+- the lists of free websites in `app/assets/fmhy` and `app-linux/assets/fmhy`, which come from [FMHY](https://fmhy.net)
+- the starter files in `app/windows` that [Flutter](https://github.com/flutter/flutter) makes for every Windows app, and those in `app-linux/linux` that it makes for every Linux app (BSD-3-Clause)
+- the letters in `app-linux/assets/fonts` (Roboto: Apache-2.0, Noto Sans Bengali: OFL-1.1)
 - the other projects named in [CREDITS.md](CREDITS.md), which keep their own licences
 
 ---
