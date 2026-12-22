@@ -1,0 +1,21 @@
+# What changed
+
+## 1.26.23
+
+**Made for everyone**
+- Electricity cost now works anywhere: your own currency, your own price for a kWh, or the numbers of one bill
+- Works on PCs without a battery too, and shows what this PC is
+- Parts that were only useful in one country are gone
+
+**Make it yours**
+- Every tab has a button to hide parts you don't use and to bring them back
+- Whole tabs can be hidden, not only moved
+- Explore has a page to add, rename, move, delete and bring back categories
+- Fewer starting categories in Explore; a deleted category stays deleted
+
+**Small things**
+- Removing Satas also removes its scheduled task and the start of the Satas Bar
+
+## 1.26.22
+
+- First public version
