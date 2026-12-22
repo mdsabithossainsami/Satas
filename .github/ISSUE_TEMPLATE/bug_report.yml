@@ -27,12 +27,12 @@ body:
   - type: dropdown
     id: windows
     attributes:
-      label: Windows or Linux
-      options: [Windows 11, Windows 10, Linux]
+      label: Windows, Linux or Android
+      options: [Windows 11, Windows 10, Linux, Android]
     validations:
       required: true
   - type: dropdown
     id: pc
     attributes:
-      label: Kind of PC
-      options: [Laptop, Desktop, Other]
+      label: Kind of device
+      options: [Laptop, Desktop, Phone, Other]
