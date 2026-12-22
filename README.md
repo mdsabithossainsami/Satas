@@ -14,6 +14,12 @@
   &nbsp;·&nbsp; <a href="PRIVACY.md">Privacy</a>
 </p>
 
+<p align="center">
+  <img src="https://img.shields.io/badge/Dart-97%25-0175C2?logo=dart&logoColor=white" alt="Dart 97%">
+  <img src="https://img.shields.io/badge/C%2B%2B-3%25-00599C?logo=cplusplus&logoColor=white" alt="C++ 3%">
+  <img src="https://img.shields.io/badge/Made%20with-Flutter-02569B?logo=flutter&logoColor=white" alt="Made with Flutter">
+</p>
+
 ---
 
 ## 💭 Why I made this
@@ -93,6 +99,7 @@ Satas is given as it is, without any guarantee. Keep a backup of important files
 
 Satas stands on free, open-source work:
 
+- **Languages:** [Dart](https://dart.dev) (about 97%, the whole app), C++ (about 3%, the Windows window around it), and a little GLSL for the moving background
 - **The app itself:** [Flutter](https://flutter.dev)
 - **Downloads:** [yt-dlp](https://github.com/yt-dlp/yt-dlp), [FFmpeg](https://ffmpeg.org), [Deno](https://github.com/denoland/deno), [aria2](https://github.com/aria2/aria2), [tdl](https://github.com/iyear/tdl)
 - **Sharing:** the [LocalSend](https://localsend.org) way of sending, [wormhole-william](https://github.com/psanford/wormhole-william)
