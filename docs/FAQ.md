@@ -12,11 +12,14 @@ Yes, and I am not hiding it. The idea, the choices and the testing are mine. The
 **Why does Windows warn me about the installer?**
 Signing a program needs a certificate that costs money every year, and I don't have one. Windows then says that it does not know the maker. You can [check the fingerprint](INSTALL.md#check-that-your-download-is-the-real-one) to be sure that you have the file I published. If you are still not sure, don't install it.
 
+**Does it work on Linux?**
+Yes, since 1.26.23. One file works on the usual kinds of Linux: [how to start it](INSTALL.md#linux). It is new, and I could only try it inside a virtual machine, so please [tell me](../../../issues/new/choose) if something is wrong. A few things are [different on Linux](FEATURES.md#-what-is-different-on-linux).
+
 **Can you see my data?**
 No. Everything is saved on your PC, and there is no Satas server it could be sent to. See [PRIVACY](../PRIVACY.md).
 
 **Does Satas save what I type?**
-No. It counts how often each key was pressed, as numbers per hour. The order, and the text, are never saved.
+No. On Windows it counts how often each key was pressed, as numbers per hour. The order, and the text, are never saved. On Linux it does not count keys at all.
 
 **I don't need half of these things. Can I hide them?**
 Yes. Use **Choose what this tab shows** at the top right of a tab, or hide whole tabs with the arrows at the bottom of the side bar. You can bring everything back.
@@ -31,10 +34,10 @@ Yes. A desktop shows the cost and the details of the PC. Because nothing in a de
 Explore → **Add, edit or delete** → *Bring one back*. Its links wait in the bin for 30 days.
 
 **Where is the source code?**
-In the [app](../app) folder, with the steps to build it yourself.
+In the [app](../app) folder for Windows and in [app-linux](../app-linux) for Linux, with the steps to build it yourself.
 
 **So is Satas open source?**
 Almost. Everyone can read the code, change it and share it. But the usual meaning of "open source" also allows selling, and I don't allow that. The exact words are "source available, free for noncommercial use".
 
 **Something does not work. What now?**
-[Open an issue](../../../issues/new/choose) and say what you did, what happened and which Windows you have. Please leave out passwords and anything private.
+[Open an issue](../../../issues/new/choose) and say what you did, what happened and which Windows or Linux you have. Please leave out passwords and anything private.

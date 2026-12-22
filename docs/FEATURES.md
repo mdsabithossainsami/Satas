@@ -5,6 +5,7 @@ Every tab has a **Choose what this tab shows** button at the top right. With it 
 - [Home](#-home) · [Disks](#-disks) · [Battery and electricity](#-battery-and-electricity) · [Network](#-network) · [Activity and History](#️-activity-and-history)
 - [Downloads](#️-downloads) · [Share](#-share) · [Life](#-life) · [Explore](#-explore)
 - [Security](#️-security) · [Cyber Lab](#-cyber-lab) · [Updates](#-updates) · [Satas Bar and look](#-satas-bar-and-look)
+- [What is different on Linux](#-what-is-different-on-linux)
 
 ## 🏠 Home
 
@@ -109,3 +110,19 @@ Programs, Windows, drivers and the tools Satas uses, in one list. Update one, or
 - Colour themes, glass style, moving background, text size
 - A backup of everything Satas saved, in one locked file
 - Search with **Ctrl + K** opens any tab or tool
+
+## 🐧 What is different on Linux
+
+Almost everything above works on Linux too. These things do not, or not as well:
+
+| | On Linux |
+|:--|:--|
+| Satas Bar | Not there |
+| How often keys and mouse buttons were pressed | Not counted. Linux shows keys only to the window you are using |
+| Screen time per app | On GNOME and KDE with Wayland only the total can be counted, not each app |
+| Data used per app | A rough number. Short connections are missing |
+| Who used the camera and microphone | Only who uses them right now, no history |
+| Updates | The programs and the system come from the store of your Linux (apt, dnf, pacman, zypper), Flatpak and Snap |
+| Changes to the system | Your desktop asks for your password in its own window. Satas never sees it |
+
+Passwords and login codes are encrypted on Linux as well, but the key lies in the same folder. Other accounts on the PC cannot read it; someone who takes the disk out can. If you are afraid of that, encrypt the whole disk.
