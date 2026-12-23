@@ -1,5 +1,5 @@
 // The Mac's diary. The background recorder adds one line a minute, kept for ever:
-//   ~/.local/share/satas/usage/minute-YYYY-MM-DD.csv   (about 70 KB a day)
+//   ~/Library/Application Support/Satas/usage/minute-YYYY-MM-DD.csv   (about 70 KB a day)
 // and each finished day is summed up once in days.json, so even years open at once.
 import 'dart:async';
 import 'dart:convert';

@@ -11,6 +11,9 @@ const english = {'LC_ALL': 'en_US.UTF-8', 'LANG': 'en_US.UTF-8'};
 /// the script itself, so no character in them can be taken for a command.
 Future<String> sh(String script, {List<String> args = const [], Duration timeout = const Duration(seconds: 45)}) => runText('/bin/sh', ['-c', script, 'satas', ...args], timeout: timeout);
 
+/// Is this program still there? ("kill -0" only asks, it stops nothing.)
+bool stillRuns(int pid) => Process.runSync('/bin/kill', ['-0', '$pid']).exitCode == 0;
+
 /// Runs a program and returns its text. Empty when this Mac does not have it.
 Future<String> runText(String exe, List<String> args, {Duration timeout = const Duration(seconds: 30)}) async => (await run(exe, args, timeout: timeout)).$2;
 

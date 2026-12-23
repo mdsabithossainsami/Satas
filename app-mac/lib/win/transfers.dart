@@ -1,5 +1,5 @@
 // What was shared, with whom and how fast: LocalSend, Wormhole and USB drives. One line per transfer, kept for ever in
-// ~/.local/share/satas/transfers/YYYY-MM.jsonl on this Mac.
+// ~/Library/Application Support/Satas/transfers/YYYY-MM.jsonl on this Mac.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';

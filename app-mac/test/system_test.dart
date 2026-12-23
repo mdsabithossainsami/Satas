@@ -18,6 +18,7 @@ import 'package:satas/win/live.dart';
 import 'package:satas/win/net.dart';
 import 'package:satas/win/power_log.dart';
 import 'package:satas/win/powermode.dart';
+import 'package:satas/win/ps.dart';
 import 'package:satas/win/startup.dart';
 import 'package:satas/win/sysinfo.dart';
 import 'package:satas/win/tracker.dart';
@@ -127,6 +128,17 @@ void main() {
     expect(l, isNotEmpty);
     say([for (final c in l) '${c.id}=${c.ok}'].join(' '));
   }, timeout: const Timeout(Duration(minutes: 1)));
+
+  test('stopping a program that does not listen', () async {
+    final p = await Process.start('/bin/sh', ['-c', 'trap "" TERM; while :; do sleep 1; done']);
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    p.kill();
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    expect(stillRuns(p.pid), isTrue);
+    p.kill(ProcessSignal.sigkill);
+    await p.exitCode;
+    expect(stillRuns(p.pid), isFalse);
+  });
 
   test('live watch', () async {
     final (p, c) = await watch.readProcs();

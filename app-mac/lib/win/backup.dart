@@ -83,11 +83,11 @@ class Backup {
     }
   }
 
-  /// Is the folder on a drive that is not here now? Drives that come and go live in /run/media, /media or /mnt.
+  /// Is the folder on a drive that is not here now? Drives that come and go live in /Volumes.
   static bool _away(String dir) {
     if (Directory(dir).existsSync()) return false;
     final p = dir.split('/');
-    final n = dir.startsWith('/run/media/') ? 5 : (dir.startsWith('/media/') ? 4 : (dir.startsWith('/mnt/') ? 3 : 0));
+    final n = dir.startsWith('/Volumes/') ? 3 : 0;
     return n > 0 && !Directory(p.take(n).join('/')).existsSync();
   }
 

@@ -1,5 +1,5 @@
 // What used the processor and the battery, per app and per day. The background recorder takes a reading
-// every minute and keeps it in ~/.local/share/satas/usage/power-YYYY-MM-DD.json on this Mac.
+// every minute and keeps it in ~/Library/Application Support/Satas/usage/power-YYYY-MM-DD.json on this Mac.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';

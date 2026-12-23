@@ -5,7 +5,7 @@ import 'store.dart';
 
 /// The last result of each page, so a page opens at once with what it showed before
 /// and refreshes behind it (a small spinner at the top shows that it is updating).
-/// JSON results are also kept on disk (~/.local/share/satas/cache) so they survive a restart.
+/// JSON results are also kept on disk (~/Library/Application Support/Satas/cache) so they survive a restart.
 /// Nothing here leaves the Mac.
 class Keep {
   static final _mem = <String, Object?>{};

@@ -63,7 +63,7 @@ HealthScore scoreOf(NvmeHealth h, {int warnC = 0}) {
   return HealthScore(s, r, verdict);
 }
 
-/// What happened to the disks over time. Kept as a plain file in ~/.local/share/satas/disks.json.
+/// What happened to the disks over time. Kept as a plain file in ~/Library/Application Support/Satas/disks.json.
 /// Samples: every ~10 min for 14 days. Days: one summary per day, kept forever.
 class DiskHistory {
   static final _file = File('${dataDir.path}/disks.json');

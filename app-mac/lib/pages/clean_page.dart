@@ -268,7 +268,7 @@ class _CleanPageState extends State<CleanPage> {
     return [
       BigStats([
         ('Apps', '${apps!.where((a) => a['store'] != true).length}', AppColors.cyan),
-        ('Flatpak and Snap apps', '${apps!.where((a) => a['store'] == true).length}', AppColors.violet),
+        ('From the App Store', '${apps!.where((a) => a['store'] == true).length}', AppColors.violet),
         ('Size (reported)', fmtBytes(totalKb * 1024), AppColors.amber),
       ]),
       Row(children: [

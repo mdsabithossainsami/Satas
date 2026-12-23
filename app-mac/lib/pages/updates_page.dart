@@ -291,7 +291,7 @@ class _UpdatesPageState extends State<UpdatesPage> with PartsAware {
       Segmented(options: const ['All', 'New version', 'Up to date', 'Update themselves'], selected: show, onChanged: (i) => setState(() => show = i)),
       Glass(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (show == 3) const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('These did not come from a store Satas can ask, such as an AppImage. Most update themselves.', style: T.sub)),
+          if (show == 3) const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('These did not come from a store Satas can ask. Most update themselves.', style: T.sub)),
           for (final a in l.take(rows))
             _row(
               a.store ? Icons.storefront_rounded : Icons.apps_rounded,
@@ -370,7 +370,7 @@ class _UpdatesPageState extends State<UpdatesPage> with PartsAware {
         child: Column(children: [
           _switch('Update Satas\' tools by themselves', 'Once a day in the background, and the link lists once a week. You get a notification.', Updates.autoTools, (v) => setState(() => Updates.autoTools = v)),
           const Divider(height: 24),
-          _switch('Update the programs on this Mac too', 'Only Flatpak apps can be updated without your password. When off, you only hear that there is something new. What you left out stays as it is.', Updates.autoApps, (v) => setState(() => Updates.autoApps = v)),
+          _switch('Update the programs on this Mac too', 'This works for apps from Homebrew. When off, you only hear that there is something new. What you left out stays as it is.', Updates.autoApps, (v) => setState(() => Updates.autoApps = v)),
           if (last != null) ...[
             const SizedBox(height: 10),
             Align(alignment: Alignment.centerLeft, child: Text('Last automatic check: ${dayName(last)}, ${fmtTime(last)}', style: T.small)),
@@ -393,7 +393,7 @@ class _UpdatesPageState extends State<UpdatesPage> with PartsAware {
               right: GlassButton(listStep == null ? 'Update now' : '$listStep', icon: Icons.refresh_rounded, primary: false, busy: listStep != null, onPressed: listStep == null ? _lists : null)),
         ]),
       ),
-      const Glass(child: Text('Satas itself: put the newest Satas AppImage in place of the old one. Your data is kept.', style: T.sub)),
+      const Glass(child: Text('Satas itself: close it, open the newest Satas .dmg and drag Satas onto Applications. Your data is kept.', style: T.sub)),
     ];
   }
 

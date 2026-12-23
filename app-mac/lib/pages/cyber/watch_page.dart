@@ -98,10 +98,10 @@ class _WatchPageState extends State<WatchPage> {
     // first the friendly way, so it can save its work; a program that does not listen is stopped after 3 seconds
     var ok2 = Process.killPid(p.pid);
     if (ok2) {
-      for (var i = 0; i < 12 && Directory('/proc/${p.pid}').existsSync(); i++) {
+      for (var i = 0; i < 12 && stillRuns(p.pid); i++) {
         await Future<void>.delayed(const Duration(milliseconds: 250));
       }
-      if (Directory('/proc/${p.pid}').existsSync()) Process.killPid(p.pid, ProcessSignal.sigkill);
+      if (stillRuns(p.pid)) Process.killPid(p.pid, ProcessSignal.sigkill);
     } else {
       ok2 = (await runAdmin('kill ${p.pid}; sleep 2; kill -9 ${p.pid} 2>/dev/null; exit 0')).$1;
     }
@@ -280,7 +280,7 @@ class _WatchPageState extends State<WatchPage> {
             if (i['exists'] == true) IconButton(tooltip: 'Show file', icon: const Icon(Icons.folder_open_rounded), onPressed: () => showInFolder('${i['file']}')),
           ]),
         ),
-      Text('To turn one off: Security › Starts by itself for apps, "systemctl disable --now NAME" for a service, "crontab -e" for a timed job. Satas does not delete these for you, so nothing breaks by accident.', style: T.small),
+      Text('To turn one off: Security › Starts by itself for apps, System Settings › General › Login Items for the rest, "crontab -e" in Terminal for a timed job. Satas does not delete these for you, so nothing breaks by accident.', style: T.small),
     ];
   }
 
@@ -362,7 +362,7 @@ class _WatchPageState extends State<WatchPage> {
           CardHeader(Icons.alt_route_rounded, proxy ? AppColors.amber : AppColors.green, proxy ? 'A proxy is set' : 'No proxy', subtitle: 'A proxy sees (and can change) your web traffic. Malware sets one to spy.'),
           const SizedBox(height: 8),
           InfoGrid([
-            ('Proxy of the desktop', t['proxyOn'] == true ? '${t['proxy']}' : 'Off'),
+            ('Proxy of macOS', t['proxyOn'] == true ? '${t['proxy']}' : 'Off'),
             ('Auto-config script', '${t['pac'] ?? ''}'.isEmpty ? 'None' : '${t['pac']}'),
             ('For command-line programs', '${t['env'] ?? ''}'.isEmpty ? 'None' : '${t['env']}'),
           ], minWidth: 260),
