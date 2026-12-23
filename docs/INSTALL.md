@@ -168,8 +168,8 @@ They must show:
 
 | File | SHA-256 |
 |:--|:--|
-| Mac, `.dmg` | `a4a8ffda56b2a53d76c4f3dc15f1673a99974b7616762ce79d6384eac464e2f8` |
-| Mac, `.zip` | `a1744c0c55e25068c688d61850cd1a4d90ee5f3b087b98741ca886e9aa1ef9f0` |
+| Mac, `.dmg` | `20958eb1ca375155f656f09209a952a9f3056b7c22897720c87d388e997e5218` |
+| Mac, `.zip` | `2c129a351fb087c9e98fce6ad36095784c94cc5c84afb5455d66b33f8b2403bc` |
 | Linux, AppImage | `6ce99b08d5abf7843734ea71fcc7c0e90ad02e5054d47194d4865f4404ad2e16` |
 | Linux, tar.gz | `1d1b49334f856f5b14a142ec0e24fb9458c0f60e898baa14e1664fcb564ef366` |
 | Android APK | `4b1fd054b261340114bb0501e5df84fdfead8ef1b9528b7e378fb466fc5c6dfc` |
