@@ -1,0 +1,132 @@
+# Builds Satas for Linux and Mac on GitHub's own computers, so that everyone can see how the files were made.
+# No key and no password is used here.
+name: Build for Linux and Mac
+on:
+  push:
+    branches: ['build-**']
+permissions:
+  contents: read
+env:
+  FLUTTER: 3.50.3
+jobs:
+  linux:
+    if: ${{ !contains(github.event.head_commit.message, 'only mac') }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Programs that are needed
+        run: |
+          sudo sh app-linux/tool/setup_build_pc.sh > /dev/null
+          sudo git clone -q -b $FLUTTER --depth 1 https://github.com/flutter/flutter /opt/flutter
+          sudo chown -R $USER /opt/flutter
+          mkdir ~/tools && cd ~/tools
+          curl -fsSLO https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          curl -fsSLO https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64
+          echo "e8c1169c4af66c3184d7ee110713d4be04befe671fa358e2c1591ee840553b03  appimagetool-x86_64.AppImage" | sha256sum -c
+          echo "617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46  runtime-x86_64" | sha256sum -c
+          chmod 755 appimagetool-x86_64.AppImage
+      - name: Check and test
+        run: |
+          export PATH=/opt/flutter/bin:$PATH
+          cd app-linux
+          flutter pub get > /dev/null
+          flutter analyze --no-fatal-infos | tail -3
+          flutter test
+      - name: Build
+        run: bash app-linux/tool/build.sh release
+      - name: Pack
+        run: bash app-linux/tool/package.sh ~/satas_release/build/linux/x64/release/bundle ~/tools/appimagetool-x86_64.AppImage ~/tools/runtime-x86_64 $PWD/out
+      - name: Does it start?
+        run: |
+          cd out
+          export APPIMAGE_EXTRACT_AND_RUN=1
+          timeout 40 xvfb-run -a -s "-screen 0 1600x1000x24" sh -c './Satas-*.AppImage & sleep 25; mkdir -p ../tour; import -window root ../tour/start.png' || true
+          ls -la ../tour
+      - name: Open every page
+        run: |
+          bash app-linux/tool/build.sh tour > /dev/null
+          mkdir -p tour
+          export XDG_RUNTIME_DIR=$(mktemp -d) TOUR_OUT=$PWD/tour
+          for i in 0 1 2; do (TOUR_PART=$i/3 timeout 600 dbus-run-session -- xvfb-run -n $((90+i)) -s "-screen 0 1600x1000x24" ~/satas_tour/build/linux/x64/debug/bundle/satas > tour/out$i.txt 2>&1 || true) & done; wait
+          TOUR_ONLY=tab-life,tab-arrange TOUR_TALL=840 timeout 120 dbus-run-session -- xvfb-run -n 95 -s "-screen 0 1600x1000x24" ~/satas_tour/build/linux/x64/debug/bundle/satas > tour/tabs.txt 2>&1 || true
+          cat tour/log_*.txt | grep -c "^ok"; grep -h "!!" tour/log_*.txt || true
+      - uses: actions/upload-artifact@v7
+        with: { name: linux, path: out, compression-level: 0 }
+      - uses: actions/upload-artifact@v7
+        with: { name: linux-pictures, path: tour }
+  # The recorder for Intel can only be made on an Intel Mac.
+  mac-recorder:
+    if: ${{ !contains(github.event.head_commit.message, 'only linux') }}
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Flutter
+        run: git clone -q -b $FLUTTER --depth 1 https://github.com/flutter/flutter ~/flutter && echo ~/flutter/bin >> $GITHUB_PATH
+      - name: Recorder
+        run: cd app-mac && flutter pub get > /dev/null && dart compile exe bin/recorder.dart -o ../satas-recorder-x64
+      - uses: actions/upload-artifact@v7
+        with: { name: mac-recorder, path: satas-recorder-x64 }
+  mac:
+    needs: mac-recorder
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with: { name: mac-recorder, path: recorder }
+      - name: Flutter
+        run: git clone -q -b $FLUTTER --depth 1 https://github.com/flutter/flutter ~/flutter && echo ~/flutter/bin >> $GITHUB_PATH
+      - name: Check and test
+        run: |
+          mkdir -p tour; cd app-mac
+          flutter pub get > /dev/null
+          flutter analyze --no-fatal-infos | tail -3
+          SATAS_DATA=$(mktemp -d) flutter test 2>&1 | tee ../tour/tests.txt | tail -150
+          [ ${PIPESTATUS[0]} -eq 0 ] || echo FAILED >> ../tour/tests.txt
+      - name: Try what the pages use
+        run: cd app-mac && (SATAS_DATA=$(mktemp -d) dart run tool/selftest.dart 2>&1 || true) | tee ../tour/selftest.txt
+      - name: Build and pack
+        run: bash app-mac/tool/build.sh out recorder/satas-recorder-x64
+      - name: Does it start?
+        run: |
+          hdiutil attach -quiet "$(ls out/*.dmg)"
+          cp -R /Volumes/Satas*/Satas.app /Applications/
+          open /Applications/Satas.app; sleep 100
+          screencapture -x tour/start.png || true
+          { ps ax -o pid,rss,command | grep -i "[s]atas"; ls -laR ~/Library/Application\ Support/Satas; cat ~/Library/LaunchAgents/app.satas*; launchctl print gui/$UID/app.satas.recorder | head -40; } > tour/start.txt 2>&1 || true
+          cp ~/Library/Logs/DiagnosticReports/*atas* tour/ 2>/dev/null || true
+          osascript -e 'quit app "Satas"' || pkill -x Satas || true
+      - name: Open every page
+        run: |
+          cd app-mac && flutter build macos --debug -t tool/tour.dart > /dev/null && cd ..
+          app=$PWD/app-mac/build/macos/Build/Products/Debug/Satas.app/Contents/MacOS/Satas
+          export TOUR_OUT=$PWD/tour
+          for i in 0 1 2; do (SATAS_DATA=$(mktemp -d) TOUR_PART=$i/3 "$app" > tour/out$i.txt 2>&1 & p=$!; (sleep 420; kill $p 2>/dev/null) & wait $p || true) & done; sleep 5; screencapture -x tour/tour.png || true
+          for n in $(seq 1 43); do sleep 10; pgrep -x Satas > /dev/null || break; done
+          cat tour/log_*.txt | grep -c "^ok"; grep -h "!!" tour/log_*.txt || true
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: mac-pictures, path: tour }
+      - uses: actions/upload-artifact@v7
+        with: { name: mac, path: out, compression-level: 0 }
+  # The same file on an Intel Mac.
+  mac-intel-start:
+    needs: mac
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v7
+        with: { name: mac, path: out }
+      - run: |
+          mkdir -p tour
+          for n in ComputerName HostName LocalHostName; do sudo scutil --set $n my-mac; done
+          hdiutil attach -quiet "$(ls out/*.dmg)"
+          cp -R /Volumes/Satas*/Satas.app /Applications/
+          open /Applications/Satas.app; sleep 100
+          screencapture -x tour/start.png || true
+          { ps ax -o pid,rss,command | grep -i "[s]atas"; ls -laR ~/Library/Application\ Support/Satas; } > tour/start.txt 2>&1 || true
+          cp ~/Library/Logs/DiagnosticReports/*atas* tour/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v7
+        with: { name: mac-intel-pictures, path: tour }
