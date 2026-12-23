@@ -5,7 +5,7 @@ Every tab has a **Choose what this tab shows** button at the top right. With it 
 - [Home](#-home) · [Disks](#-disks) · [Battery and electricity](#-battery-and-electricity) · [Network](#-network) · [Activity and History](#️-activity-and-history)
 - [Downloads](#️-downloads) · [Share](#-share) · [Life](#-life) · [Explore](#-explore)
 - [Security](#️-security) · [Cyber Lab](#-cyber-lab) · [Updates](#-updates) · [Satas Bar and look](#-satas-bar-and-look)
-- [What is different on Linux](#-what-is-different-on-linux) · [Satas on Android](#-satas-on-android)
+- [What is different on a Mac](#-what-is-different-on-a-mac) · [What is different on Linux](#-what-is-different-on-linux) · [Satas on Android](#-satas-on-android)
 
 ## 🏠 Home
 
@@ -73,7 +73,9 @@ Download only what you are allowed to download.
 
 ## 📝 Life
 
-Tasks with repeats, calendar and events, habits, notes, plans, budget, calories and medicine, gym, weight, BMI, exact age, ZIP and 7z with or without a password, files locked with AES-256.
+Tasks with repeats, calendar and events, habits, notes, ZIP and 7z with or without a password, files locked with AES-256.
+
+Up to version 1.26.23 this tab also had plans, budget, food and medicine, gym, weight, BMI and age. If you want them, take that [older version](../../../releases/tag/v1.26.23): what you wrote there is still on your PC.
 
 ## 🧭 Explore
 
@@ -91,7 +93,7 @@ Tasks with repeats, calendar and events, habits, notes, plans, budget, calories 
 
 ## 🧪 Cyber Lab
 
-- About 30 safety checks, each explained, many with a one-click fix that can be undone
+- About 30 safety checks (about 20 on a Mac or on Linux), each explained, many with a one-click fix that can be undone
 - Wi-Fi guard: new devices, false routers and copies of your Wi-Fi
 - What is running, what starts by itself, who talks to the internet
 - Check a file, an e-mail, a website or your router
@@ -109,7 +111,26 @@ Programs, Windows, drivers and the tools Satas uses, in one list. Update one, or
 - A slim bar at the top of the screen with clock, calendar, sound, brightness and more. It is off at first
 - Colour themes, glass style, moving background, text size
 - A backup of everything Satas saved, in one locked file
-- Search with **Ctrl + K** opens any tab or tool
+- Search with **Ctrl + K** (**⌘ K** on a Mac) opens any tab or tool
+
+## 🍏 What is different on a Mac
+
+Almost everything above works on a Mac too. These things do not, or not as well:
+
+| | On a Mac |
+|:--|:--|
+| Satas Bar | Not there: macOS has its own bar at the top |
+| Keys and clicks | Only how many there were in all. Which key was pressed is not known, so there is no picture of the keyboard |
+| Health of drives | macOS itself says only "healthy" or "failing". Temperature, wear and errors need the free smartmontools, which Satas can get from [Homebrew](https://brew.sh) |
+| Heat and speed of the processor | macOS does not show them to other programs |
+| Data used per app | Counted while the background recorder runs |
+| Who used the camera and microphone | Only who uses the microphone right now, no history |
+| Updates | macOS, and the programs from Homebrew. Apps from the App Store and most others update themselves |
+| Encrypted DNS | macOS wants you to allow the new setting yourself in System Settings |
+| Torrents, network scans | The helpers for them (aria2, Nmap, Wireshark) come from Homebrew |
+| Changes to the system | macOS asks for your password in its own window. Satas never sees it |
+
+Passwords and login codes are encrypted, and the key lies in the same folder, which only your account can open. Turn on **FileVault** in System Settings, so that nobody can read the drive if the Mac is stolen.
 
 ## 🐧 What is different on Linux
 
@@ -158,14 +179,12 @@ An app of its own, made for a phone. **Find** opens every part by its name.
 - Satas Space: a second space on the phone for apps
 - Backup of all Satas data in one locked file
 
-**Life and study**
+**Every day**
 
-- Calendar, tasks with reminders, habits, notes, plans, budget, food and medicine, gym, weight, BMI, age
-- Class routine, exams, grade average (CGPA)
-- Scan paper to PDF, Word or JPG
+- Calendar, tasks with reminders, habits, notes, ZIP files
 
 **Share**
 
-- Send files to a PC or phone beside you, also to Satas on Windows or Linux
+- Send files to a PC or phone beside you, also to Satas on Windows, Mac or Linux
 
 What the PC version has and the phone does not: torrents, Telegram downloads, sending with a code, disk health, electricity cost, Cyber Lab, Updates and Satas Bar.
