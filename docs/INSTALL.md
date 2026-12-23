@@ -1,6 +1,6 @@
 # Install, check, update and remove
 
-[Windows](#windows) · [Linux](#linux) · [Android](#android) · [Is my download the real one?](#check-that-your-download-is-the-real-one)
+[Windows](#windows) · [Mac](#mac) · [Linux](#linux) · [Android](#android) · [Is my download the real one?](#check-that-your-download-is-the-real-one)
 
 # Windows
 
@@ -12,7 +12,7 @@
 
 ## Install
 
-1. Open [Releases](../../../releases/latest) and download `Satas-Setup-1.26.23.exe`.
+1. Open [Releases](../../../releases/latest) and download `Satas-Setup-1.27.0.exe`.
 2. Run it and follow the steps. Satas is installed for your own Windows account.
 3. If Windows shows **"Windows protected your PC"**: the file is not signed with a paid certificate, so Windows does not know who made it. If you trust this page, press **More info → Run anyway**. If you are not sure, don't install it.
 
@@ -27,6 +27,36 @@ Download the new installer and run it over the old version. Your settings, histo
 
 Without step 1 your data stays in `%LOCALAPPDATA%\Satas`, so a later install finds it again.
 
+# Mac
+
+## What you need
+
+- macOS 12 (Monterey) or newer
+- A Mac with an Apple chip (M1 or later) or an Intel processor. It is one file for both
+- About 100 MB of space
+
+## Install on a Mac
+
+1. Open [Releases](../../../releases/latest) and download `Satas-1.27.0-mac.dmg`.
+2. Open it and drag **Satas** onto **Applications**.
+3. Open Satas from Applications. macOS says that it cannot check who made it, because the app is not signed with a paid Apple account. If you trust this page: open **System Settings → Privacy & Security**, scroll down, and press **Open Anyway** next to Satas. If you are not sure, don't install it.
+4. macOS tells you that Satas added a login item. That is the small recorder for screen time. You can turn it off in **Activity**.
+
+There is also `Satas-1.27.0-mac.zip` with the same app, if you prefer that.
+
+Some parts use small free helpers from [Homebrew](https://brew.sh) (torrents, details about drives, network scans). Satas works without them and says so when a part needs one.
+
+## Update on a Mac
+
+Close Satas, open the new `.dmg`, drag Satas onto **Applications** and choose **Replace**. Your settings, history and notes stay.
+
+## Remove from a Mac
+
+1. If you want your data gone too, first press **Settings → Delete all Satas data**. This also stops the recorder.
+2. Drag **Satas** from Applications to the Trash.
+
+Without step 1 your data stays in `~/Library/Application Support/Satas`. The recorder notices that Satas is gone and stops by itself.
+
 # Linux
 
 ## What you need
@@ -37,31 +67,31 @@ Without step 1 your data stays in `%LOCALAPPDATA%\Satas`, so a later install fin
 
 ## Start it (AppImage)
 
-1. Open [Releases](../../../releases/latest) and download `Satas-1.26.23-x86_64.AppImage`. Put it where it can stay, like your home folder.
+1. Open [Releases](../../../releases/latest) and download `Satas-1.27.0-x86_64.AppImage`. Put it where it can stay, like your home folder.
 2. Allow it to run: right-click → **Properties** → **Executable as program** (the words differ a little from desktop to desktop). Or in a terminal:
 
 ```bash
-chmod +x Satas-1.26.23-x86_64.AppImage
+chmod +x Satas-1.27.0-x86_64.AppImage
 ```
 
 3. Double-click it, or:
 
 ```bash
-./Satas-1.26.23-x86_64.AppImage
+./Satas-1.27.0-x86_64.AppImage
 ```
 
 4. If you want it in your list of apps: **Settings → Show Satas in the app menu**.
 
 ## If the AppImage does not start (tar.gz)
 
-Some Linux PCs have no FUSE, which an AppImage needs. Then download `Satas-1.26.23-linux-x64.tar.gz`, and:
+Some Linux PCs have no FUSE, which an AppImage needs. Then download `Satas-1.27.0-linux-x64.tar.gz`, and:
 
 ```bash
-tar xzf Satas-1.26.23-linux-x64.tar.gz
+tar xzf Satas-1.27.0-linux-x64.tar.gz
 ```
 
 ```bash
-./Satas-1.26.23/install.sh
+./Satas-1.27.0/install.sh
 ```
 
 It is installed for your own account only, without administrator rights.
@@ -89,7 +119,7 @@ Without step 1 your data stays in `~/.local/share/satas`.
 
 ## Install on Android
 
-1. On the phone, open [Releases](../../../releases/latest) and download `Satas-Android-1.0.0.apk`.
+1. On the phone, open [Releases](../../../releases/latest) and download `Satas-Android-1.1.0.apk`.
 2. Open the file from the notification or from your Files app. If Android asks, allow that app to **install unknown apps**. You can turn this off again afterwards.
 3. If Play Protect offers to **scan the app**, let it. You don't have to turn Play Protect off, and I ask you not to.
 4. Satas asks for a permission only when you open the part that needs it. You can say no; then only that part does not work. What each one is for: [PRIVACY](../PRIVACY.md#android).
@@ -109,31 +139,39 @@ Every file has a fingerprint (SHA-256). If yours is the same as the one on this 
 **Windows:** open PowerShell in the download folder and run:
 
 ```powershell
-Get-FileHash .\Satas-Setup-1.26.23.exe -Algorithm SHA256
+Get-FileHash .\Satas-Setup-1.27.0.exe -Algorithm SHA256
 ```
 
 It must show this (capital letters do not matter):
 
 ```
-3b77f446b16e549a45cba80268f9b858cd7faeea6bec650907b52e24ac0abf1e
+f6c4e1bf6d400614dab9007af64c9af24a976a7eac32e172e9bc8879c953d47b
+```
+
+**Mac:** open Terminal in the download folder and run:
+
+```bash
+shasum -a 256 Satas-1.27.0-mac.dmg
 ```
 
 **Linux:** open a terminal in the download folder and run the line of the file you have:
 
 ```bash
-sha256sum Satas-1.26.23-x86_64.AppImage
+sha256sum Satas-1.27.0-x86_64.AppImage
 ```
 
 ```bash
-sha256sum Satas-1.26.23-linux-x64.tar.gz
+sha256sum Satas-1.27.0-linux-x64.tar.gz
 ```
 
 They must show:
 
 | File | SHA-256 |
 |:--|:--|
-| AppImage | `f9b165741e8c3e53292e69c6f552fdbe7c7f7754b09588b2322461b88d4922b6` |
-| Android APK | `badf832b951aae10ae871ef2b9a43e9240b332cea0c3054261e2360069296ef5` |
-| tar.gz | `13db023c4e52925356c7dbff9113fe38fc6035b7c5e74746d030de05c2a8c4cc` |
+| Mac, `.dmg` | `a4a8ffda56b2a53d76c4f3dc15f1673a99974b7616762ce79d6384eac464e2f8` |
+| Mac, `.zip` | `a1744c0c55e25068c688d61850cd1a4d90ee5f3b087b98741ca886e9aa1ef9f0` |
+| Linux, AppImage | `6ce99b08d5abf7843734ea71fcc7c0e90ad02e5054d47194d4865f4404ad2e16` |
+| Linux, tar.gz | `1d1b49334f856f5b14a142ec0e24fb9458c0f60e898baa14e1664fcb564ef366` |
+| Android APK | `4b1fd054b261340114bb0501e5df84fdfead8ef1b9528b7e378fb466fc5c6dfc` |
 
 The same lines are in [checksums.txt](../checksums.txt).
