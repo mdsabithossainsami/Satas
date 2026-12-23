@@ -1,0 +1,444 @@
+import 'dart:async';
+import 'dart:ui';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'core/nav.dart';
+import 'core/store.dart';
+import 'core/tab_order.dart';
+import 'core/ui_prefs.dart';
+import 'pages/arrange_tabs.dart';
+import 'pages/disks_page.dart';
+import 'pages/downloads_page.dart';
+import 'pages/explore_page.dart';
+import 'pages/history_page.dart';
+import 'pages/home_page.dart';
+import 'pages/security_page.dart';
+import 'pages/tasks_page.dart';
+import 'pages/search.dart';
+import 'pages/settings_page.dart';
+import 'ui/glass.dart';
+import 'ui/motion.dart';
+import 'ui/skin.dart';
+import 'ui/theme.dart';
+import 'win/alerts.dart';
+import 'win/menu_entry.dart';
+import 'win/tracker.dart';
+import 'win/window.dart';
+import 'win/ytdlp.dart';
+import 'pages/activity_page.dart';
+import 'pages/battery_page.dart';
+import 'pages/cyber/cyber_page.dart';
+import 'pages/network_page.dart';
+import 'pages/share_hub.dart';
+import 'pages/updates_page.dart';
+
+Future<void> main(List<String> args) async {
+  // The background modes (--tracker, --record) belong to the small program satas-recorder.
+  WidgetsFlutterBinding.ensureInitialized();
+  MacWindow.ready();
+  try {
+    Look.use(Store.get('look'));
+    Skin.use(Store.get('skin'));
+    await UiPrefs.load();
+    await loadMotionPrefs();
+  } catch (_) {}
+  runApp(const SatasApp());
+  // If Satas was moved, point the background task and the entry in the app menu at the new place.
+  MenuEntry.follow().catchError((_) {});
+  BackgroundTask.isOn().then((on) => on ? BackgroundTask.set(true) : null);
+  // Screen time is on unless the user turned it off (switch in Activity).
+  if (Store.get('tracker_init') == null) {
+    Store.put('tracker_init', '1');
+    Tracker.set(true);
+  } else if (Tracker.on) {
+    Tracker.set(true); // also points the sign-in entry at this copy of Satas
+  }
+}
+
+class SatasApp extends StatelessWidget {
+  const SatasApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+        valueListenable: Skin.changes,
+        builder: (_, __, ___) => ValueListenableBuilder<double>(
+          valueListenable: UiPrefs.textScale,
+          builder: (_, scale, __) => MaterialApp(
+            title: 'Satas',
+            debugShowCheckedModeBanner: false,
+            theme: buildTheme(),
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
+              child: child!,
+            ),
+            home: const Shell(),
+          ),
+        ),
+      );
+}
+
+class _Tab {
+  final IconData icon;
+  final String label;
+  final Widget Function() page;
+  const _Tab(this.icon, this.label, this.page);
+}
+
+final _tabs = <_Tab>[
+  _Tab(Icons.space_dashboard_rounded, 'Home', () => const HomePage()),
+  _Tab(Icons.storage_rounded, 'Disks', () => const DisksPage()),
+  _Tab(Icons.battery_charging_full_rounded, 'Battery', () => const BatteryPage()),
+  _Tab(Icons.wifi_rounded, 'Network', () => const NetworkPage()),
+  _Tab(Icons.insights_rounded, 'Activity', () => const ActivityPage()),
+  _Tab(Icons.download_rounded, 'Downloads', () => const DownloadsPage()),
+  _Tab(Icons.ios_share_rounded, 'Share', () => const ShareHub()),
+  _Tab(Icons.checklist_rounded, 'Life', () => const TasksPage(active: true)),
+  _Tab(Icons.explore_rounded, 'Explore', () => const ExplorePage()),
+  _Tab(Icons.shield_rounded, 'Security', () => const SecurityPage()),
+  _Tab(Icons.terminal_rounded, 'Cyber Lab', () => const CyberPage()),
+  _Tab(Icons.system_update_alt_rounded, 'Updates', () => const UpdatesPage()),
+  _Tab(Icons.calendar_month_rounded, 'History', () => const HistoryPage()),
+  _Tab(Icons.tune_rounded, 'Settings', () => const SettingsPage()),
+];
+
+/// Every tab the user can move (all but Settings), in the usual order.
+List<(IconData, String)> get movableTabs => [for (final t in _tabs.take(_tabs.length - 1)) (t.icon, t.label)];
+
+int tabIndex(String label) => _tabs.indexWhere((t) => t.label == label);
+
+/// Floating glass rail on the left + the open page.
+class Shell extends StatefulWidget {
+  const Shell({super.key});
+  @override
+  State<Shell> createState() => _ShellState();
+}
+
+class _ShellState extends State<Shell> {
+  // the first tab the user kept
+  late int tab = tabIndex(TabOrder.of([for (final t in movableTabs) t.$2]).firstWhere((l) => !TabOrder.hidden.contains(l), orElse: () => 'Settings'));
+  final _keys = <int, GlobalKey<NavigatorState>>{};
+  late final _built = <int>{tab};
+  Timer? clip;
+  String? lastClip;
+
+  @override
+  void initState() {
+    super.initState();
+    goTab.addListener(_go);
+    TabOrder.changes.addListener(_again);
+    DlManager.i.load();
+    clip = Timer.periodic(const Duration(milliseconds: 1500), (_) => _checkClip());
+  }
+
+  @override
+  void dispose() {
+    goTab.removeListener(_go);
+    TabOrder.changes.removeListener(_again);
+    clip?.cancel();
+    super.dispose();
+  }
+
+  void _again() => mounted ? setState(() {}) : null;
+
+  void _arrange() => glassSheet(context, (_) => ArrangeTabs(movableTabs));
+
+  void _go() {
+    final i = tabIndex(goTab.value);
+    if (i >= 0) _open(i);
+    goTab.value = '';
+  }
+
+  void _open(int i) {
+    if (i == tab) {
+      _keys[i]?.currentState?.popUntil((r) => r.isFirst);
+      return;
+    }
+    Reveal.arm();
+    setState(() {
+      tab = i;
+      _built.add(i);
+    });
+  }
+
+  // "Offer copied links": off unless the user turns it on in Downloads settings.
+  Future<void> _checkClip() async {
+    if (!Store.flagOf('dl_clip')) return;
+    final t = (await Clipboard.getData('text/plain'))?.text?.trim();
+    if (t == null || t == lastClip) return;
+    final first = lastClip == null;
+    lastClip = t;
+    if (first || !looksLikeLink(t) || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      duration: const Duration(seconds: 8),
+      content: Text('Copied a link from ${Uri.tryParse(t)?.host ?? 'the web'}. Download it?'),
+      action: SnackBarAction(label: 'Download', onPressed: () {
+        pendingLink.value = t;
+        _open(tabIndex('Downloads'));
+      }),
+    ));
+  }
+
+  Future<void> _search() async {
+    final it = await showSatasSearch(context, searchIndex([for (final t in _tabs) (t.icon, t.label)]));
+    if (it == null || !mounted) return;
+    _openAt(it.tab, it.page);
+  }
+
+  void _openAt(String label, Widget Function()? page) {
+    final i = tabIndex(label);
+    if (i < 0) return;
+    _open(i); // also closes a page that is still open there
+    if (page == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _keys[i]?.currentContext;
+      if (ctx != null) SubPage.open(ctx, page());
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.keyK, meta: true): _search,
+        const SingleActivator(LogicalKeyboardKey.keyF, meta: true, shift: true): _search,
+        const SingleActivator(LogicalKeyboardKey.keyK, control: true): _search,
+        const SingleActivator(LogicalKeyboardKey.keyF, control: true, shift: true): _search,
+      },
+      child: Focus(autofocus: true, child: _body()),
+    );
+  }
+
+  Widget _body() {
+    return Stack(children: [
+      const AppBackground(),
+      Scaffold(
+        backgroundColor: Colors.transparent,
+        body: Row(children: [
+          Padding(padding: const EdgeInsets.fromLTRB(16, 16, 4, 16), child: _rail()),
+          Expanded(
+            child: IndexedStack(index: tab, children: [
+              for (var i = 0; i < _tabs.length; i++)
+                _built.contains(i)
+                    ? _TabFade(
+                        active: i == tab,
+                        child: Navigator(
+                          key: _keys[i] ??= GlobalKey<NavigatorState>(),
+                          observers: [RevealObserver()],
+                          onGenerateRoute: (_) => MaterialPageRoute(builder: (_) => ConstrainedPage(child: _tabs[i].page())),
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+            ]),
+          ),
+        ]),
+      ),
+    ]);
+  }
+
+  static const _item = 42.0, _gap = 3.0;
+
+  Widget _rail() {
+    final off = TabOrder.hidden; // Settings always stays, at the bottom
+    final order = [for (final l in TabOrder.of([for (final t in movableTabs) t.$2])) if (!off.contains(l)) tabIndex(l)];
+    final main = order.isEmpty ? 1 : order.length;
+    final at = order.indexOf(tab);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(40),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          width: 76,
+          padding: const EdgeInsets.symmetric(vertical: 18),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(40),
+            color: Colors.black.withValues(alpha: 0.28),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+          ),
+          child: Column(children: [
+            Tooltip(
+              message: 'Search (⌘K)',
+              child: Jelly(
+                depth: 0.12,
+                child: GestureDetector(
+                  onTap: _search,
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      gradient: LinearGradient(colors: [AppColors.cyan, AppColors.violet], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                    ),
+                    child: const Icon(Icons.search_rounded, color: Colors.black87, size: 24),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Expanded(
+              // Squeeze the icons a little so every tab fits without scrolling; scroll only on very short windows.
+              child: LayoutBuilder(builder: (context, box) {
+                final step = (box.maxHeight / main).clamp(34.0, _item + _gap);
+                final size = step - _gap;
+                return SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  child: SizedBox(
+                    height: main * step,
+                    width: _item,
+                    child: Stack(alignment: Alignment.topCenter, children: [
+                      AnimatedPositioned(
+                        duration: const Duration(milliseconds: 420),
+                        curve: Curves.easeOutBack,
+                        top: at >= 0 ? at * step : -_item * 2,
+                        left: (_item - size) / 2,
+                        child: _glow(size),
+                      ),
+                      for (final (i, t) in order.indexed)
+                        AnimatedPositioned(
+                          key: ValueKey(t),
+                          duration: const Duration(milliseconds: 320),
+                          curve: Curves.easeOutCubic,
+                          top: i * step,
+                          left: (_item - size) / 2,
+                          child: _icon(t, size),
+                        ),
+                    ]),
+                  ),
+                );
+              }),
+            ),
+            Tooltip(
+              message: 'Arrange, hide or show tabs',
+              preferBelow: false,
+              child: InkResponse(
+                radius: 18,
+                onTap: _arrange,
+                child: const SizedBox(width: 42, height: 26, child: Icon(Icons.swap_vert_rounded, size: 18, color: AppColors.faint)),
+              ),
+            ),
+            const SizedBox(height: 2),
+            Stack(children: [
+              AnimatedOpacity(opacity: tab == main ? 1 : 0, duration: const Duration(milliseconds: 250), child: _glow(_item)),
+              _icon(main, _item),
+            ]),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _glow(double size) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(colors: [Color.lerp(AppColors.cyan, Colors.white, 0.35)!, AppColors.cyan]),
+          boxShadow: [BoxShadow(color: AppColors.cyan.withValues(alpha: 0.55), blurRadius: 22, spreadRadius: 1)],
+        ),
+      );
+
+  Widget _icon(int i, double size) {
+    final on = i == tab;
+    return Tooltip(
+      message: _tabs[i].label,
+      preferBelow: false,
+      verticalOffset: 0,
+      margin: const EdgeInsets.only(left: 70),
+      child: Jelly(depth: 0.12, child: GestureDetector(
+          onSecondaryTap: _arrange,
+          onLongPress: _arrange,
+          child: _RailButton(icon: _tabs[i].icon, on: on, size: size, onTap: () => _open(i)),
+        )),
+    );
+  }
+}
+
+class _RailButton extends StatefulWidget {
+  final IconData icon;
+  final bool on;
+  final double size;
+  final VoidCallback onTap;
+  const _RailButton({required this.icon, required this.on, required this.size, required this.onTap});
+  @override
+  State<_RailButton> createState() => _RailButtonState();
+}
+
+class _RailButtonState extends State<_RailButton> {
+  bool hover = false;
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => hover = true),
+        onExit: (_) => setState(() => hover = false),
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            width: widget.size,
+            height: widget.size,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: !widget.on && hover ? Colors.white.withValues(alpha: 0.08) : Colors.transparent),
+            child: AnimatedScale(
+              scale: hover && !widget.on ? 1.12 : 1,
+              duration: const Duration(milliseconds: 200),
+              child: Icon(widget.icon, size: 23, color: widget.on ? Colors.black87 : AppColors.sub),
+            ),
+          ),
+        ),
+      );
+}
+
+/// Fades and lifts a page in when its tab is chosen.
+class _TabFade extends StatefulWidget {
+  final bool active;
+  final Widget child;
+  const _TabFade({required this.active, required this.child});
+  @override
+  State<_TabFade> createState() => _TabFadeState();
+}
+
+class _TabFadeState extends State<_TabFade> with TickerProviderStateMixin {
+  // Whole page: a quick soft fade. Cards: a slower cascade driven by the tab's timeline.
+  late final c = AnimationController(vsync: this, duration: const Duration(milliseconds: 260))..forward();
+  late final a = CurvedAnimation(parent: c, curve: Curves.easeOutCubic);
+  late final tl = RevealTimeline(AnimationController(vsync: this, duration: const Duration(milliseconds: 1000))..forward());
+
+  @override
+  void didUpdateWidget(_TabFade old) {
+    super.didUpdateWidget(old);
+    if (widget.active && !old.active) {
+      c.forward(from: 0);
+      tl.replay();
+    }
+  }
+
+  @override
+  void dispose() {
+    c.dispose();
+    tl.c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => TickerMode(
+        enabled: widget.active, // a tab nobody sees must not animate or read live numbers
+        child: RevealScope(
+        timeline: tl,
+        child: AnimatedBuilder(
+          animation: a,
+          child: widget.child,
+          builder: (_, child) => a.value >= 1 ? child! : Opacity(opacity: a.value, child: child),
+        ),
+      ));
+}
+
+/// Keeps pages a readable width on big screens.
+class ConstrainedPage extends StatelessWidget {
+  final Widget child;
+  const ConstrainedPage({super.key, required this.child});
+  @override
+  Widget build(BuildContext context) => Material(
+        type: MaterialType.transparency,
+        child: Align(alignment: Alignment.topCenter, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1240), child: child)),
+      );
+}
