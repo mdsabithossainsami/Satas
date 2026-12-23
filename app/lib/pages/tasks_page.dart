@@ -7,16 +7,9 @@ import '../ui/glass.dart';
 import '../ui/parts.dart';
 import '../ui/summary.dart';
 import '../ui/theme.dart';
-import 'tools/age.dart';
-import 'tools/bmi.dart';
-import 'tools/budget.dart';
 import 'tools/common.dart';
 import 'files_tools_page.dart';
-import 'tools/food_health.dart';
-import 'tools/gym.dart';
 import 'tools/notepad.dart';
-import 'tools/plans.dart';
-import 'tools/weight.dart';
 import 'tools/safety.dart';
 
 /// One to-do item. Saved as JSON; the Android side reads `date` + `time` to send reminders.
@@ -85,7 +78,6 @@ class _TasksPageState extends State<TasksPage> with PartsAware {
   bool loaded = false;
   int historyShown = 30;
   int part = 2; // Today, Calendar, Tools (Tools opens first)
-  String studyNext = '';
   List<Json> habits = [];
   final quick = TextEditingController();
   final stripScroll = ScrollController(initialScrollOffset: 5 * 62.0);
@@ -100,7 +92,6 @@ class _TasksPageState extends State<TasksPage> with PartsAware {
   @override
   void initState() {
     super.initState();
-    _studyHint();
     _load();
   }
 
@@ -561,20 +552,11 @@ class _TasksPageState extends State<TasksPage> with PartsAware {
 
   // ---------------- tools ----------------
 
-  Future<void> _studyHint() async {}
-
   static final _allTools = <(String, String, IconData, Color Function(), Widget Function())>[
     ('Link & QR check', 'Is this link safe?', Icons.qr_code_scanner_rounded, () => AppColors.blue, () => const LinkPage()),
     ('Authenticator', '2FA codes', Icons.pin_rounded, () => AppColors.pink, () => const AuthenticatorPage()),
     ('Passwords', 'Encrypted vault', Icons.password_rounded, () => AppColors.green, () => const PasswordsPage()),
     ('Notepad', 'Quick notes', Icons.sticky_note_2_rounded, () => AppColors.cyan, () => const NotepadPage()),
-    ('Plans', 'Plans and memories', Icons.auto_awesome_rounded, () => AppColors.violet, () => const PlansPage()),
-    ('Budget', 'Money in and out', Icons.account_balance_wallet_rounded, () => AppColors.green, () => const BudgetPage()),
-    ('Food & health', 'Calories, medicine', Icons.restaurant_menu_rounded, () => AppColors.pink, () => const FoodHealthPage()),
-    ('Gym', 'Workout days', Icons.fitness_center_rounded, () => AppColors.orange, () => const GymPage()),
-    ('Weight', 'Log and goal', Icons.monitor_weight_rounded, () => AppColors.blue, () => const WeightPage()),
-    ('BMI', 'Healthy range', Icons.accessibility_new_rounded, () => AppColors.green, () => const BmiPage()),
-    ('Age', 'Exact age, days', Icons.cake_rounded, () => AppColors.amber, () => const AgePage()),
     ('Zip & unzip', 'With or without a password', Icons.folder_zip_rounded, () => AppColors.cyan, () => const ArchivePage()),
     ('Lock files', 'AES-256, only you can open', Icons.lock_rounded, () => AppColors.violet, () => const ArchivePage(lockMode: true)),
   ];
@@ -582,8 +564,7 @@ class _TasksPageState extends State<TasksPage> with PartsAware {
   /// The tools in small groups, so the eye finds one quickly.
   static const _groups = [
     ('Safe & private', ['Passwords', 'Authenticator', 'Link & QR check', 'Lock files']),
-    ('Every day', ['Notepad', 'Plans', 'Budget', 'Zip & unzip']),
-    ('Health', ['Food & health', 'Gym', 'Weight', 'BMI', 'Age']),
+    ('Every day', ['Notepad', 'Zip & unzip']),
   ];
 
   List<Widget> _tools() => [
@@ -591,7 +572,7 @@ class _TasksPageState extends State<TasksPage> with PartsAware {
           ...partTiles('Life', g.$1, [
             for (final n in g.$2)
               if (_allTools.where((t) => t.$1 == n).firstOrNull case final t?)
-                TileItem(t.$3, t.$4(), t.$1, t.$2, () => SubPage.open(context, t.$5()).then((_) => _studyHint())),
+                TileItem(t.$3, t.$4(), t.$1, t.$2, () => SubPage.open(context, t.$5())),
           ], minWidth: 230),
       ];
 

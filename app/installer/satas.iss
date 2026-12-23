@@ -2,7 +2,7 @@
 ; Installs for the current user only (no admin), into %LOCALAPPDATA%\Programs\Satas.
 
 #define AppName "Satas"
-#define AppVersion "1.26.23"
+#define AppVersion "1.27.0"
 #define Src "..\build\windows\x64\runner\Release"
 
 [Setup]

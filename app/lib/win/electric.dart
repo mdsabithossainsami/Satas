@@ -6,7 +6,7 @@ import 'package:ffi/ffi.dart';
 
 import '../core/store.dart';
 
-/// The currency sign: what the user typed (here or in Budget), else the one of this Windows.
+/// The currency sign: what the user typed , else the one of this Windows.
 class Currency {
   static String? _windows;
 
