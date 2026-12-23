@@ -1,7 +1,7 @@
 name: satas
 description: "Satas for Linux."
 publish_to: 'none'
-version: 1.26.23+11
+version: 1.27.0+12
 
 environment:
   sdk: ^3.14.3

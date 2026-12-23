@@ -103,7 +103,7 @@ Future<DateTime?> pickDate(BuildContext context, DateTime initial, {DateTime? fi
       lastDate: last ?? DateTime(2100),
     );
 
-/// Simple line chart for numbers over time (weight, calories…).
+/// Simple line chart for numbers over time.
 class MiniLine extends StatelessWidget {
   final List<double> values;
   final Color color;

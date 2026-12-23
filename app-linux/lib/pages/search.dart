@@ -49,7 +49,7 @@ List<SearchItem> searchIndex(List<(IconData, String)> tabs) {
     'Activity': 'screen time usage apps hours sleep shut down',
     'Downloads': 'youtube video music yt-dlp download playlist',
     'Share': 'localsend wormhole send file receive vpn',
-    'Life': 'tools notes budget bmi age gym plans weight virustotal',
+    'Life': 'tools notes tasks calendar habits virustotal',
     'Explore': 'fmhy websites links bookmarks categories status',
     'Security': 'privacy passwords authenticator 2fa camera mic startup',
     'Settings': 'theme style look glass about',

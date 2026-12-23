@@ -4,7 +4,7 @@ import 'dart:math' as math;
 
 import '../core/store.dart';
 
-/// The currency sign: what the user typed (here or in Budget), else the one of the region this Linux is set to.
+/// The currency sign: what the user typed , else the one of the region this Linux is set to.
 class Currency {
   static String? _region;
 

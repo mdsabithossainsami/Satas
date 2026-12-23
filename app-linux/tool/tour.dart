@@ -8,8 +8,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:satas/core/store.dart';
-import 'package:satas/main.dart' show ConstrainedPage;
+import 'package:satas/core/nav.dart';
+import 'package:satas/main.dart' show ConstrainedPage, Shell, movableTabs;
 import 'package:satas/pages/activity_page.dart';
+import 'package:satas/pages/arrange_tabs.dart';
 import 'package:satas/pages/backup_page.dart';
 import 'package:satas/pages/battery_page.dart';
 import 'package:satas/pages/bookmarks_page.dart';
@@ -67,6 +69,7 @@ final pages = <(String, Widget Function())>[
   ('audit', () => const AuditPage()), ('mail', () => const MailPage()), ('router', () => const RouterPage()), ('ports', () => const PortsPage()), ('filelab', () => const FileLabPage()),
   ('weblab', () => const WebLabPage()), ('learn', () => const LearnPage()), ('people', () => const PeoplePage()), ('study', () => const StudyPage()), ('study3', () => const StudyPage(start: 3)),
   ('toolkit', () => const ToolkitPage()), for (var i = 0; i < 7; i++) ('watch$i', () => WatchPage(start: i)), for (var i = 0; i < 4; i++) ('wifi$i', () => WifiWatchPage(start: i)),
+  ('tab-life', () => const Shell()), ('tab-arrange', () => const Shell()), // the whole window, for the pictures on the web page
 ];
 
 final _shot = GlobalKey();
@@ -114,7 +117,12 @@ Future<void> main() async {
     if (only != null ? !only.contains(name) : i % part[1] != part[0]) continue;
     _now = name;
     final sw = Stopwatch()..start();
-    _nav.currentState!.pushAndRemoveUntil(MaterialPageRoute<void>(builder: (_) => ConstrainedPage(child: make())), (_) => false);
+    _nav.currentState!.pushAndRemoveUntil(MaterialPageRoute<void>(builder: (_) => name.startsWith('tab-') ? make() : ConstrainedPage(child: make())), (_) => false);
+    if (name.startsWith('tab-')) {
+      await Future<void>.delayed(const Duration(seconds: 1));
+      goTab.value = 'Life';
+      if (name == 'tab-arrange') unawaited(glassSheet(_nav.currentContext!, (_) => ArrangeTabs(movableTabs)));
+    }
     await Future<void>.delayed(Duration(seconds: wait));
     final img = await (_shot.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage();
     File('${out.path}/$name.png').writeAsBytesSync((await img.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List());
