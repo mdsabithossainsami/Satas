@@ -13,6 +13,9 @@ void main() {
     expect(ids.contains('reels'), !kFamily);
     expect(ids.contains('stats'), !kFamily);
     expect(ids.contains('desco'), isFalse);
+    for (final gone in ['gym', 'weight', 'bmi', 'age', 'food', 'plans', 'budget', 'study', 'scanner']) {
+      expect(ids.contains(gone), isFalse, reason: gone);
+    }
     expect(Places.top(4), hasLength(4));
   });
 

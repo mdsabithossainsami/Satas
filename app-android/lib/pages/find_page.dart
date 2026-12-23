@@ -25,18 +25,9 @@ import 'share_page.dart';
 import 'speed_test_page.dart';
 import 'storage_page.dart';
 import 'tether_page.dart';
-import 'tools/age.dart';
-import 'tools/bmi.dart';
-import 'tools/budget.dart';
 import 'tools/common.dart';
-import 'tools/food_health.dart';
-import 'tools/gym.dart';
 import 'tools/notepad.dart';
-import 'tools/plans.dart';
 import 'tools/safety.dart';
-import 'tools/scanner.dart';
-import 'tools/study.dart';
-import 'tools/weight.dart';
 import 'tools/zip_page.dart';
 import 'vpn_guide_page.dart';
 import 'vpn_page.dart';
@@ -120,25 +111,11 @@ class Places {
     Place('bookmarks', 'Saved sites', 'Your websites by category', Icons.bookmarks_rounded, () => AppColors.violet,
         'bookmarks links websites', page: () => const BookmarksPage()),
     // tools
-    Place('study', 'Study', 'Routine, exams, CGPA and notes', Icons.school_rounded, () => AppColors.violet,
-        'class routine exam cgpa gpa notes university result', page: () => const StudyPage()),
-    Place('scanner', 'Scanner', 'Scan paper to PDF, Word or JPG', Icons.document_scanner_rounded, () => AppColors.cyan,
-        'scan pdf camera document word ocr paper', page: () => const ScannerPage()),
     Place('duplicates', 'Duplicates', 'Find and delete copies', Icons.file_copy_rounded, () => AppColors.orange,
         'duplicate copies clean space photos same', page: () => const DuplicatesPage()),
     Place('zip', 'ZIP', 'Pack and unpack files', Icons.folder_zip_rounded, () => AppColors.amber,
         'zip unzip extract compress archive', page: () => const ZipPage()),
     Place('notepad', 'Notepad', 'Quick notes', Icons.sticky_note_2_rounded, () => AppColors.cyan, 'note notes write', page: () => const NotepadPage()),
-    Place('plans', 'Plans & memories', 'Goals, someday ideas and moments', Icons.auto_awesome_rounded, () => AppColors.violet,
-        'plans goals memories someday trip', page: () => const PlansPage()),
-    Place('budget', 'Budget', 'Money in and out', Icons.account_balance_wallet_rounded, () => AppColors.green,
-        'money expense income spend cost', page: () => const BudgetPage()),
-    Place('food', 'Food & health', 'Calories and medicines', Icons.restaurant_menu_rounded, () => AppColors.pink,
-        'food calories medicine health diet pill', page: () => const FoodHealthPage()),
-    Place('gym', 'Gym', 'Workout days', Icons.fitness_center_rounded, () => AppColors.orange, 'gym workout exercise', page: () => const GymPage()),
-    Place('weight', 'Weight', 'Log and goal', Icons.monitor_weight_rounded, () => AppColors.blue, 'weight kg', page: () => const WeightPage()),
-    Place('bmi', 'BMI', 'Healthy weight range', Icons.accessibility_new_rounded, () => AppColors.green, 'bmi height', page: () => const BmiPage()),
-    Place('age', 'Age', 'Exact age and next birthday', Icons.cake_rounded, () => AppColors.amber, 'age birthday birth date', page: () => const AgePage()),
     // safety tools
     Place('link', 'Link & QR check', 'Is this link safe?', Icons.qr_code_scanner_rounded, () => AppColors.blue,
         'qr link url scam phishing safe scan code', page: () => const LinkPage()),

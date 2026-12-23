@@ -217,7 +217,7 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
           ]),
         ),
         Glass(
-          onTap: () => showLicensePage(context: context, applicationName: 'Satas', applicationVersion: '1.0.0', applicationLegalese: 'Free to use, not for sale. Made with the help of AI and of the projects below.'),
+          onTap: () => showLicensePage(context: context, applicationName: 'Satas', applicationVersion: '1.1.0', applicationLegalese: 'Free to use, not for sale. Made with the help of AI and of the projects below.'),
           child: Row(children: [
             IconBadge(Icons.favorite_rounded, AppColors.pink, size: 34),
             const SizedBox(width: 12),

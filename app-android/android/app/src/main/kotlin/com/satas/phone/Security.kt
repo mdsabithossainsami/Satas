@@ -36,7 +36,7 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.PBEKeySpec
 
 /**
- * Encrypts what you type into Satas (notes, medicines, budget, Wi-Fi passwords, tasks…) with an
+ * Encrypts what you type into Satas (notes, Wi-Fi passwords, tasks…) with an
  * AES-256 key that lives in the phone's secure hardware (Android Keystore). The key can't be copied
  * out of the phone, so a copied data folder or backup is unreadable.
  */

@@ -582,7 +582,7 @@ class _SecurityPageState extends State<SecurityPage> with WidgetsBindingObserver
           title: const Text('Erase everything in Satas?'),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text(
-              'Notes, tasks, events, health, medicines, budget, Wi-Fi passwords, history, settings and your profile will be deleted '
+              'Notes, tasks, events, what older versions saved (health, budget, study), Wi-Fi passwords, history, settings and your profile will be deleted '
               'and the encryption key destroyed. This can\'t be undone. Satas will close.',
               style: T.sub,
             ),
@@ -811,7 +811,7 @@ class _SecurityPageState extends State<SecurityPage> with WidgetsBindingObserver
         _info(Icons.cloud_off_rounded, AppColors.violet, 'No cloud backup', 'Satas data is never copied to Google or Samsung backups or a new phone',
             'Off', AppColors.green),
         _divider(),
-        _info(Icons.notifications_paused_rounded, AppColors.orange, 'Private reminders', 'On the lock screen, task, event and medicine alerts only say "Satas"',
+        _info(Icons.notifications_paused_rounded, AppColors.orange, 'Private reminders', 'On the lock screen, task and event alerts only say "Satas"',
             'On', AppColors.green),
       ]),
     );

@@ -86,7 +86,7 @@ class _BackupPageState extends State<BackupPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Restore this backup?'),
-        content: const Text('Your saved notes, plans, budget, health logs, settings and recorded history will be replaced by the ones in the backup. '
+        content: const Text('Your saved notes, tasks, events, settings and recorded history will be replaced by the ones in the backup. '
             'Satas restarts when it is done.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
@@ -138,9 +138,9 @@ class _BackupPageState extends State<BackupPage> {
             const CardHeader(Icons.inventory_2_rounded, AppColors.green, 'What goes in the file'),
             const SizedBox(height: 10),
             for (final (icon, text) in const [
-              (Icons.edit_note_rounded, 'Notes, plans, events, memories'),
-              (Icons.account_balance_wallet_rounded, 'Budget, data pack and limits'),
-              (Icons.favorite_rounded, 'Weight, food, gym, medicines, health info'),
+              (Icons.edit_note_rounded, 'Notes, tasks, events, habits'),
+              (Icons.data_usage_rounded, 'Data pack and limits'),
+              (Icons.inventory_2_rounded, 'What you wrote in older versions (budget, study, health…)'),
               (Icons.history_rounded, 'Battery, screen time, data, music and Wi-Fi history'),
               (Icons.palette_rounded, 'Profile, look and settings'),
             ])

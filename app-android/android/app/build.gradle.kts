@@ -96,10 +96,8 @@ dependencies {
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     // share files from the Storage page with other apps
     implementation("androidx.core:core-ktx:1.13.1")
-    // Google's on-device document and QR scanners (through Play services, so they add almost nothing to the app)
-    implementation("com.google.android.gms:play-services-mlkit-document-scanner:16.0.0")
+    // Google's on-device QR scanner (through Play services, so it adds almost nothing to the app)
     implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
-    implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
     // VPN: the official WireGuard library
     implementation("com.wireguard.android:tunnel:1.0.20260102")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")

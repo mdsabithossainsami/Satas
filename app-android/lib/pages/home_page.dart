@@ -598,13 +598,11 @@ class _ProfilePageState extends State<ProfilePage> {
   late Profile p = Profile.current.value;
   late final name = TextEditingController(text: p.name);
   late final bio = TextEditingController(text: p.bio);
-  late final height = TextEditingController(text: p.heightCm == null ? '' : p.heightCm!.toStringAsFixed(0));
 
   @override
   void dispose() {
     name.dispose();
     bio.dispose();
-    height.dispose();
     super.dispose();
   }
 
@@ -616,7 +614,7 @@ class _ProfilePageState extends State<ProfilePage> {
       name: name.text.trim(),
       bio: bio.text.trim(),
       photo: p.photo,
-      heightCm: parseNum(height.text.trim()),
+      heightCm: p.heightCm,
       sex: p.sex,
       birthday: p.birthday,
     ));
@@ -670,43 +668,6 @@ class _ProfilePageState extends State<ProfilePage> {
               TextField(enableIMEPersonalizedLearning: false, controller: name, style: T.title, decoration: _input('Your name'), onChanged: (_) => setState(() {})),
               const SizedBox(height: 10),
               TextField(enableIMEPersonalizedLearning: false, controller: bio, style: T.body, maxLines: 3, minLines: 1, decoration: _input('Bio (a line about you)')),
-            ]),
-          ),
-          const SectionLabel('For the health tools'),
-          Glass(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Used for BMI, ideal weight and daily calories. Leave empty if you like.', style: T.small),
-              const SizedBox(height: 12),
-              TextField(enableIMEPersonalizedLearning: false, 
-                controller: height,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                style: T.body,
-                decoration: _input('Height in cm (e.g. 170)'),
-              ),
-              const SizedBox(height: 12),
-              Segmented(
-                options: const ['Male', 'Female'],
-                selected: p.sex == 'f' ? 1 : 0,
-                onChanged: (i) => setState(() => p = p.copy(sex: i == 1 ? 'f' : 'm')),
-              ),
-              const SizedBox(height: 12),
-              GlassButton(
-                p.birthday == null ? 'Set birthday' : 'Birthday: ${p.birthday}${p.age == null ? '' : '  (${p.age} years)'}',
-                icon: Icons.cake_rounded,
-                primary: false,
-                expand: true,
-                onPressed: () async {
-                  final d = await showDatePicker(
-                    context: context,
-                    initialDate: DateTime.tryParse(p.birthday ?? '') ?? DateTime(2000),
-                    firstDate: DateTime(1920),
-                    lastDate: DateTime.now(),
-                  );
-                  if (d != null) {
-                    setState(() => p = p.copy(birthday: '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}'));
-                  }
-                },
-              ),
             ]),
           ),
           GlassButton('Save', icon: Icons.check_rounded, expand: true, onPressed: () async {

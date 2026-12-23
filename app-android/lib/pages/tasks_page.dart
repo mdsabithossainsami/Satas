@@ -6,19 +6,10 @@ import '../core/store.dart';
 import '../ui/glass.dart';
 import '../ui/theme.dart';
 import 'duplicates_page.dart';
-import 'tools/age.dart';
-import 'tools/bmi.dart';
-import 'tools/budget.dart';
 import 'tools/common.dart';
-import 'tools/food_health.dart';
-import 'tools/gym.dart';
 import 'tools/notepad.dart';
-import 'tools/plans.dart';
-import 'tools/weight.dart';
 import 'tools/safety.dart';
-import 'tools/scanner.dart';
 import 'tools/zip_page.dart';
-import 'tools/study.dart';
 
 /// One to-do item. Saved as JSON; the Android side reads `date` + `time` to send reminders.
 class Task {
@@ -86,7 +77,6 @@ class _TasksPageState extends State<TasksPage> {
   bool loaded = false;
   int historyShown = 30;
   int part = 2; // Today, Calendar, Tools (Tools opens first)
-  String studyNext = '';
   List<Json> habits = [];
   final quick = TextEditingController();
   final stripScroll = ScrollController(initialScrollOffset: 5 * 62.0);
@@ -101,7 +91,6 @@ class _TasksPageState extends State<TasksPage> {
   @override
   void initState() {
     super.initState();
-    _studyHint();
     _load();
   }
 
@@ -562,27 +551,13 @@ class _TasksPageState extends State<TasksPage> {
 
   // ---------------- tools ----------------
 
-  Future<void> _studyHint() async {
-    final s = await studyHint();
-    if (mounted) setState(() => studyNext = s);
-  }
-
   static final _allTools = <(String, String, IconData, Color Function(), Widget Function())>[
-    ('Study', 'Routine, exams, CGPA', Icons.school_rounded, () => AppColors.violet, () => const StudyPage()),
-    ('Scanner', 'PDF, Word, JPG', Icons.document_scanner_rounded, () => AppColors.cyan, () => const ScannerPage()),
     ('Duplicates', 'Find and delete copies', Icons.file_copy_rounded, () => AppColors.orange, () => const DuplicatesPage()),
     ('ZIP', 'Pack and unpack files', Icons.folder_zip_rounded, () => AppColors.amber, () => const ZipPage()),
     ('Link & QR check', 'Is this link safe?', Icons.qr_code_scanner_rounded, () => AppColors.blue, () => const LinkPage()),
     ('Authenticator', '2FA codes', Icons.pin_rounded, () => AppColors.pink, () => const AuthenticatorPage()),
     ('Passwords', 'Encrypted vault', Icons.password_rounded, () => AppColors.green, () => const PasswordsPage()),
     ('Notepad', 'Quick notes', Icons.sticky_note_2_rounded, () => AppColors.cyan, () => const NotepadPage()),
-    ('Plans', 'Plans and memories', Icons.auto_awesome_rounded, () => AppColors.violet, () => const PlansPage()),
-    ('Budget', 'Money in and out', Icons.account_balance_wallet_rounded, () => AppColors.green, () => const BudgetPage()),
-    ('Food & health', 'Calories, medicine', Icons.restaurant_menu_rounded, () => AppColors.pink, () => const FoodHealthPage()),
-    ('Gym', 'Workout days', Icons.fitness_center_rounded, () => AppColors.orange, () => const GymPage()),
-    ('Weight', 'Log and goal', Icons.monitor_weight_rounded, () => AppColors.blue, () => const WeightPage()),
-    ('BMI', 'Healthy range', Icons.accessibility_new_rounded, () => AppColors.green, () => const BmiPage()),
-    ('Age', 'Exact age, days', Icons.cake_rounded, () => AppColors.amber, () => const AgePage()),
   ];
 
   Widget _tools() => LayoutBuilder(
@@ -595,12 +570,12 @@ class _TasksPageState extends State<TasksPage> {
                 radius: 24,
                 tint: t.$4(),
                 padding: const EdgeInsets.all(14),
-                onTap: () => SubPage.open(context, t.$5()).then((_) => _studyHint()),
+                onTap: () => SubPage.open(context, t.$5()),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   IconBadge(t.$3, t.$4(), size: 42),
                   const Spacer(),
                   Text(t.$1, style: T.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  Text(t.$1 == 'Study' && studyNext.isNotEmpty ? studyNext : t.$2, style: T.small, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  Text(t.$2, style: T.small, maxLines: 1, overflow: TextOverflow.ellipsis),
                 ]),
               ),
             ),

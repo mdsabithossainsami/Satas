@@ -205,7 +205,7 @@ class MonitorService : Service() {
             .setContentText(text)
             .setContentIntent(openApp())
             .setAutoCancel(true)
-            // on the lock screen show only "Satas" until you unlock (tasks, events and medicines are private)
+            // on the lock screen show only "Satas" until you unlock (tasks and events are private)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setPublicVersion(builder(CH_ALERT).setSmallIcon(R.drawable.ic_stat_satas).setContentTitle("Satas").setContentText("Unlock to see this reminder").build())
         if (big) b.setStyle(Notification.BigTextStyle().bigText(text))

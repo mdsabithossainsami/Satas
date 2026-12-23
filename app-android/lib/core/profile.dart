@@ -5,7 +5,7 @@ import 'store.dart';
 /// Your name, photo and bio. All optional: with nothing set, Home looks the same as before.
 class Profile {
   final String name, bio, photo;
-  // used by the health tools (calories, ideal weight)
+  // from the health tools of version 1.0.0; kept, so nothing you typed is lost
   final double? heightCm;
   final String? sex; // 'm' / 'f'
   final String? birthday; // yyyy-MM-dd

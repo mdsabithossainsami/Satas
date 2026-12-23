@@ -53,7 +53,7 @@ import javax.crypto.spec.SecretKeySpec
 
 private fun hex(b: ByteArray) = b.joinToString("") { "%02x".format(it) }
 
-/** Music mixer, scanner, duplicates and the newer security tools, called from the Flutter screens. */
+/** Music mixer, QR codes, duplicates and the newer security tools, called from the Flutter screens. */
 class Bridge3(private val a: Activity) {
     private val bg = Executors.newCachedThreadPool()
     private val main = Handler(Looper.getMainLooper())
@@ -83,29 +83,9 @@ class Bridge3(private val a: Activity) {
             "musicMixer" -> try { r.success(MusicCore.mixer(a, call.argument<String>("set")?.let { JSONObject(it) })) } catch (e: Exception) { r.error("ERR", e.message, null) }
 
 
-            "docScan" -> {
-                val o = com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.Builder().setGalleryImportAllowed(true).setPageLimit(60)
-                    .setResultFormats(com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
-                    .setScannerMode(com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.SCANNER_MODE_FULL).build()
-                com.google.mlkit.vision.documentscanner.GmsDocumentScanning.getClient(o).getStartScanIntent(a)
-                    .addOnSuccessListener { i -> waiting?.success(null); waiting = r; try { a.startIntentSenderForResult(i, 95, null, 0, 0, 0) } catch (e: Exception) { waiting = null; r.error("ERR", e.message, null) } }
-                    .addOnFailureListener { r.error("ERR", "Google Play services could not open the scanner: ${it.message}", null) }
-            }
-            "docThumb" -> async(r) { DocMaker.thumb(a, s("path"), call.argument<Int>("size") ?: 500) }
-            "docSave" -> async(r) { DocMaker.save(a, l("pages"), s("name"), s("format"), s("look"), call.argument<Boolean>("ocr") == true) }
-            "docText" -> async(r) { DocMaker.text(a, l("pages"), s("look")) }
-            "docDrop" -> async(r) { l("pages").forEach { DocMaker.own(a, it).delete() }; null }
             "qrScan" -> com.google.mlkit.vision.codescanner.GmsBarcodeScanning.getClient(a).startScan()
                 .addOnSuccessListener { r.success(it.rawValue) }.addOnCanceledListener { r.success(null) }
                 .addOnFailureListener { r.error("ERR", it.message, null) }
-
-            "notePick" -> ask(r, Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
-                .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/*", "application/pdf")).putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), 96)
-            "noteAdd" -> async(r) { l("pages").map { p -> val f = DocMaker.own(a, p); val t = NoteFiles.new(a, "jpg"); f.copyTo(t, true); NoteFiles.info(t, "Scan", "image/jpeg") } }
-            "noteThumb" -> async(r) { NoteFiles.thumb(a, s("file"), call.argument<Int>("size") ?: 500) }
-            "notePage" -> async(r) { NoteFiles.page(a, s("file"), call.argument<Int>("page") ?: 0) }
-            "noteDelete" -> async(r) { l("files").forEach { NoteFiles.get(a, it).delete() }; null }
-            "noteShare" -> { share(NoteFiles.get(a, s("file")), s("mime")); r.success(null) }
 
             "zipPick" -> ask(r, Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), 4441)
             "zipOpen" -> ask(r, Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/zip", "application/x-zip-compressed", "application/x-zip", "application/octet-stream")), 4442)
@@ -176,7 +156,7 @@ class Bridge3(private val a: Activity) {
     }
 
     fun onResult(code: Int, res: Int, data: Intent?): Boolean {
-        if (code !in 95..99 && code !in 4441..4442) return false
+        if (code !in 97..99 && code !in 4441..4442) return false
         val r = waiting ?: return true
         waiting = null
         val ok = res == Activity.RESULT_OK
@@ -184,11 +164,6 @@ class Bridge3(private val a: Activity) {
         data?.clipData?.let { c -> for (i in 0 until c.itemCount) c.getItemAt(i).uri?.let { uris.add(it) } }
         if (uris.isEmpty()) data?.data?.let { uris.add(it) }
         when (code) {
-            95 -> {
-                val pages = if (ok) com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult.fromActivityResultIntent(data)?.pages else null
-                if (pages == null) r.success(null) else async(r) { DocMaker.take(a, pages.map { it.imageUri }) }
-            }
-            96 -> if (!ok || uris.isEmpty()) r.success(null) else async(r) { uris.map { NoteFiles.import(a, it) } }
             97 -> if (!ok || uris.isEmpty()) r.success(null) else async(r) { uris.map { Safe.photoInfo(a, it) } }
             98 -> if (!ok || uris.isEmpty()) r.success(null) else async(r) { Safe.apk(a, uris[0]) }
             4441 -> if (!ok || uris.isEmpty()) r.success(null) else async(r) { uris.map { Zips.info(a, it) } }
@@ -288,243 +263,6 @@ object Zips {
             }
             return mapOf("count" to l.size, "folder" to "Download/Satas/$top")
         }
-    }
-}
-
-// ================================================================ scanner
-
-/** Keeps scanned pages and makes PDF, JPG, Word and PowerPoint files out of them. */
-object DocMaker {
-    private fun dir(c: Context) = File(c.filesDir, "scans").apply { mkdirs() }
-    fun own(c: Context, n: String): File { require(Regex("^[0-9a-z]+\\.jpg$").matches(n)); return File(dir(c), n) }
-
-    fun take(c: Context, uris: List<Uri>): List<String> = uris.mapIndexed { i, u ->
-        val n = "${System.currentTimeMillis().toString(36)}x$i.jpg"
-        c.contentResolver.openInputStream(u)!!.use { s -> own(c, n).outputStream().use { s.copyTo(it) } }
-        n
-    }
-
-    private fun load(f: File, max: Int): Bitmap {
-        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeFile(f.path, o)
-        o.inSampleSize = 1
-        while (maxOf(o.outWidth, o.outHeight) / (o.inSampleSize * 2) >= max) o.inSampleSize *= 2
-        o.inJustDecodeBounds = false; o.inMutable = true; o.inPreferredConfig = Bitmap.Config.ARGB_8888
-        return BitmapFactory.decodeFile(f.path, o) ?: throw Exception("Could not read a page")
-    }
-
-    /**
-     * Makes the paper white and the ink dark, like a flatbed scanner: the light on the paper is measured in small
-     * squares and divided away, so shadows go. look: "photo" = as taken, "clean" = white paper in colour, "bw" = black on white.
-     */
-    private fun look(b: Bitmap, look: String): Bitmap {
-        if (look == "photo") return b
-        val w = b.width; val h = b.height
-        val cell = maxOf(16, maxOf(w, h) / 60); val gw = w / cell + 1; val gh = h / cell + 1
-        val light = Array(3) { FloatArray(gw * gh) }
-        val row = IntArray(w)
-        val hist = Array(gw) { Array(3) { IntArray(64) } }
-        for (gy in 0 until gh) {
-            hist.forEach { c -> c.forEach { it.fill(0) } }
-            val n = IntArray(gw)
-            var y = gy * cell
-            while (y < minOf(h, (gy + 1) * cell)) {
-                b.getPixels(row, 0, w, 0, y, w, 1)
-                var x = 0
-                while (x < w) { val p = row[x]; val g = x / cell; hist[g][0][(p shr 18) and 63]++; hist[g][1][(p shr 10) and 63]++; hist[g][2][(p shr 2) and 63]++; n[g]++; x += 2 }
-                y += 2
-            }
-            for (gx in 0 until gw) for (k in 0..2) { // the brightest 15% of a square is paper
-                var left = n[gx] * 15 / 100; var v = 63
-                while (v > 0) { left -= hist[gx][k][v]; if (left < 0) break; v-- }
-                light[k][gy * gw + gx] = maxOf(70f, v * 4f + 3)
-            }
-        }
-        // Only squares that look like paper (bright, hardly any colour) tell how the light falls.
-        // Pictures and coloured boxes take the light of the paper around them, so their colours stay.
-        val n = gw * gh
-        val lum = FloatArray(n) { (light[0][it] + light[1][it] + light[2][it]) / 3 }
-        val top = lum.sorted()[(n * 95) / 100]
-        val paper = BooleanArray(n) { i ->
-            val hi = maxOf(light[0][i], light[1][i], light[2][i]); val lo = minOf(light[0][i], light[1][i], light[2][i])
-            (hi - lo) / hi < 0.2f && lum[i] > top * 0.5f
-        }
-        val known = paper.count { it }
-        if (known < n / 8) for (k in 0..2) light[k].fill(top) // not a page: only a little more contrast
-        else for (k in 0..2) {
-            val s = light[k]; val ok = paper.copyOf(); var left = n - known
-            while (left > 0) { // grows inward from the paper
-                val add = ArrayList<Pair<Int, Float>>()
-                for (y in 0 until gh) for (x in 0 until gw) { val i = y * gw + x; if (ok[i]) continue; var t = 0f; var c = 0
-                    for (dy in -1..1) for (dx in -1..1) { val yy = y + dy; val xx = x + dx; if (yy in 0 until gh && xx in 0 until gw && ok[yy * gw + xx]) { t += s[yy * gw + xx]; c++ } }
-                    if (c > 0) add.add(i to t / c) }
-                if (add.isEmpty()) break
-                add.forEach { (i, v) -> s[i] = v; ok[i] = true }; left -= add.size
-            }
-            repeat(2) { val d = s.copyOf()
-                for (y in 0 until gh) for (x in 0 until gw) { var t = 0f; for (dy in -1..1) for (dx in -1..1) t += d[(y + dy).coerceIn(0, gh - 1) * gw + (x + dx).coerceIn(0, gw - 1)]; s[y * gw + x] = t / 9 } }
-        }
-        val lut = IntArray(1024) { i -> val v = i / 1023f; (((v - 0.28f) / (0.88f - 0.28f)).coerceIn(0f, 1f).let { it * it * (3 - 2 * it) } * 255).toInt() } // paper to white, ink to black
-        val soft = IntArray(1024) { i -> (((i / 1023f - 0.05f) / 0.9f).coerceIn(0f, 1f) * 255).toInt() } // colours keep their tone
-        for (y in 0 until h) {
-            b.getPixels(row, 0, w, 0, y, w, 1)
-            val fy = (y.toFloat() / cell - 0.5f).coerceIn(0f, gh - 1.001f); val y0 = fy.toInt(); val ty = fy - y0; val y1 = minOf(gh - 1, y0 + 1)
-            for (x in 0 until w) {
-                val fx = (x.toFloat() / cell - 0.5f).coerceIn(0f, gw - 1.001f); val x0 = fx.toInt(); val tx = fx - x0; val x1 = minOf(gw - 1, x0 + 1)
-                val p = row[x]
-                fun ch(k: Int, v: Int): Int {
-                    val s = light[k]
-                    val l = (s[y0 * gw + x0] * (1 - tx) + s[y0 * gw + x1] * tx) * (1 - ty) + (s[y1 * gw + x0] * (1 - tx) + s[y1 * gw + x1] * tx) * ty
-                    return minOf(1023, (v / l * 1023).toInt())
-                }
-                val cr = ch(0, (p shr 16) and 255); val cg = ch(1, (p shr 8) and 255); val cb = ch(2, p and 255)
-                val hi = maxOf(cr, cg, cb); val colour = if (hi < 90) 0 else (((hi - minOf(cr, cg, cb)) * 256 / hi - 36) * 4).coerceIn(0, 256) // 0 = grey, 256 = clearly coloured
-                val r = (lut[cr] * (256 - colour) + soft[cr] * colour) shr 8; val g = (lut[cg] * (256 - colour) + soft[cg] * colour) shr 8; val bl = (lut[cb] * (256 - colour) + soft[cb] * colour) shr 8
-                row[x] = if (look == "bw") { val v = (r * 3 + g * 6 + bl) / 10; (255 shl 24) or (v shl 16) or (v shl 8) or v } else (255 shl 24) or (r shl 16) or (g shl 8) or bl
-            }
-            b.setPixels(row, 0, w, 0, y, w, 1)
-        }
-        return b
-    }
-
-    private fun jpg(b: Bitmap, q: Int = 93) = ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.JPEG, q, it) }.toByteArray()
-
-    fun thumb(c: Context, p: String, size: Int): ByteArray {
-        val (n, l) = p.split("|").let { it[0] to (it.getOrNull(1) ?: "photo") }
-        val b = look(load(own(c, n), size), l)
-        return jpg(b, 85).also { b.recycle() }
-    }
-
-    fun text(c: Context, pages: List<String>, look: String): String {
-        val rec = com.google.mlkit.vision.text.TextRecognition.getClient(com.google.mlkit.vision.text.latin.TextRecognizerOptions.DEFAULT_OPTIONS)
-        return pages.joinToString("\n\n") { n ->
-            val b = load(own(c, n), 2600)
-            try { com.google.android.gms.tasks.Tasks.await(rec.process(com.google.mlkit.vision.common.InputImage.fromBitmap(b, 0))).textBlocks.joinToString("\n\n") { t -> t.lines.joinToString("\n") { it.text } } } finally { b.recycle() }
-        }.trim()
-    }
-
-    private fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").filter { it >= ' ' }
-
-    fun save(c: Context, pages: List<String>, name: String, format: String, look: String, ocr: Boolean): String {
-        require(pages.isNotEmpty()) { "No pages" }
-        val safe = name.replace(Regex("[\\\\/:*?\"<>|]"), " ").trim().ifEmpty { "Scan" }
-        val tmp = File(c.cacheDir, "docs").apply { deleteRecursively(); mkdirs() }
-        class Pic(val data: ByteArray, val w: Int, val h: Int)
-        fun pic(n: String): Pic { val b = look(load(own(c, n), 5000), look); return Pic(jpg(b), b.width, b.height).also { b.recycle() } }
-        if (format == "jpg") {
-            pages.forEachIndexed { i, n -> val f = File(tmp, if (pages.size == 1) "$safe.jpg" else "$safe ${i + 1}.jpg"); f.writeBytes(pic(n).data); Dl.saveOut(c, f) }
-            return "${pages.size} pictures"
-        }
-        val f = File(tmp, "$safe.$format")
-        when (format) {
-            "pdf" -> { // the JPEG goes in as it is, so nothing is lost
-                val o = java.io.BufferedOutputStream(f.outputStream()); var at = 0L; val pos = ArrayList<Long>()
-                fun w(b: ByteArray) { o.write(b); at += b.size }
-                fun w(s: String) = w(s.toByteArray(Charsets.ISO_8859_1))
-                fun obj(n: Int, f2: () -> Unit) { while (pos.size < n) pos.add(0); pos[n - 1] = at; w("$n 0 obj\n"); f2(); w("\nendobj\n") }
-                w("%PDF-1.4\n%âãÏÓ\n")
-                obj(1) { w("<</Type/Catalog/Pages 2 0 R>>") }
-                obj(2) { w("<</Type/Pages/Count ${pages.size}/Kids[${pages.indices.joinToString(" ") { "${3 + it * 3} 0 R" }}]>>") }
-                pages.forEachIndexed { i, n ->
-                    val p = pic(n); val k = 3 + i * 3
-                    val pw = if (p.w <= p.h) 595 else 842; val ph = (pw.toLong() * p.h / p.w).toInt()
-                    obj(k) { w("<</Type/Page/Parent 2 0 R/MediaBox[0 0 $pw $ph]/Resources<</XObject<</I ${k + 1} 0 R>>>>/Contents ${k + 2} 0 R>>") }
-                    obj(k + 1) { w("<</Type/XObject/Subtype/Image/Width ${p.w}/Height ${p.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${p.data.size}>>stream\n"); w(p.data); w("\nendstream") }
-                    val t = "q $pw 0 0 $ph 0 0 cm /I Do Q"
-                    obj(k + 2) { w("<</Length ${t.length}>>stream\n$t\nendstream") }
-                }
-                val x = at
-                w("xref\n0 ${pos.size + 1}\n0000000000 65535 f \n"); pos.forEach { w("%010d 00000 n \n".format(it)) }
-                w("trailer<</Size ${pos.size + 1}/Root 1 0 R>>\nstartxref\n$x\n%%EOF"); o.close()
-            }
-            "docx", "pptx" -> ZipOutputStream(f.outputStream().buffered()).use { z ->
-                fun add(n: String, b: ByteArray) { z.putNextEntry(ZipEntry(n)); z.write(b); z.closeEntry() }
-                fun add(n: String, s: String) = add(n, ("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n$s").toByteArray())
-                val rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"; val pr = "http://schemas.openxmlformats.org/package/2006/relationships"
-                val ct = "http://schemas.openxmlformats.org/package/2006/content-types"; val an = "http://schemas.openxmlformats.org/drawingml/2006/main"; val pn = "http://schemas.openxmlformats.org/drawingml/2006/picture"
-                if (format == "docx") {
-                    val mt = "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"
-                    add("[Content_Types].xml", "<Types xmlns=\"$ct\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"jpg\" ContentType=\"image/jpeg\"/><Override PartName=\"/word/document.xml\" ContentType=\"$mt\"/></Types>")
-                    add("_rels/.rels", "<Relationships xmlns=\"$pr\"><Relationship Id=\"r1\" Type=\"$rel/officeDocument\" Target=\"word/document.xml\"/></Relationships>")
-                    val body = StringBuilder(); val rels = StringBuilder()
-                    pages.forEachIndexed { i, n ->
-                        val words = if (ocr) text(c, listOf(n), look) else ""
-                        if (words.isNotEmpty()) words.split("\n").forEach { body.append("<w:p><w:r><w:t xml:space=\"preserve\">${esc(it)}</w:t></w:r></w:p>") }
-                        else { // a picture that fills the A4 page inside small margins
-                            val p = pic(n); add("word/media/p$i.jpg", p.data)
-                            rels.append("<Relationship Id=\"p$i\" Type=\"$rel/image\" Target=\"media/p$i.jpg\"/>")
-                            val k = minOf(6840000.0 / p.w, 9900000.0 / p.h); val cx = (p.w * k).toLong(); val cy = (p.h * k).toLong()
-                            body.append("<w:p><w:pPr><w:jc w:val=\"center\"/></w:pPr><w:r><w:drawing><wp:inline distT=\"0\" distB=\"0\" distL=\"0\" distR=\"0\"><wp:extent cx=\"$cx\" cy=\"$cy\"/><wp:docPr id=\"${i + 1}\" name=\"Page ${i + 1}\"/><a:graphic xmlns:a=\"$an\"><a:graphicData uri=\"$pn\"><pic:pic xmlns:pic=\"$pn\"><pic:nvPicPr><pic:cNvPr id=\"${i + 1}\" name=\"p$i.jpg\"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed=\"p$i\"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"$cx\" cy=\"$cy\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>")
-                        }
-                        if (ocr && i < pages.size - 1) body.append("<w:p><w:r><w:br w:type=\"page\"/></w:r></w:p>")
-                    }
-                    add("word/document.xml", "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:r=\"$rel\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\"><w:body>$body<w:sectPr><w:pgSz w:w=\"11906\" w:h=\"16838\"/><w:pgMar w:top=\"560\" w:right=\"560\" w:bottom=\"400\" w:left=\"560\" w:header=\"0\" w:footer=\"0\" w:gutter=\"0\"/></w:sectPr></w:body></w:document>")
-                    add("word/_rels/document.xml.rels", "<Relationships xmlns=\"$pr\">$rels</Relationships>")
-                } else {
-                    val pm = "http://schemas.openxmlformats.org/presentationml/2006/main"; val ty = "application/vnd.openxmlformats-officedocument.presentationml"
-                    val ns = "xmlns:a=\"$an\" xmlns:r=\"$rel\" xmlns:p=\"$pm\""
-                    val tree = "<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>"
-                    fun rels(vararg x: Triple<String, String, String>) = "<Relationships xmlns=\"$pr\">" + x.joinToString("") { "<Relationship Id=\"${it.first}\" Type=\"$rel/${it.second}\" Target=\"${it.third}\"/>" } + "</Relationships>"
-                    val sw = 6858000L; val sh = 9702800L // an A4-shaped slide
-                    add("[Content_Types].xml", "<Types xmlns=\"$ct\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"jpg\" ContentType=\"image/jpeg\"/><Override PartName=\"/ppt/presentation.xml\" ContentType=\"$ty.presentation.main+xml\"/><Override PartName=\"/ppt/slideMasters/m1.xml\" ContentType=\"$ty.slideMaster+xml\"/><Override PartName=\"/ppt/slideLayouts/l1.xml\" ContentType=\"$ty.slideLayout+xml\"/><Override PartName=\"/ppt/theme/t1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.theme+xml\"/>${pages.indices.joinToString("") { "<Override PartName=\"/ppt/slides/s$it.xml\" ContentType=\"$ty.slide+xml\"/>" }}</Types>")
-                    add("_rels/.rels", rels(Triple("r1", "officeDocument", "ppt/presentation.xml")))
-                    add("ppt/presentation.xml", "<p:presentation $ns><p:sldMasterIdLst><p:sldMasterId id=\"2147483648\" r:id=\"m1\"/></p:sldMasterIdLst><p:sldIdLst>${pages.indices.joinToString("") { "<p:sldId id=\"${256 + it}\" r:id=\"s$it\"/>" }}</p:sldIdLst><p:sldSz cx=\"$sw\" cy=\"$sh\"/><p:notesSz cx=\"6858000\" cy=\"9144000\"/></p:presentation>")
-                    add("ppt/_rels/presentation.xml.rels", rels(Triple("m1", "slideMaster", "slideMasters/m1.xml"), Triple("t1", "theme", "theme/t1.xml"), *pages.indices.map { Triple("s$it", "slide", "slides/s$it.xml") }.toTypedArray()))
-                    add("ppt/slideMasters/m1.xml", "<p:sldMaster $ns><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree>$tree</p:spTree></p:cSld><p:clrMap bg1=\"lt1\" tx1=\"dk1\" bg2=\"lt2\" tx2=\"dk2\" accent1=\"accent1\" accent2=\"accent2\" accent3=\"accent3\" accent4=\"accent4\" accent5=\"accent5\" accent6=\"accent6\" hlink=\"hlink\" folHlink=\"folHlink\"/><p:sldLayoutIdLst><p:sldLayoutId id=\"2147483649\" r:id=\"l1\"/></p:sldLayoutIdLst></p:sldMaster>")
-                    add("ppt/slideMasters/_rels/m1.xml.rels", rels(Triple("l1", "slideLayout", "../slideLayouts/l1.xml"), Triple("t1", "theme", "../theme/t1.xml")))
-                    add("ppt/slideLayouts/l1.xml", "<p:sldLayout $ns type=\"blank\"><p:cSld name=\"Blank\"><p:spTree>$tree</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>")
-                    add("ppt/slideLayouts/_rels/l1.xml.rels", rels(Triple("m1", "slideMaster", "../slideMasters/m1.xml")))
-                    val col = listOf("dk1" to "000000", "lt1" to "FFFFFF", "dk2" to "1F2937", "lt2" to "F3F4F6", "accent1" to "2563EB", "accent2" to "7C3AED", "accent3" to "DB2777", "accent4" to "059669", "accent5" to "D97706", "accent6" to "DC2626", "hlink" to "2563EB", "folHlink" to "7C3AED").joinToString("") { "<a:${it.first}><a:srgbClr val=\"${it.second}\"/></a:${it.first}>" }
-                    val fill = "<a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill>"; val font = "<a:latin typeface=\"Calibri\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/>"; val eff = "<a:effectStyle><a:effectLst/></a:effectStyle>"
-                    add("ppt/theme/t1.xml", "<a:theme xmlns:a=\"$an\" name=\"Plain\"><a:themeElements><a:clrScheme name=\"Plain\">$col</a:clrScheme><a:fontScheme name=\"Plain\"><a:majorFont>$font</a:majorFont><a:minorFont>$font</a:minorFont></a:fontScheme><a:fmtScheme name=\"Plain\"><a:fillStyleLst>$fill$fill$fill</a:fillStyleLst><a:lnStyleLst>${"<a:ln w=\"9525\">$fill</a:ln>".repeat(3)}</a:lnStyleLst><a:effectStyleLst>$eff$eff$eff</a:effectStyleLst><a:bgFillStyleLst>$fill$fill$fill</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>")
-                    pages.forEachIndexed { i, n ->
-                        val p = pic(n); add("ppt/media/p$i.jpg", p.data)
-                        val k = minOf(sw.toDouble() / p.w, sh.toDouble() / p.h); val cx = (p.w * k).toLong(); val cy = (p.h * k).toLong()
-                        add("ppt/slides/s$i.xml", "<p:sld $ns><p:cSld><p:spTree>$tree<p:pic><p:nvPicPr><p:cNvPr id=\"2\" name=\"Page ${i + 1}\"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed=\"p\"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x=\"${(sw - cx) / 2}\" y=\"${(sh - cy) / 2}\"/><a:ext cx=\"$cx\" cy=\"$cy\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr></p:pic></p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>")
-                        add("ppt/slides/_rels/s$i.xml.rels", rels(Triple("l1", "slideLayout", "../slideLayouts/l1.xml"), Triple("p", "image", "../media/p$i.jpg")))
-                    }
-                }
-            }
-            else -> throw Exception("Unknown format")
-        }
-        Dl.saveOut(c, f)
-        return f.name
-    }
-}
-
-/** Pictures and PDFs attached to study notes, kept in Satas' private folder. */
-object NoteFiles {
-    private fun dir(c: Context) = File(c.filesDir, "notes").apply { mkdirs() }
-    fun get(c: Context, n: String): File { require(Regex("^[0-9a-z]+\\.(jpg|pdf)$").matches(n)); return File(dir(c), n) }
-    fun new(c: Context, ext: String) = File(dir(c), "${System.nanoTime().toString(36)}.$ext")
-    fun info(f: File, name: String, mime: String) = mapOf("file" to f.name, "name" to name, "mime" to mime, "size" to f.length())
-
-    fun import(c: Context, u: Uri): Map<String, Any?> {
-        var name = "File"
-        c.contentResolver.query(u, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) name = it.getString(0) ?: name }
-        val pdf = c.contentResolver.getType(u) == "application/pdf" || name.endsWith(".pdf", true)
-        val f = new(c, if (pdf) "pdf" else "jpg")
-        c.contentResolver.openInputStream(u)!!.use { i -> f.outputStream().use { i.copyTo(it) } }
-        return info(f, name, if (pdf) "application/pdf" else "image/jpeg")
-    }
-
-    private fun pdf(f: File, page: Int, w: Int): Pair<ByteArray, Int> = ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
-        android.graphics.pdf.PdfRenderer(fd).use { r -> r.openPage(page.coerceIn(0, r.pageCount - 1)).use { p ->
-            val b = Bitmap.createBitmap(w, (w.toLong() * p.height / p.width).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888); b.eraseColor(-1)
-            p.render(b, null, null, android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-            ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.JPEG, 90, it); b.recycle() }.toByteArray() to r.pageCount
-        } }
-    }
-
-    private fun pic(f: File, max: Int): ByteArray {
-        val s = android.graphics.ImageDecoder.createSource(f)
-        val b = android.graphics.ImageDecoder.decodeBitmap(s) { d, i, _ -> val k = maxOf(i.size.width, i.size.height).toFloat() / max; if (k > 1) d.setTargetSize((i.size.width / k).toInt().coerceAtLeast(1), (i.size.height / k).toInt().coerceAtLeast(1)); d.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE }
-        return ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.JPEG, 90, it); b.recycle() }.toByteArray()
-    }
-
-    fun thumb(c: Context, n: String, size: Int) = get(c, n).let { if (it.name.endsWith("pdf")) pdf(it, 0, size).first else pic(it, size) }
-    fun page(c: Context, n: String, page: Int): Map<String, Any?> = get(c, n).let { f ->
-        if (f.name.endsWith("pdf")) pdf(f, page, 1500).let { mapOf("img" to it.first, "pages" to it.second) } else mapOf("img" to pic(f, 2600), "pages" to 1)
     }
 }
 
