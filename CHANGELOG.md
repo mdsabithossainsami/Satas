@@ -1,5 +1,19 @@
 # What changed
 
+## 1.27.0 (Windows, Mac, Linux) and 1.1.0 (Android)
+
+**Now also for Mac**
+- One file for Apple chips and Intel, macOS 12 or newer
+- What is different there is listed in [All features](docs/FEATURES.md#-what-is-different-on-a-mac)
+
+**Lighter**
+- Taken out, because few people need them: gym, weight, BMI, age, food and medicine, budget, plans. On the phone also class routine, exams, CGPA and the paper scanner
+- What you wrote there is not deleted. The [older version](../../releases/tag/v1.26.23) still has these parts and stays online
+- The Android app is smaller
+
+**Built in the open**
+- The files for Mac and Linux are built on GitHub's own computers: [how](.github/workflows)
+
 ## 1.0.0 for Android
 
 - First public version for phones, an app of its own: downloader, music, screen time, data, battery, files, Wi-Fi tools, Secure Folder, notes, study and more
