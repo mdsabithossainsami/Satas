@@ -21,14 +21,14 @@ body:
     id: version
     attributes:
       label: Satas version
-      placeholder: 1.26.23
+      placeholder: 1.27.0
     validations:
       required: true
   - type: dropdown
     id: windows
     attributes:
-      label: Windows, Linux or Android
-      options: [Windows 11, Windows 10, Linux, Android]
+      label: Windows, Mac, Linux or Android
+      options: [Windows 11, Windows 10, Mac (Apple chip), Mac (Intel), Linux, Android]
     validations:
       required: true
   - type: dropdown
