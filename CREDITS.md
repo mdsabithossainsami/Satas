@@ -11,6 +11,13 @@ Satas is built on the work of many people who share it for free. Thank you!
 
 The full licence texts are installed with the app, in `data\flutter_assets\NOTICES.Z`.
 
+### Only in the Mac version
+
+| Project | Used for | Licence |
+|:--|:--|:--|
+| [Roboto](https://github.com/googlefonts/roboto-2) | Letters | Apache-2.0 |
+| [Noto Sans Bengali](https://github.com/notofonts/bengali) | Bangla letters | OFL-1.1 |
+
 ### Only in the Linux version
 
 | Project | Used for | Licence |
@@ -29,7 +36,7 @@ These are **not** in the installer. Satas gets each one from its makers' own pag
 | Project | Used for | Licence |
 |:--|:--|:--|
 | [yt-dlp](https://github.com/yt-dlp/yt-dlp) | Video and music downloads | Unlicense |
-| [FFmpeg](https://ffmpeg.org) ([these builds](https://github.com/yt-dlp/FFmpeg-Builds)) | Joining and converting video and sound | GPL |
+| [FFmpeg](https://ffmpeg.org) ([these builds](https://github.com/yt-dlp/FFmpeg-Builds), on a Mac [these](https://github.com/eugeneware/ffmpeg-static)) | Joining and converting video and sound | GPL |
 | [Deno](https://github.com/denoland/deno) | Needed for some video sites | MIT |
 | [aria2](https://github.com/aria2/aria2) | Torrents and big files | GPL-2.0 |
 | [tdl](https://github.com/iyear/tdl) | Telegram downloads with your own account | AGPL-3.0 |
@@ -50,7 +57,7 @@ These come **inside** the APK. The programs are separate from Satas: Satas start
 | [WireGuard for Android](https://github.com/WireGuard/wireguard-android) | VPN | Apache-2.0 |
 | [AndroidX and Media3](https://github.com/androidx/media) | The player and other parts | Apache-2.0 |
 | [Commons Compress](https://commons.apache.org/proper/commons-compress/) | Unpacking | Apache-2.0 |
-| [ML Kit](https://developers.google.com/ml-kit) | Scanner and reading text from a picture, on the phone | Google's own terms |
+| [Google's code scanner](https://developers.google.com/ml-kit/vision/barcode-scanning/code-scanner) | Reading QR codes. It is a part of Google Play services on the phone, not of the APK | Google's own terms |
 
 The programs were built by [Termux](https://github.com/termux/termux-packages), where the source code and the build steps of each one are, and packed for Android apps by [youtubedl-android](https://github.com/yausername/youtubedl-android) 0.18.1. All licence texts are in the app: **Settings → Thanks and licences**.
 
@@ -61,6 +68,7 @@ The programs were built by [Termux](https://github.com/termux/termux-packages), 
 | [LocalSend](https://github.com/localsend/localsend) | Satas speaks the same language, so both can send files to each other | Apache-2.0 |
 | [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) | Processor heat, if you install it | MPL-2.0 |
 | [Nmap](https://nmap.org) and [Wireshark](https://www.wireshark.org) | Network lessons and scans, if you install them | their own licences |
+| [Homebrew](https://brew.sh) | On a Mac: gets aria2, smartmontools, Nmap and Wireshark, if you have it | BSD-2-Clause |
 | [FMHY](https://fmhy.net) | The lists of free websites. Torrent, pirate and crack sites are left out | none stated for the lists |
 
 Satas is not connected to, or approved by, any of these projects.
