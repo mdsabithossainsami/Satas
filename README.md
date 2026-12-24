@@ -30,8 +30,8 @@
 <p align="center">
   <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/mdsabithossainsami/Satas?label=Version&color=2EA44F" alt="Newest version"></a>
   <img src="https://img.shields.io/badge/Made%20with-Flutter-02569B?logo=flutter&logoColor=white" alt="Made with Flutter">
-  <img src="https://img.shields.io/badge/Dart-88%25-0175C2?logo=dart&logoColor=white" alt="Dart 88%">
-  <img src="https://img.shields.io/badge/Kotlin-11%25-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin 11%">
+  <img src="https://img.shields.io/badge/Dart-90%25-0175C2?logo=dart&logoColor=white" alt="Dart 90%">
+  <img src="https://img.shields.io/badge/Kotlin-8%25-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin 8%">
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/Licence-PolyForm%20Noncommercial-2EA44F" alt="Licence: PolyForm Noncommercial"></a>
 </p>
 
@@ -258,7 +258,7 @@ Satas is for your computer and your phone, so I took out the personal diaries th
 
 Satas stands on free, open-source work:
 
-- **Languages:** [Dart](https://dart.dev) (about 88%, everything you see), [Kotlin](https://kotlinlang.org) (about 11%, the Android part), C++ and Swift (about 1%, the window on a PC or Mac), and a little GLSL for the moving background
+- **Languages:** [Dart](https://dart.dev) (about 90%, everything you see), [Kotlin](https://kotlinlang.org) (about 8%, the Android part), C++ and Swift (about 1%, the window on a PC or Mac), and a little GLSL for the moving background
 - **The app itself:** [Flutter](https://flutter.dev)
 - **Downloads:** [yt-dlp](https://github.com/yt-dlp/yt-dlp), [FFmpeg](https://ffmpeg.org), [Deno](https://github.com/denoland/deno), [aria2](https://github.com/aria2/aria2), [tdl](https://github.com/iyear/tdl)
 - **Sharing:** the [LocalSend](https://localsend.org) way of sending, [wormhole-william](https://github.com/psanford/wormhole-william)
