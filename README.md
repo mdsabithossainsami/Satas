@@ -1,28 +1,48 @@
 <p align="center">
-  <img src="images/banner.svg" alt="Satas for Windows, Mac, Linux and Android" width="100%">
+  <img src="images/banner.svg" alt="Satas: one app instead of ten, for Windows, Mac, Linux and Android" width="100%">
 </p>
 
 <p align="center">
-  <b>Version 1.27.0</b> &nbsp;·&nbsp; Windows 10 / 11, Mac, Linux and Android &nbsp;·&nbsp; free &nbsp;·&nbsp; no account &nbsp;·&nbsp; no ads
+  <b>Windows 10 / 11</b> &nbsp;·&nbsp; <b>Mac</b> &nbsp;·&nbsp; <b>Linux</b> &nbsp;·&nbsp; <b>Android</b> &nbsp;·&nbsp; free &nbsp;·&nbsp; no account &nbsp;·&nbsp; no ads
+</p>
+
+<h3 align="center">⬇️ Download Satas</h3>
+
+<p align="center">
+  <a href="../../releases/download/v1.27.0/Satas-Setup-1.27.0.exe"><img src="https://img.shields.io/badge/Windows-0E7490?style=for-the-badge" alt="Download for Windows" height="42"></a>
+  &nbsp;
+  <a href="../../releases/download/v1.27.0/Satas-1.27.0-mac.dmg"><img src="https://img.shields.io/badge/Mac-334155?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac" height="42"></a>
+  &nbsp;
+  <a href="../../releases/download/v1.27.0/Satas-1.27.0-x86_64.AppImage"><img src="https://img.shields.io/badge/Linux-B45309?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux" height="42"></a>
+  &nbsp;
+  <a href="../../releases/download/v1.27.0/Satas-Android-1.1.0.apk"><img src="https://img.shields.io/badge/Android-15803D?style=for-the-badge&logo=android&logoColor=white" alt="Download for Android" height="42"></a>
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><b>⬇️ Download Satas</b></a>
-  &nbsp;·&nbsp; <a href="docs/INSTALL.md">How to install</a>
+  <a href="#-install-in-one-minute">How to install</a>
+  &nbsp;·&nbsp; <a href="#-a-look-inside">Pictures</a>
   &nbsp;·&nbsp; <a href="docs/FEATURES.md">All features</a>
   &nbsp;·&nbsp; <a href="docs/FAQ.md">Questions</a>
   &nbsp;·&nbsp; <a href="PRIVACY.md">Privacy</a>
+  &nbsp;·&nbsp; <a href="CHANGELOG.md">What changed</a>
 </p>
 
 <p align="center">
+  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/mdsabithossainsami/Satas?label=Version&color=2EA44F" alt="Newest version"></a>
+  <img src="https://img.shields.io/badge/Made%20with-Flutter-02569B?logo=flutter&logoColor=white" alt="Made with Flutter">
   <img src="https://img.shields.io/badge/Dart-88%25-0175C2?logo=dart&logoColor=white" alt="Dart 88%">
   <img src="https://img.shields.io/badge/Kotlin-11%25-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin 11%">
-  <img src="https://img.shields.io/badge/C%2B%2B-1%25-00599C?logo=cplusplus&logoColor=white" alt="C++ 1%">
-  <img src="https://img.shields.io/badge/Made%20with-Flutter-02569B?logo=flutter&logoColor=white" alt="Made with Flutter">
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/Licence-PolyForm%20Noncommercial-2EA44F" alt="Licence: PolyForm Noncommercial"></a>
 </p>
 
 ---
+
+**Satas** is one calm, good-looking app for the small jobs of your computer and your phone: health and heat, disks, battery, internet, downloads, files, tasks and safety. **One install instead of ten, and your data stays with you.**
+
+<p align="center">
+  <img src="images/hero.jpg" alt="Satas on a PC and on a phone: the Home page, the Activity page and the phone's Home page" width="100%">
+</p>
+<p align="center"><sub>Real screens of the app, filled with example data.</sub></p>
 
 ## 💭 Why I made this
 
@@ -35,25 +55,6 @@ I got tired of two things.
 So I put everything I need into **one app** and called it **Satas**. One install, one look, and your data stays on your own PC. Now I am sharing it, because maybe you are tired of the same two things. The whole source code is here too ([Windows](app), [Mac](app-mac), [Linux](app-linux), [Android](app-android)), so you don't have to take my word for it.
 
 > 🤖 **Yes, I made it with AI.** I am saying it myself, right here at the top. The idea, the choices and the testing are mine; the code was written with the help of AI, on top of good **open-source** projects. All of them are named, with thanks, in [CREDITS](CREDITS.md).
-
-## 🌍 One Satas, all your devices
-
-Satas is not only one app. It is a small **ecosystem**: the same look, the same idea and the same promise about your data, whatever device you use.
-
-| | Where it runs | Get it |
-|:--|:--|:--|
-| 🪟 **Satas for Windows** | Windows 10 and 11, 64-bit | [Setup file (`.exe`)](#-windows-10--11) |
-| 🍏 **Satas for Mac** | macOS 12 or newer, Apple chips and Intel | [Disk image (`.dmg`)](#-mac) |
-| 🐧 **Satas for Linux** | Ubuntu, Mint, Debian, Fedora, Arch, openSUSE and more, 64-bit | [One file (`.AppImage`)](#-linux) |
-| 🤖 **Satas for Android** | Phones with Android 7 or newer | [App file (`.apk`)](#-android-7-or-newer) |
-
-They work **together** too: send photos and files from one device to another over your own Wi-Fi, without a cable, an account or a cloud. Any other phone can join in with the free [LocalSend](https://localsend.org) app. And each Satas also works alone, so take only what you need.
-
-## 🍃 New in 1.27: lighter
-
-Satas is for your computer and your phone, so I took out the personal diaries that few people need: gym, weight, BMI, age, food, budget and plans, and on the phone also the study tools and the paper scanner. What is left is what you use every day.
-
-**Do you want them back?** The [older, fuller version](../../releases/tag/v1.26.23) stays online for Windows, Linux and Android. Whatever you wrote in those parts is not deleted when you update: install the older version again and it is there. On Android you cannot go back like that, so if you use those parts on your phone, [stay on the older version](docs/FAQ.md).
 
 ## ✨ What is inside
 
@@ -75,9 +76,70 @@ Satas is for your computer and your phone, so I took out the personal diaries th
 
 Want every detail? Read [**All features**](docs/FEATURES.md). A few things work only on Windows: [what is different on a Mac](docs/FEATURES.md#-what-is-different-on-a-mac) and [on Linux](docs/FEATURES.md#-what-is-different-on-linux).
 
+## 📸 A look inside
+
+<table>
+  <tr>
+    <td width="50%"><img src="images/activity.jpg" alt="Activity: screen time today by hour and by app"></td>
+    <td width="50%"><img src="images/electricity.jpg" alt="Battery: what the electricity of this PC costs"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Activity</b><br><sub>Where your day went, by hour and by app</sub></td>
+    <td align="center"><b>Electricity cost</b><br><sub>What your PC costs a day, a month and a year, in your own currency</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="images/disks.jpg" alt="Disks: health, heat and lifetime of an SSD"></td>
+    <td width="50%"><img src="images/cyber.jpg" alt="Cyber Lab: a safety score and tools to check things"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Disks</b><br><sub>Is your drive healthy? Know it <b>before</b> it dies</sub></td>
+    <td align="center"><b>Cyber Lab</b><br><sub>A safety check of your PC, explained in plain words</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="images/keyboard.jpg" alt="Clicks and keys: a picture of the keyboard with the number of presses on each key"></td>
+    <td width="50%"><img src="images/history.jpg" alt="History: one bar for every day"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Clicks and keys</b><br><sub>How often each key was pressed. <b>Never</b> what you typed</sub></td>
+    <td align="center"><b>History</b><br><sub>Every day is kept, one click away</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="images/life.jpg" alt="Life: the tasks and habits of today"></td>
+    <td width="50%"><img src="images/explore.jpg" alt="Explore: bookmarks in categories with a check of dead links"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Life</b><br><sub>Tasks, calendar, habits and notes</sub></td>
+    <td align="center"><b>Explore</b><br><sub>All your bookmarks, sorted, without dead links</sub></td>
+  </tr>
+</table>
+
+## 🎨 Make it yours
+
+<p align="center">
+  <img src="images/themes.jpg" alt="Nine of the colour themes: Silk, Dusk, Lagoon, Aurora, Mint, Nebula, Ember, Sakura and Midnight" width="100%">
+</p>
+<p align="center"><sub><b>20 colour themes and 7 card styles</b> on the PC. These are nine of the colours.</sub></p>
+
+- **Hide what you don't use.** Every tab has a button at the top right (<b>Choose what this tab shows</b>). Turn a part off, and turn it on again whenever you like. Nothing is deleted.
+- **Hide or move whole tabs** with the small arrows at the bottom of the side bar.
+- **Your own categories** in Explore: add, rename, change the icon, move, delete, bring back.
+- **Your own price and currency** for electricity.
+
+## 🌍 One Satas, all your devices
+
+<p align="center">
+  <img src="images/devices.svg" alt="Satas on Windows, Mac, Linux and Android sends files from one to the other over your own Wi-Fi, without a cable, an account or a cloud" width="100%">
+</p>
+
+Satas is a small **ecosystem**: the same look, the same idea and the same promise about your data, whatever device you use. And the devices work **together**: send photos and files from one to another over your own Wi-Fi. Any other phone can join in with the free [LocalSend](https://localsend.org) app. Each Satas also works alone, so take only what you need.
+
 ## 📱 Satas on your phone
 
 The Android version is an app of its own, made for a phone: one app instead of ten small ones. [Everything it can do](docs/FEATURES.md#-satas-on-android).
+
+<p align="center">
+  <img src="images/phone.jpg" alt="Satas on Android: Home, Data usage, Activity, Privacy and security, Explore" width="100%">
+</p>
 
 | | What you can do with it |
 |:--|:--|
@@ -91,37 +153,25 @@ The Android version is an app of its own, made for a phone: one app instead of t
 | 📝 **Life** | Calendar with reminders, habits, notes, ZIP files |
 | 🔁 **Share** | Send files to a PC or phone beside you, also to Satas on the PC |
 
-## 🎛️ Make it yours
-
-- **Hide what you don't use.** Every tab has a button at the top right (<b>Choose what this tab shows</b>). Turn a part off, and turn it on again whenever you like. Nothing is deleted.
-- **Hide or move whole tabs** with the small arrows at the bottom of the side bar.
-- **Your own categories** in Explore: add, rename, change the icon, move, delete, bring back.
-- **Your own price and currency** for electricity.
-- Themes, glass style, text size and more in Settings.
-
-<p align="center">
-  <img src="images/life.jpg" alt="The Life tab with its tools" width="49%">
-  <img src="images/explore.jpg" alt="The Explore tab with its categories" width="49%">
-</p>
-<p align="center">
-  <img src="images/electricity.jpg" alt="What the electricity of this PC costs" width="49%">
-  <img src="images/your-tabs.jpg" alt="Hiding and moving tabs" width="49%">
-</p>
-<p align="center"><sub>Real pictures of the app, filled with example data.</sub></p>
-
 ## 📥 Install in one minute
 
-### 🪟 Windows 10 / 11
+<details open>
+<summary><b>🪟 Windows 10 / 11</b></summary>
+<br>
 
-1. Open [**Releases**](../../releases/latest) and download `Satas-Setup-1.27.0.exe`.
+1. Download [`Satas-Setup-1.27.0.exe`](../../releases/download/v1.27.0/Satas-Setup-1.27.0.exe).
 2. Run it. No administrator needed.
 3. Windows will probably show a blue **"Windows protected your PC"** box. That is because I have not bought a certificate to sign the file, so Windows does not know me. If you trust this page, press **More info → Run anyway**. If you are not sure, don't install it.
 
-### 🍏 Mac
+</details>
+
+<details>
+<summary><b>🍏 Mac</b></summary>
+<br>
 
 For macOS 12 or newer, on Apple chips (M1 and later) and on Intel.
 
-1. Open [**Releases**](../../releases/latest) and download `Satas-1.27.0-mac.dmg`.
+1. Download [`Satas-1.27.0-mac.dmg`](../../releases/download/v1.27.0/Satas-1.27.0-mac.dmg).
 2. Open it and drag **Satas** onto **Applications**.
 3. Open Satas from Applications. macOS says that it does not know who made it, because a signature with a name costs a yearly fee at Apple. If you trust this page, open **System Settings → Privacy & Security**, scroll down and press **Open Anyway**. This is asked only once. If you are not sure, don't install it.
 
@@ -131,11 +181,15 @@ For macOS 12 or newer, on Apple chips (M1 and later) and on Intel.
   <img src="images/mac.jpg" alt="Satas on a Mac" width="70%">
 </p>
 
-### 🐧 Linux
+</details>
+
+<details>
+<summary><b>🐧 Linux</b></summary>
+<br>
 
 One file for all the usual kinds of Linux (Ubuntu, Mint, Debian, Fedora, Arch, openSUSE and more). There is nothing to install.
 
-1. Open [**Releases**](../../releases/latest) and download `Satas-1.27.0-x86_64.AppImage`. Keep it in a place where it can stay, like your home folder.
+1. Download [`Satas-1.27.0-x86_64.AppImage`](../../releases/download/v1.27.0/Satas-1.27.0-x86_64.AppImage). Keep it in a place where it can stay, like your home folder.
 2. Right-click the file → **Properties** → allow it to run as a program.
 3. Double-click it. To have Satas in your list of apps, turn on **Settings → Show Satas in the app menu**.
 
@@ -145,17 +199,21 @@ It does not start? Take `Satas-1.27.0-linux-x64.tar.gz` instead: [how to](docs/I
   <img src="images/linux.jpg" alt="Satas on Linux" width="70%">
 </p>
 
-### 📱 Android 7 or newer
+</details>
 
-1. On the phone, open [**Releases**](../../releases/latest) and download `Satas-Android-1.1.0.apk`.
+<details>
+<summary><b>📱 Android 7 or newer</b></summary>
+<br>
+
+1. On the phone, download [`Satas-Android-1.1.0.apk`](../../releases/download/v1.27.0/Satas-Android-1.1.0.apk).
 2. Open the file. The first time, Android asks if your browser may install apps: allow it for this one time.
 3. Google Play Protect may want to **scan** the app, because it does not come from the Play Store. Let it scan, and keep Play Protect on.
 
 Almost every phone since about 2017 can run it (64-bit ARM). [More about installing](docs/INSTALL.md#android).
 
-### Is it the real file?
+</details>
 
-Want to be sure the file is really mine? [Compare its fingerprint](docs/INSTALL.md#check-that-your-download-is-the-real-one).
+**Is it the real file?** Want to be sure that it is really mine? [Compare its fingerprint](docs/INSTALL.md#check-that-your-download-is-the-real-one).
 
 ## 🔒 Your data stays with you
 
@@ -189,6 +247,12 @@ Yes. I have checked its features myself, on **my own Windows 11 laptop**. That i
 **The Android version is new too.** I have tried it on my own phone (version 1.0.0; the lighter 1.1.0 passed its automatic tests). There are thousands of kinds of Android phones, so something may work differently on yours.
 
 Satas is given as it is, without any guarantee. Keep a backup of important files, as you should with any program.
+
+## 🍃 New in 1.27: lighter
+
+Satas is for your computer and your phone, so I took out the personal diaries that few people need: gym, weight, BMI, age, food, budget and plans, and on the phone also the study tools and the paper scanner. What is left is what you use every day.
+
+**Do you want them back?** The [older, fuller version](../../releases/tag/v1.26.23) stays online for Windows, Linux and Android. Whatever you wrote in those parts is not deleted when you update: install the older version again and it is there. On Android you cannot go back like that, so if you use those parts on your phone, [stay on the older version](docs/FAQ.md).
 
 ## 🧰 What it is built with
 
