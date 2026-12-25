@@ -7,9 +7,10 @@ import '../core/api.dart' show errText;
 import '../core/format.dart';
 import '../ui/glass.dart';
 import '../ui/theme.dart';
+import '../ui/tool_row.dart';
 import 'tools/common.dart' show niceDate;
 import '../win/backup.dart';
-import '../win/sevenzip.dart';
+import '../win/tools.dart';
 import 'files_tools_page.dart' show PwField;
 
 /// Everything Satas saved, in one locked file: set it up once, after that it is one click (or no click at all).
@@ -34,12 +35,7 @@ class _BackupPageState extends State<BackupPage> {
     super.dispose();
   }
 
-  Future<bool> _seven() async {
-    if (SevenZip.ready) return true;
-    setState(() => say = 'Getting 7-Zip once (free, 2 MB, from its official page)…');
-    await SevenZip.install((s) => mounted ? setState(() => say = s) : null);
-    return SevenZip.ready;
-  }
+  Future<bool> _seven() => askTools(context, [Tools.seven], why: 'The locked file is made with 7-Zip.');
 
   Future<void> _work(Future<void> Function() go) async {
     setState(() {

@@ -11,8 +11,10 @@ import '../ui/glass.dart';
 import '../ui/parts.dart';
 import '../ui/summary.dart';
 import '../ui/theme.dart';
+import '../ui/tool_row.dart';
 import 'system_widgets.dart' show fmtRate;
 import '../win/fetchers.dart';
+import '../win/tools.dart';
 import '../win/ytdlp.dart';
 import 'tools/common.dart';
 
@@ -32,8 +34,9 @@ class _DownloadsPageState extends State<DownloadsPage> with PartsAware {
   final search = TextEditingController();
   final m = DlManager.i;
   LinkInfo? info;
-  String? infoErr, engineMsg;
-  bool reading = false, installing = false, showSettings = false;
+  String? infoErr;
+  bool reading = false, showSettings = false, showTools = false;
+  static bool notNow = false; // said no to the video tools: not asked again until Satas starts again
   int view = 0; // 0 active, 1 finished, 2 all
 
   // chosen options
@@ -83,6 +86,31 @@ class _DownloadsPageState extends State<DownloadsPage> with PartsAware {
 
   List<String> get _links => link.text.split(RegExp(r'\s+')).where(looksLikeLink).toList();
 
+  /// Asks for the tools these links need, and gets them when the answer is yes. False: this cannot go on without them.
+  Future<bool> _need(List<String> ls) async {
+    await Future<void>.delayed(Duration.zero); // not while the page is being built
+    if (Engine.version == null) await Engine.find(); // a copy that came with Python counts too
+    if (!mounted) return false;
+    final torrent = ls.any((l) => isTorrent(l) || l.toLowerCase().endsWith('.torrent')), tg = ls.any(isPrivateTelegram);
+    if (torrent && !await askTools(context, [Tools.aria], why: 'Torrents need a small helper.')) return false;
+    if (!mounted) return false;
+    if (tg && !await askTools(context, [Tools.tdl], why: 'Private Telegram groups need a helper.')) return false;
+    if (!mounted || Engine.complete) return mounted;
+    var files = 0, others = 0;
+    for (final l in ls.where((l) => !isTorrent(l) && !l.toLowerCase().endsWith('.torrent') && !isPrivateTelegram(l))) {
+      await probeFile(l) != null ? files++ : others++;
+      if (others > 0) break;
+    }
+    if (!mounted) return false;
+    if (others > 0 && !notNow) {
+      if (!await askTools(context, Tools.engine, why: 'Videos and music from web sites need these three.')) notNow = true;
+    }
+    if (!mounted) return false;
+    // a plain file needs only the small one
+    if (files > 0 && !Engine.ready && !await askTools(context, [Tools.aria], why: 'Files come faster and go on after a break with this small helper.')) return false;
+    return mounted;
+  }
+
   Future<void> _read() async {
     final ls = _links;
     if (ls.isEmpty) return setState(() => infoErr = 'Paste a link that starts with http');
@@ -99,6 +127,7 @@ class _DownloadsPageState extends State<DownloadsPage> with PartsAware {
       infoErr = null;
     });
     try {
+      if (!await _need(ls)) return mounted ? setState(() => reading = false) : null;
       final i = await readLink(ls.first);
       if (!mounted) return;
       setState(() {
@@ -130,9 +159,13 @@ class _DownloadsPageState extends State<DownloadsPage> with PartsAware {
         if (info != null && info!.other.isEmpty && !info!.isList && !info!.hasVideo && info!.duration == null) 'kind': 'page',
       };
 
-  void _go() {
+  Future<void> _go() async {
     final ls = _links.isEmpty && fromFile != null && info?.other == 'torrent' ? [fromFile!] : _links;
     if (ls.isEmpty) return;
+    final media = info?.other == 'media' && info!.entries.indexed.any((e) => picked.contains(e.$1) && e.$2['kind'] != 'Video stream') && !Engine.ready;
+    if (media && !await askTools(context, [Tools.aria], why: 'Files come faster and go on after a break with this small helper.')) return;
+    if (!mounted || (ls.length > 1 || info == null) && !await _need(ls)) return;
+    if (ls.length > 1 || info == null) if (!Engine.ready && !Helper.aria.ready && !Helper.tdl.ready) return _snack('Get the download tools first');
     final at = when?.millisecondsSinceEpoch ?? 0;
     DlJob mk(String url, String title, {String? thumb, String? site, bool list = false, String? items}) =>
         DlJob(id: newId() + url.hashCode.toRadixString(36), url: url, title: title, thumb: thumb, site: site, opt: _opts(list: list, items: items),
@@ -222,7 +255,9 @@ class _DownloadsPageState extends State<DownloadsPage> with PartsAware {
       infoErr = null;
     });
     try {
+      if (!await _need([f.path])) return mounted ? setState(() => reading = false) : null;
       final i = await readLink(f.path);
+      if (!mounted) return;
       setState(() {
         info = i;
         picked = {for (var k = 0; k < i.entries.length; k++) k};
@@ -254,7 +289,7 @@ class _DownloadsPageState extends State<DownloadsPage> with PartsAware {
         IconButton(tooltip: 'Downloader settings', onPressed: () => setState(() => showSettings = !showSettings), icon: Icon(Icons.tune_rounded, color: AppColors.text)),
       ],
       children: [
-        if (!Engine.complete || !Helper.aria.ready || showSettings) _engineCard(),
+        _engineCard(),
         _input(),
         if (reading) const Glass(child: Row(children: [SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5)), SizedBox(width: 14), Text('Reading the link…', style: T.body)])),
         if (infoErr != null)
@@ -517,74 +552,50 @@ class _DownloadsPageState extends State<DownloadsPage> with PartsAware {
 
   // ------------------------------------------------------------ engine + settings
 
-  Widget _engineCard() => Glass(
-        tint: Engine.ready ? null : AppColors.amber,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          CardHeader(Icons.memory_rounded, Engine.ready ? AppColors.green : AppColors.amber, 'Download engine',
-              subtitle: Engine.ready ? 'yt-dlp ${Engine.version} • ffmpeg ${Engine.hasFfmpeg ? 'ready' : 'missing'} • Deno ${Engine.deno != null ? 'ready' : 'missing'}' : 'Not installed'),
-          const SizedBox(height: 8),
-          Text(
-            Engine.complete
-                ? 'Everything is ready.'
-                : 'Satas uses three free, open-source helpers: yt-dlp reads 1000+ sites, Deno lets it open YouTube, and ffmpeg joins video and sound, converts to MP3 and cuts parts. '
-                    'They come once from their official GitHub pages (about 200 MB in all) into Satas\'s own folder. Nothing else is installed on Windows.',
-            style: T.sub,
+  Widget _engineCard() {
+    final miss = Tools.missing(Tools.engine);
+    return Glass(
+      tint: miss.isEmpty ? null : AppColors.amber,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        CardHeader(Icons.download_for_offline_rounded, miss.isEmpty ? AppColors.green : AppColors.amber, 'Download tools',
+            subtitle: miss.isEmpty ? 'Ready. The icon beside each looks for a newer version.' : 'Videos and music need one download, only this first time (${Tools.size(miss)} MB).',
+            trailing: IconButton(
+              tooltip: showTools ? 'Show less' : 'Show the tools and their update icons',
+              onPressed: () => setState(() => showTools = !showTools),
+              icon: Icon(showTools ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: AppColors.text),
+            )),
+        if (miss.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          ListenableBuilder(
+            listenable: Listenable.merge(miss),
+            builder: (context, _) {
+              final now = miss.where((t) => t.busy).firstOrNull;
+              return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                if (now != null && !showTools) ...[
+                  LinearProgressIndicator(value: now.part, minHeight: 4, borderRadius: BorderRadius.circular(2)),
+                  const SizedBox(height: 4),
+                  Text(now.say, style: T.small),
+                  const SizedBox(height: 10),
+                ],
+                GlassButton('Yes, get them now', icon: Icons.download_rounded, busy: now != null, onPressed: now != null ? null : () => askTools(context, Tools.engine).then((ok) => ok ? m.pump() : null)),
+              ]);
+            },
           ),
-          if (engineMsg != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(engineMsg!, style: T.body.copyWith(color: AppColors.amber))),
-          const SizedBox(height: 12),
-          Wrap(spacing: 10, runSpacing: 10, children: [
-            if (!Engine.complete)
-              GlassButton(Engine.ready ? 'Install the rest' : 'Install engine', icon: Icons.download_for_offline_rounded, busy: installing, onPressed: installing ? null : _install),
-            if (Engine.ready && Engine.canUpdate)
-              GlassButton('Update yt-dlp', icon: Icons.update_rounded, primary: false, busy: installing, onPressed: installing ? null : () async {
-                setState(() => installing = true);
-                final r = await Engine.update();
-                setState(() {
-                  installing = false;
-                  engineMsg = r;
-                });
-              }),
-            GlassButton('Check again', icon: Icons.refresh_rounded, primary: false, onPressed: () => Engine.find()),
-          ]),
-          const SizedBox(height: 14),
-          for (final h in const [Helper.aria, Helper.tdl])
+        ],
+        if (showTools) ...[
+          const SizedBox(height: 10),
+          for (final t in [...Tools.engine, Tools.aria, Tools.tdl]) ToolRow(t, changed: _up),
+          if (Helper.tdl.ready)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 5),
-              child: Row(children: [
-                Icon(h.ready ? Icons.check_circle_rounded : Icons.add_circle_outline_rounded, size: 20, color: h.ready ? AppColors.green : AppColors.sub),
-                const SizedBox(width: 10),
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(h == Helper.aria ? 'Torrents and fast big files' : 'Telegram', style: T.title), Text(h.what, style: T.small)])),
-                if (!h.ready)
-                  GlassButton('Install', icon: Icons.download_rounded, primary: false, busy: installing, onPressed: installing
-                      ? null
-                      : () async {
-                          setState(() => installing = true);
-                          final e = await h.install((s) => mounted ? setState(() => engineMsg = s) : null);
-                          if (!mounted) return;
-                          setState(() {
-                            installing = false;
-                            engineMsg = e ?? '${h.name} is ready.';
-                          });
-                        })
-                else if (h == Helper.tdl)
-                  GlassButton(Telegram.signedIn ? 'Sign in again' : 'Sign in', icon: Icons.qr_code_rounded, primary: !Telegram.signedIn, onPressed: () async {
-                    await Telegram.signIn();
-                    if (mounted) setState(() {});
-                  }),
-              ]),
+              padding: const EdgeInsets.only(top: 6, left: 32),
+              child: GlassButton(Telegram.signedIn ? 'Telegram: sign in again' : 'Telegram: sign in', icon: Icons.qr_code_rounded, primary: !Telegram.signedIn, onPressed: () async {
+                await Telegram.signIn();
+                if (mounted) setState(() {});
+              }),
             ),
-        ]),
-      );
-
-  Future<void> _install() async {
-    setState(() => installing = true);
-    final err = await Engine.install(ffmpeg: true, say: (t) => mounted ? setState(() => engineMsg = t) : null);
-    if (!mounted) return;
-    setState(() {
-      installing = false;
-      engineMsg = err ?? 'Installed. You can download now.';
-    });
-    m.pump();
+        ],
+      ]),
+    );
   }
 
   Widget _settings() {

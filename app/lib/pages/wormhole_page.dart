@@ -7,9 +7,10 @@ import '../core/api.dart';
 import '../core/format.dart';
 import '../ui/glass.dart';
 import '../ui/theme.dart';
+import '../ui/tool_row.dart';
+import '../win/tools.dart';
 import 'system_widgets.dart' show fmtRate;
 import '../win/wormhole.dart';
-import '../win/ytdlp.dart';
 import 'tools/common.dart' show glassInput;
 
 /// Magic Wormhole: send a file to anyone, anywhere, with a short code. End-to-end encrypted.
@@ -22,25 +23,12 @@ class WormholePage extends StatefulWidget {
 
 class _WormholePageState extends State<WormholePage> {
   final w = Wormhole.i, codeIn = TextEditingController(), textIn = TextEditingController();
-  bool installing = false;
-  String? setup;
 
   @override
   void dispose() {
     codeIn.dispose();
     textIn.dispose();
     super.dispose();
-  }
-
-  Future<void> _install() async {
-    setState(() => installing = true);
-    try {
-      binDir.createSync(recursive: true);
-      await Engine.fetchTo('https://github.com/psanford/wormhole-william/releases/latest/download/wormhole-william-windows-amd64.exe', Wormhole.exe, (s) => mounted ? setState(() => setup = s) : null);
-    } catch (e) {
-      setup = 'Could not download: ${errText(e)}';
-    }
-    if (mounted) setState(() => installing = false);
   }
 
   void _openFolder() {
@@ -55,9 +43,9 @@ class _WormholePageState extends State<WormholePage> {
           if (!Wormhole.exe.existsSync())
             Glass(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                CardHeader(Icons.download_rounded, AppColors.cyan, 'One-time setup', subtitle: setup ?? 'Satas needs wormhole-william (free, open source, about 9 MB) from its official GitHub page.'),
-                const SizedBox(height: 12),
-                GlassButton('Install', icon: Icons.download_rounded, busy: installing, onPressed: _install),
+                CardHeader(Icons.download_rounded, AppColors.cyan, 'One download, only this first time', subtitle: 'After that the tab is ready for good.'),
+                const SizedBox(height: 8),
+                ToolRow(Tools.wormhole, changed: () => mounted ? setState(() {}) : null),
               ]),
             )
           else ...[
@@ -69,6 +57,7 @@ class _WormholePageState extends State<WormholePage> {
                   : IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Expanded(child: both[0]), const SizedBox(width: 14), Expanded(child: both[1])]));
             }),
           ],
+          if (Wormhole.exe.existsSync()) Glass(child: ToolRow(Tools.wormhole)),
           Glass(
             child: Text('Both sides must stay online until it is done. On the same Wi-Fi it goes straight from one to the other; over the internet it often passes a relay, which sees only scrambled data. '
                 'For very big files the slower of the two internet lines sets the speed.', style: T.sub.copyWith(height: 1.5)),

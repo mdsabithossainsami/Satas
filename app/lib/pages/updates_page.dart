@@ -9,6 +9,8 @@ import '../ui/glass.dart';
 import '../ui/parts.dart';
 import '../ui/summary.dart';
 import '../ui/theme.dart';
+import '../ui/tool_row.dart';
+import '../win/tools.dart';
 import '../win/pc_updates.dart';
 import '../win/updates.dart';
 import 'tools/common.dart' show glassInput;
@@ -97,7 +99,7 @@ class _UpdatesPageState extends State<UpdatesPage> with PartsAware {
   }
 
   Future<void> _tool(ToolCheck t) async {
-    await _one(t.id, () => Updates.update(t.id, (s) => mounted ? setState(() => say = s) : null));
+    await _one(t.id, () => Updates.update(t.id));
     await _ask('tools', () async => _tools = await Updates.check());
   }
 
@@ -149,6 +151,7 @@ class _UpdatesPageState extends State<UpdatesPage> with PartsAware {
   Widget build(BuildContext context) {
     final tools = [...?_tools].where((t) => t.behind).toList(), apps = _appsBehind, win = _winNeeded;
     final n = tools.length + apps.length + win.length, known = (_apps != null || _win != null) && (n > 0 || asking.isEmpty), working = busy.isNotEmpty;
+    final blind = noWinget != null || winErr != null; // a part could not be looked at
     const views = ['To update', 'All programs', 'Windows & drivers', 'Satas tools', 'History'];
     final view = Parts.view('Updates', views, this.view);
     return GlassPage(
@@ -165,11 +168,11 @@ class _UpdatesPageState extends State<UpdatesPage> with PartsAware {
             const SizedBox(width: 16),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(!known ? 'Looking at everything on this PC…' : (n == 0 ? 'Everything is up to date' : '$n thing${n == 1 ? '' : 's'} to update'), style: T.num),
+                Text(!known ? 'Looking at everything on this PC…' : (n == 0 ? (blind ? 'Nothing new was found' : 'Everything is up to date') : '$n thing${n == 1 ? '' : 's'} to update'), style: T.num),
                 Text(
                     asking.isNotEmpty
                         ? 'Still asking about: ${asking.map((a) => const {'tools': 'tools', 'apps': 'programs', 'windows': 'Windows (about half a minute)', 'pc': 'drivers'}[a]).join(', ')}'
-                        : '${_apps?.length ?? 0} programs, ${_pc?.drivers.length ?? 0} drivers and Windows were checked${_at == null ? '' : ' at ${fmtTime(_at!)}'}',
+                        : '${[if (_apps != null) '${_apps!.length} programs', if ((_pc?.drivers.length ?? 0) > 0) '${_pc!.drivers.length} drivers', if (winErr == null) 'Windows', 'the tools of Satas'].join(', ')} checked${_at == null ? '' : ' at ${fmtTime(_at!)}'}',
                     style: T.sub),
               ]),
             ),
@@ -378,21 +381,18 @@ class _UpdatesPageState extends State<UpdatesPage> with PartsAware {
       ),
       Glass(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const CardHeader(Icons.build_circle_rounded, AppColors.green, 'Tools inside Satas', subtitle: 'Each comes from its makers\' official GitHub page, the first time you need it'),
+          const CardHeader(Icons.build_circle_rounded, AppColors.green, 'Tools inside Satas', subtitle: 'Each comes from its makers\' official GitHub page, only when you say yes. The icon looks for a newer version'),
           const SizedBox(height: 6),
-          if (_tools == null) const LinearProgressIndicator(),
-          for (final t in [...?_tools])
-            _row(t.behind ? Icons.system_update_alt_rounded : (t.installed ? Icons.check_rounded : Icons.remove_rounded), t.behind ? AppColors.amber : (t.installed ? AppColors.green : AppColors.faint), t.name, t.about,
-                key: t.id,
-                right: t.behind
-                    ? _btn(t.id, () => _tool(t), label: 'Update to ${t.latest!.replaceFirst('built ', '')}')
-                    : Text(!t.installed ? 'Not got yet' : '${t.have}${t.latest == null ? ' • could not check' : ''}', style: T.sub)),
+          for (final t in Tools.all) ToolRow(t, changed: () => _ask('tools', () async => _tools = await Updates.check())),
           const Divider(height: 24),
           _row(Icons.travel_explore_rounded, AppColors.violet, 'Link lists (${fmhyPages.where((p) => !p.own).length})', listsAt == null ? 'The copy that came with Satas' : 'Updated ${dayName(listsAt).toLowerCase()}',
               right: GlassButton(listStep == null ? 'Update now' : '$listStep', icon: Icons.refresh_rounded, primary: false, busy: listStep != null, onPressed: listStep == null ? _lists : null)),
         ]),
       ),
-      const Glass(child: Text('Satas itself: run the newest Satas-Setup file. Your data is kept.', style: T.sub)),
+      Glass(
+        child: _row(Icons.auto_awesome_rounded, AppColors.cyan, 'Satas itself', 'Get the newest setup file and run it over this one. Your data is kept.',
+            right: GlassButton('Newest Satas', icon: Icons.open_in_new_rounded, primary: false, onPressed: () => PhoneApi.openLink('https://github.com/mdsabithossainsami/Satas/releases/latest'))),
+      ),
     ];
   }
 

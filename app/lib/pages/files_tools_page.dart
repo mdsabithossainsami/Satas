@@ -6,10 +6,11 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../core/api.dart';
 import '../core/format.dart';
 import '../ui/glass.dart';
 import '../ui/theme.dart';
+import '../ui/tool_row.dart';
+import '../win/tools.dart';
 import '../win/ps.dart';
 import '../win/sevenzip.dart';
 
@@ -22,24 +23,12 @@ class NeedSeven extends StatefulWidget {
 }
 
 class _NeedSevenState extends State<NeedSeven> {
-  String? say;
-  bool busy = false;
   @override
   Widget build(BuildContext context) => Glass(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          CardHeader(Icons.download_rounded, AppColors.cyan, 'One-time setup',
-              subtitle: say ?? 'Passwords need 7-Zip (free, open source, about 2 MB) from its official GitHub page. It stays inside Satas\'s folder.'),
-          const SizedBox(height: 12),
-          GlassButton('Install 7-Zip', icon: Icons.download_rounded, busy: busy, onPressed: () async {
-            setState(() => busy = true);
-            try {
-              await SevenZip.install((s) => mounted ? setState(() => say = s) : null);
-              widget.done();
-            } catch (e) {
-              setState(() => say = 'Failed: ${errText(e)}');
-            }
-            if (mounted) setState(() => busy = false);
-          }),
+          CardHeader(Icons.download_rounded, AppColors.cyan, 'One download, only this first time', subtitle: 'Passwords and .7z files need it. After that the tab is ready for good.'),
+          const SizedBox(height: 8),
+          ToolRow(Tools.seven, changed: widget.done),
         ]),
       );
 }
