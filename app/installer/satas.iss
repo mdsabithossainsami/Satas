@@ -2,8 +2,16 @@
 ; Installs for the current user only (no admin), into %LOCALAPPDATA%\Programs\Satas.
 
 #define AppName "Satas"
-#define AppVersion "1.27.0"
+#define AppVersion "1.28.0"
 #define Src "..\build\windows\x64\runner\Release"
+; Microsoft Visual C++ files that Satas.exe needs and a clean Windows does not have. They come with Visual Studio's
+; Build Tools; look for your version number under VC\Redist\MSVC, or give the folder: ISCC /DCrt="..." installer\satas.iss
+#ifndef Crt
+  #define Crt "C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Redist\MSVC\14.52.37025\x64\Microsoft.VC145.CRT"
+#endif
+#if !FileExists(Crt + "\msvcp140.dll")
+  #error The Visual C++ files are not at Crt
+#endif
 
 [Setup]
 AppId={{6F1C2B7E-5A43-4C1D-9E8B-SATAS0WIN001}
@@ -14,6 +22,7 @@ AppPublisher=Satas
 DefaultDirName={localappdata}\Programs\Satas
 DefaultGroupName=Satas
 DisableProgramGroupPage=yes
+DirExistsWarning=no
 PrivilegesRequired=lowest
 OutputDir=..\release
 OutputBaseFilename=Satas-Setup-{#AppVersion}
@@ -33,6 +42,9 @@ Name: "desktopicon"; Description: "Make a desktop shortcut"; GroupDescription: "
 
 [Files]
 Source: "{#Src}\*"; DestDir: "{app}"; Excludes: "*.exp,*.lib"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#Crt}\msvcp140.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Crt}\vcruntime140.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Crt}\vcruntime140_1.dll"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{userprograms}\Satas"; Filename: "{app}\Satas.exe"
