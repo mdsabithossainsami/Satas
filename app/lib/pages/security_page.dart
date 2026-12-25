@@ -138,7 +138,7 @@ $hf = Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 1
     final sigAge = (av['sigAge'] as num?)?.toInt();
     final items = <(bool, String, String, bool)>[
       (av['on'] == true && av['rt'] == true, av['on'] == true ? (av['rt'] == true ? 'Virus protection is on' : 'Virus protection is on, but real-time scanning is off') : 'Microsoft Defender is off (another antivirus may be in charge)', av['tamper'] == true ? 'Tamper protection on' : 'Tamper protection off', false),
-      (sigAge != null && sigAge <= 3, 'Virus definitions ${sigAge == null ? 'unknown' : sigAge == 0 ? 'updated today' : '$sigAge days old'}', 'Should be 3 days or less', true),
+      (sigAge != null && sigAge <= 3, 'Virus definitions ${sigAge == null ? 'unknown' : sigAge > 3650 ? 'never downloaded' : sigAge == 0 ? 'updated today' : '$sigAge days old'}', 'Should be 3 days or less', true),
       (fw.isNotEmpty && fw.every((f) => f['on'] == true), fw.every((f) => f['on'] == true) ? 'Firewall is on for every network' : 'Firewall is off for: ${fw.where((f) => f['on'] != true).map((f) => f['name']).join(', ')}', '', false),
       (d!['uac'] == true, d!['uac'] == true ? 'Apps must ask before changing the system (UAC)' : 'UAC is off: apps can change Windows without asking', '', false),
       (updDays != null && updDays <= 40, updDays == null ? 'Last Windows update unknown' : 'Last Windows update ${niceDate(upd!)} ($updDays days ago)', 'Install updates at least monthly', true),

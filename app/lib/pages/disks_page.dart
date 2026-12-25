@@ -146,7 +146,7 @@ class _DisksPageState extends State<DisksPage> with LiveState, PartsAware {
           0 => [
               if (h == null)
                 EmptyHint(Icons.info_outline_rounded, 'No health report yet', d.error ?? 'This drive does not share one.',
-                    action: SmartHelper.installed ? null : GlassButton(helperSay ?? 'Set up the disk helper', icon: Icons.health_and_safety_rounded, busy: helperSay != null, onPressed: helperSay != null ? null : _helper)),
+                    action: SmartHelper.installed || virtualDrive(d.model) ? null : GlassButton(helperSay ?? 'Set up the disk helper', icon: Icons.health_and_safety_rounded, busy: helperSay != null, onPressed: helperSay != null ? null : _helper)),
               if (h != null) _numbers(d, h),
               _volumes(d),
               _parts(d),

@@ -136,7 +136,7 @@ List<AuditCheck> buildChecks(Map<String, dynamic> d) {
     // ---- Antivirus ----
     AuditCheck('rt', 'Antivirus', 'Real-time virus protection', d['rt'] == true, d['rt'] == true ? 'Microsoft Defender is watching files as they open' : 'Defender is not scanning files as they open',
         'Without it, a bad file can run before anything checks it.', weight: 3, fix: r'Set-MpPreference -DisableRealtimeMonitoring $false'),
-    AuditCheck('sig', 'Antivirus', 'Virus definitions up to date', (n('sigAge') ?? 99) <= 3, 'Updated ${n('sigAge') ?? '?'} day(s) ago',
+    AuditCheck('sig', 'Antivirus', 'Virus definitions up to date', (n('sigAge') ?? 99) <= 3, (n('sigAge') ?? 0) > 3650 ? 'Never downloaded' : 'Updated ${n('sigAge') ?? '?'} day(s) ago',
         'New viruses appear every day; old definitions miss them.', weight: 2, fix: r'Update-MpSignature'),
     AuditCheck('tamper', 'Antivirus', 'Tamper protection', d['tamper'] == true, d['tamper'] == true ? 'On: malware cannot switch Defender off' : 'Off: malware could switch Defender off',
         'Stops bad programs from quietly turning off your antivirus.', weight: 2, open: 'windowsdefender://threatsettings', note: 'Turn on "Tamper Protection" in Windows Security'),

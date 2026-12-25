@@ -133,6 +133,9 @@ class NvmeLimits {
   NvmeLimits(this.warnC, this.critC, this.firmware);
 }
 
+/// A file that plays a drive: it has no health, and no helper can read one.
+bool virtualDrive(String model) => RegExp(r'virtual (disk|hd|drive)|vbox|vmware|qemu', caseSensitive: false).hasMatch(model);
+
 class DiskInfo {
   final int number;
   final String model, serial, firmware, bus;
@@ -350,7 +353,9 @@ List<DiskInfo> readDisks() {
           if (r.model.isNotEmpty) name = r.model; // the drive inside the box, not the box
         }
         if (health == null) {
-          error = !SmartHelper.installed
+          error = virtualDrive(name)
+              ? 'This is a virtual drive (Windows Sandbox or a virtual machine), so there is no health to read.'
+              : !SmartHelper.installed
               ? 'Windows shows the health of this kind of drive only with admin rights. Set up the disk helper once, below.'
               : r != null
                   ? 'This drive answers, but keeps no health report.'
