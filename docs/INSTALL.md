@@ -12,13 +12,17 @@
 
 ## Install
 
-1. Open [Releases](../../../releases/latest) and download `Satas-Setup-1.27.0.exe`.
-2. Run it and follow the steps. Satas is installed for your own Windows account.
+1. Open [Releases](../../../releases/latest) and download `Satas-Setup-1.28.0.exe`.
+2. Run it and follow the steps. Satas is installed for your own Windows account. Nothing else is downloaded.
 3. If Windows shows **"Windows protected your PC"**: the file is not signed with a paid certificate, so Windows does not know who made it. If you trust this page, press **More info → Run anyway**. If you are not sure, don't install it.
+
+## The first download
+
+Videos and music need a few free tools (about 100 MB). Satas asks the first time you use them, and gets them from their makers' own pages when you say yes. The icon beside each tool looks for a newer version.
 
 ## Update
 
-Download the new installer and run it over the old version. Your settings, history and notes stay.
+Download the new installer and run it over the old version. Your settings, history and notes stay. In Satas: **Updates → Satas tools → Newest Satas**.
 
 ## Remove
 
@@ -139,7 +143,7 @@ Every file has a fingerprint (SHA-256). If yours is the same as the one on this 
 **Windows:** open PowerShell in the download folder and run:
 
 ```powershell
-Get-FileHash .\Satas-Setup-1.27.0.exe -Algorithm SHA256
+Get-FileHash .\Satas-Setup-1.28.0.exe -Algorithm SHA256
 ```
 
 It must show this (capital letters do not matter):
