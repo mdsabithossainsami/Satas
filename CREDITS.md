@@ -8,6 +8,8 @@ Satas is built on the work of many people who share it for free. Thank you!
 |:--|:--|:--|
 | [Flutter](https://github.com/flutter/flutter) and its packages | The app itself | BSD-3-Clause |
 | [fl_chart](https://github.com/imaNNeo/fl_chart) | Charts | MIT |
+| [Mozilla's list of trusted certificate authorities](https://wiki.mozilla.org/CA) | Secure connections on a brand-new PC (Windows) | MPL-2.0 |
+| Microsoft Visual C++ runtime files | Lets Satas start on a clean Windows | Microsoft's own terms for these files |
 
 The full licence texts are installed with the app, in `data\flutter_assets\NOTICES.Z`.
 
@@ -36,7 +38,7 @@ These are **not** in the installer. Satas gets each one from its makers' own pag
 | Project | Used for | Licence |
 |:--|:--|:--|
 | [yt-dlp](https://github.com/yt-dlp/yt-dlp) | Video and music downloads | Unlicense |
-| [FFmpeg](https://ffmpeg.org) ([these builds](https://github.com/yt-dlp/FFmpeg-Builds), on a Mac [these](https://github.com/eugeneware/ffmpeg-static)) | Joining and converting video and sound | GPL |
+| [FFmpeg](https://ffmpeg.org) (on Windows [these builds](https://github.com/GyanD/codexffmpeg), on Linux [these](https://github.com/yt-dlp/FFmpeg-Builds), on a Mac [these](https://github.com/eugeneware/ffmpeg-static)) | Joining and converting video and sound | GPL |
 | [Deno](https://github.com/denoland/deno) | Needed for some video sites | MIT |
 | [aria2](https://github.com/aria2/aria2) | Torrents and big files | GPL-2.0 |
 | [tdl](https://github.com/iyear/tdl) | Telegram downloads with your own account | AGPL-3.0 |
