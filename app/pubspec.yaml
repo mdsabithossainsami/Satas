@@ -1,7 +1,7 @@
 ﻿name: satas_windows
 description: "Satas for Windows"
 publish_to: 'none'
-version: 1.27.0+12
+version: 1.28.0+13
 
 environment:
   sdk: ^3.14.3
@@ -23,5 +23,6 @@ flutter:
   uses-material-design: true
   assets:
     - assets/fmhy/
+    - assets/certs/
   shaders:
     - shaders/silk.frag
