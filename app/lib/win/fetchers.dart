@@ -13,67 +13,16 @@ import 'ytdlp.dart';
 
 const _ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
 
-/// A helper program from its official GitHub page. It must be exactly the file it should be.
+/// The helpers next to yt-dlp. tools.dart gets and renews them.
 class Helper {
-  final String name, url, sha, exeName, what;
-  const Helper(this.name, this.url, this.sha, this.exeName, this.what);
+  final String name, exeName;
+  const Helper(this.name, this.exeName);
 
-  static const aria = Helper('aria2', 'https://github.com/aria2/aria2/releases/download/release-1.37.0/aria2-1.37.0-win-64bit-build1.zip',
-      '67d015301eef0b612191212d564c5bb0a14b5b9c4796b76454276a4d28d9b288', 'aria2c.exe', 'Torrents, and big files in 16 parts at once (2 MB)');
-  static const tdl = Helper('tdl', 'https://github.com/iyear/tdl/releases/download/v0.20.4/tdl_Windows_64bit.zip', '', 'tdl.exe', 'Private Telegram groups and channels you are in (10 MB)');
+  static const aria = Helper('aria2', 'aria2c.exe');
+  static const tdl = Helper('tdl', 'tdl.exe');
 
   File get exe => File('${binDir.path}\\$exeName');
   bool get ready => exe.existsSync();
-
-  /// The newest release instead of the one Satas was tested with. Checked against the checksum GitHub shows.
-  Future<String?> newest(void Function(String) say) async {
-    final repo = RegExp(r'github\.com/([^/]+/[^/]+)/').firstMatch(url)![1]!;
-    try {
-      final j = jsonDecode(await getText('https://api.github.com/repos/$repo/releases/latest')) as Map;
-      final a = (j['assets'] as List).cast<Map>().where((a) => RegExp(this == aria ? r'win-64bit.*\.zip$' : r'^tdl_Windows_64bit\.zip$').hasMatch('${a['name']}')).firstOrNull;
-      if (a == null) return 'The makers have no Windows version of it yet.';
-      final sum = '${a['digest'] ?? ''}'.replaceFirst('sha256:', '');
-      if (sum.length != 64) return 'GitHub shows no checksum for it, so it was not installed.';
-      return await Helper(name, '${a['browser_download_url']}', sum, exeName, what).install(say);
-    } catch (e) {
-      return 'Could not get $name: $e';
-    }
-  }
-
-  Future<String?> install(void Function(String) say) async {
-    final zip = File('${binDir.path}\\$name.zip'), tmp = Directory('${binDir.path}\\$name.new');
-    try {
-      binDir.createSync(recursive: true);
-      await Engine.fetchTo(url, zip, (p) => say('Getting $name… $p'));
-      final got = sha256.convert(await zip.readAsBytes()).toString();
-      if (got != (sha.isEmpty ? await _published() : sha)) return 'The download is not the file it should be. Nothing was installed.';
-      if (tmp.existsSync()) tmp.deleteSync(recursive: true);
-      tmp.createSync();
-      final r = await Process.run('tar', ['-xf', zip.path, '-C', tmp.path]);
-      final f = tmp.listSync(recursive: true).whereType<File>().where((f) => f.path.toLowerCase().endsWith('\\$exeName')).firstOrNull;
-      if (r.exitCode != 0 || f == null) return 'Could not unpack $name.';
-      f.copySync(exe.path);
-      Engine.changed.value++;
-      return null;
-    } catch (e) {
-      return 'Could not get $name: $e';
-    } finally {
-      try {
-        if (zip.existsSync()) zip.deleteSync();
-        if (tmp.existsSync()) tmp.deleteSync(recursive: true);
-      } catch (_) {}
-    }
-  }
-
-  /// The checksum GitHub itself shows for this file.
-  Future<String> _published() async {
-    final m = RegExp(r'github\.com/([^/]+/[^/]+)/releases/download/([^/]+)/(.+)$').firstMatch(url)!;
-    final j = jsonDecode(await getText('https://api.github.com/repos/${m[1]}/releases/tags/${m[2]}')) as Map;
-    for (final a in j['assets'] as List) {
-      if ((a as Map)['name'] == m[3]) return '${a['digest']}'.replaceFirst('sha256:', '');
-    }
-    return '-';
-  }
 }
 
 Future<String> getText(String url, {int max = 6 << 20, Map<String, String> headers = const {}}) async {

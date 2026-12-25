@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/store.dart';
 import 'fetchers.dart';
+import 'tools.dart';
 
 final binDir = Directory('${dataDir.path}\\bin');
 
@@ -20,7 +21,6 @@ class Engine {
 
   static bool get ready => exe != null;
   static bool get hasFfmpeg => ffmpegDir != null;
-  static bool get canUpdate => exe != null && pre.isEmpty;
 
   /// Finds the engine: Satas's own copy first, then one on the PATH, then a Python install with yt_dlp.
   static Future<void> find() async {
@@ -79,72 +79,65 @@ class Engine {
 
   static Future<ProcessResult> run(List<String> args) => Process.run(exe!, [...pre, ...args], environment: _env, stdoutEncoding: utf8, stderrEncoding: utf8);
 
-  /// Downloads the official yt-dlp.exe and an ffmpeg build into Satas's own folder. [say] gets progress text.
+  /// Gets what is missing of yt-dlp, Deno and ffmpeg into Satas's own folder. [say] gets progress text.
   static Future<String?> install({required bool ffmpeg, required void Function(String) say}) async {
-    binDir.createSync(recursive: true);
-    try {
-      if (!ready || pre.isNotEmpty) {
-        await _fetch('https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe', File('${binDir.path}\\yt-dlp.exe'), (p) => say('1/3 Getting yt-dlp… $p'));
-      }
-      if (deno == null) {
-        final zip = File('${binDir.path}\\deno.zip');
-        await _fetch('https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip', zip, (p) => say('2/3 Getting Deno (for YouTube)… $p'));
-        final r = await Process.run('tar', ['-xf', zip.path, '-C', binDir.path]);
-        zip.deleteSync();
-        if (r.exitCode != 0) throw Exception('Could not unpack Deno: ${r.stderr}');
-      }
-      if (ffmpeg && !hasFfmpeg) {
-        final zip = File('${binDir.path}\\ffmpeg.zip');
-        await _fetch('https://github.com/yt-dlp/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip', zip, (p) => say('3/3 Getting ffmpeg… $p'));
-        say('Unpacking ffmpeg…');
-        final tmp = Directory('${binDir.path}\\ffx')..createSync();
-        final r = await Process.run('tar', ['-xf', zip.path, '-C', tmp.path]);
-        if (r.exitCode != 0) throw Exception('Could not unpack ffmpeg: ${r.stderr}');
-        for (final f in tmp.listSync(recursive: true).whereType<File>()) {
-          final n = f.uri.pathSegments.last.toLowerCase();
-          if (n == 'ffmpeg.exe' || n == 'ffprobe.exe') f.copySync('${binDir.path}\\$n');
-        }
-        tmp.deleteSync(recursive: true);
-        zip.deleteSync();
-      }
-      await find();
-      return ready ? null : 'The engine was saved but does not start.';
-    } catch (e) {
-      return '$e'.replaceFirst('Exception: ', '');
+    await find();
+    for (final t in Tools.missing([Tools.ytdlp, Tools.deno, if (ffmpeg) Tools.ffmpeg])) {
+      void tell() => t.say.isEmpty ? null : say(t.say);
+      t.addListener(tell);
+      final e = await t.get();
+      t.removeListener(tell);
+      if (e != null) return '${t.name}: $e';
     }
+    return ready ? null : 'The engine was saved but does not start.';
   }
 
   static Future<void> fetchTo(String url, File to, void Function(String) say) => _fetch(url, to, say);
 
+  /// Saves a file. When the connection drops it goes on where it stopped, up to five times.
   static Future<void> _fetch(String url, File to, void Function(String) say) async {
-    final c = HttpClient()..userAgent = 'Satas';
-    try {
-      final rq = await c.getUrl(Uri.parse(url));
-      final rs = await rq.close();
-      if (rs.statusCode != 200) throw Exception('Server said ${rs.statusCode}');
-      final part = File('${to.path}.part');
-      final sink = part.openWrite();
-      var got = 0;
-      final total = rs.contentLength;
-      await for (final b in rs) {
-        sink.add(b);
-        got += b.length;
-        if (total > 0) say('${(got * 100 / total).toStringAsFixed(0)}% of ${(total / 1048576).toStringAsFixed(0)} MB');
+    final part = File('${to.path}.part');
+    if (part.existsSync()) part.deleteSync();
+    for (var turn = 1;; turn++) {
+      final c = HttpClient()
+        ..userAgent = 'Satas'
+        ..connectionTimeout = const Duration(seconds: 20);
+      try {
+        var got = part.existsSync() ? part.lengthSync() : 0;
+        final rq = await c.getUrl(Uri.parse(url));
+        if (got > 0) rq.headers.set('range', 'bytes=$got-');
+        final rs = await rq.close().timeout(const Duration(seconds: 30));
+        if (rs.statusCode != 200 && rs.statusCode != 206) throw Exception('Server said ${rs.statusCode}');
+        if (rs.statusCode == 200) got = 0; // it starts from the beginning
+        final total = rs.contentLength < 0 ? 0 : rs.contentLength + got;
+        final sink = part.openWrite(mode: got > 0 ? FileMode.append : FileMode.write);
+        try {
+          await for (final b in rs.timeout(const Duration(seconds: 40))) {
+            sink.add(b);
+            got += b.length;
+            if (total > 0) say('${(got * 100 / total).toStringAsFixed(0)}% of ${(total / 1048576).toStringAsFixed(0)} MB');
+          }
+        } finally {
+          await sink.close();
+        }
+        if (total > 0 && got != total) throw const HttpException('Connection closed too early');
+        if (to.existsSync()) to.deleteSync();
+        part.renameSync(to.path);
+        return;
+      } catch (e) {
+        final net = e is SocketException || e is HttpException || e is TimeoutException || e is HandshakeException;
+        if (!net || turn >= 5 || '$e'.contains('CERTIFICATE_VERIFY_FAILED')) {
+          try {
+            if (part.existsSync()) part.deleteSync();
+          } catch (_) {}
+          rethrow;
+        }
+        say('The connection dropped, trying again…');
+        await Future<void>.delayed(Duration(seconds: turn * 2));
+      } finally {
+        c.close(force: true);
       }
-      await sink.close();
-      if (to.existsSync()) to.deleteSync();
-      part.renameSync(to.path);
-    } finally {
-      c.close(force: true);
     }
-  }
-
-  static Future<String> update() async {
-    if (!canUpdate) return 'This engine is managed by Python (pip install -U yt-dlp).';
-    final r = await run(['-U']);
-    await find();
-    final out = '${r.stdout}\n${r.stderr}'.trim().split('\n').where((l) => l.trim().isNotEmpty).toList();
-    return out.isEmpty ? 'Done' : out.last.trim();
   }
 }
 
@@ -213,7 +206,7 @@ class LinkInfo {
 /// Finds out what a link is and which helper is right for it.
 Future<LinkInfo> readLink(String url) async {
   if (isTorrent(url) || (url.endsWith('.torrent') && File(url).existsSync())) {
-    if (!Helper.aria.ready) throw Exception('Torrents need aria2 (2 MB). Install it from the engine card.');
+    if (!Helper.aria.ready) throw Exception('Torrents need aria2 (2 MB). Get it under "Download tools" above.');
     return openTorrent(url);
   }
   LinkInfo tg() => LinkInfo({'_type': 'telegram', 'title': 'Telegram ${Uri.parse(url).pathSegments.where((s) => s.isNotEmpty).join(' / ')}', 'extractor_key': 'Telegram'});
@@ -267,9 +260,9 @@ String _plainError(String e) {
   if (t.contains('getaddrinfo') || t.contains('Failed to resolve') || t.contains('timed out')) return 'No internet connection, or the site did not answer.';
   if (t.contains('Private video')) return 'This video is private.';
   if (t.contains('Requested format is not available')) {
-    return Engine.complete ? 'That quality is not offered for this video. Try "Best".' : 'This video needs the full engine. Open Downloader settings and press "Install the rest" (adds ffmpeg and Deno).';
+    return Engine.complete ? 'That quality is not offered for this video. Try "Best".' : 'This video needs ffmpeg and Deno too. Get them under "Download tools" at the top.';
   }
-  if (t.contains('ffmpeg')) return 'This needs ffmpeg. Install it from the engine card in settings.\n$t';
+  if (t.contains('ffmpeg')) return 'This needs ffmpeg. Get it under "Download tools" at the top.\n$t';
   return t.length > 400 ? '${t.substring(0, 400)}…' : t;
 }
 
@@ -425,6 +418,7 @@ class DlManager extends ChangeNotifier {
       jobs.add(j);
     }
     _tick = Timer.periodic(const Duration(seconds: 15), (_) => pump());
+    Tools.sweep();
     Engine.find().then((_) => pump());
   }
 
@@ -464,9 +458,9 @@ class DlManager extends ChangeNotifier {
     final errs = <String>[];
     try {
       final other = otherEngine(j);
-      if (j.opt['kind'] == 'telegram' && !Helper.tdl.ready) throw 'Telegram needs tdl. Install it from the engine card.';
-      if (j.opt['kind'] == 'torrent' && !Helper.aria.ready) throw 'Torrents need aria2. Install it from the engine card.';
-      if (other == null && !Engine.ready) throw 'The download engine is not installed yet.';
+      if (j.opt['kind'] == 'telegram' && !Helper.tdl.ready) throw 'Telegram needs tdl. Get it under "Download tools" at the top.';
+      if (j.opt['kind'] == 'torrent' && !Helper.aria.ready) throw 'Torrents need aria2. Get it under "Download tools" at the top.';
+      if (other == null && !Engine.ready) throw 'The download tools are not here yet. Get them under "Download tools" at the top.';
       final p = other == null ? await Engine.start(buildArgs(j)) : await Process.start(other.$1, other.$2);
       j.proc = p;
       p.stdin.close().catchError((_) {});

@@ -1,6 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
+
+import 'fetchers.dart' show getText;
 import 'ytdlp.dart' show Engine, binDir;
 
 /// 7-Zip (official build from github.com/ip7z/7zip): archives with AES-256 passwords.
@@ -17,22 +20,37 @@ class SevenZip {
 
   static bool get ready => exe != null;
 
-  /// Downloads 7zr.exe, then uses it to unpack the full command-line 7-Zip (about 2 MB in all).
-  static Future<void> install(void Function(String) say) async {
+  /// Gets one file of the newest 7-Zip and compares it with the checksum GitHub shows.
+  static Future<void> _file(Map release, String end, File to, void Function(String) say) async {
+    final a = (release['assets'] as List).cast<Map>().firstWhere((a) => '${a['name']}'.endsWith(end));
+    await Engine.fetchTo('${a['browser_download_url']}', to, say);
+    if ('sha256:${await sha256.bind(to.openRead()).first}' != a['digest']) {
+      to.deleteSync();
+      throw 'The download is not the file it should be, so it was not used. Try again.';
+    }
+  }
+
+  static Future<Map> _release() async => jsonDecode(await getText('https://api.github.com/repos/ip7z/7zip/releases/latest')) as Map;
+
+  /// The small program that opens .7z files (0.6 MB).
+  static Future<File> reader(void Function(String) say, {Map? fresh}) async {
     binDir.createSync(recursive: true);
     final zr = File('${binDir.path}\\7zr.exe');
-    await Engine.fetchTo('https://github.com/ip7z/7zip/releases/latest/download/7zr.exe', zr, (p) => say('1/2 Getting 7-Zip… $p'));
-    final c = HttpClient()..userAgent = 'Satas';
-    final req = await c.getUrl(Uri.parse('https://api.github.com/repos/ip7z/7zip/releases/latest'));
-    final res = await req.close();
-    final j = jsonDecode(await utf8.decodeStream(res)) as Map;
-    c.close();
-    final url = ((j['assets'] as List).cast<Map>().firstWhere((a) => '${a['name']}'.endsWith('-extra.7z')))['browser_download_url'] as String;
+    if (fresh != null || !zr.existsSync()) await _file(fresh ?? await _release(), '7zr.exe', zr, (p) => say('Getting the unpacker… $p'));
+    return zr;
+  }
+
+  /// Downloads 7zr.exe, then uses it to unpack the full command-line 7-Zip (about 2 MB in all).
+  static Future<void> install(void Function(String) say) async {
+    final j = await _release(), zr = await reader(say, fresh: j);
     final extra = File('${binDir.path}\\7z-extra.7z');
-    await Engine.fetchTo(url, extra, (p) => say('2/2 Getting 7-Zip… $p'));
-    final r = await Process.run(zr.path, ['x', extra.path, '-o${binDir.path}\\7z', '-y']);
-    extra.deleteSync();
-    if (r.exitCode != 0 || !ready) throw Exception('Could not unpack 7-Zip: ${r.stdout}');
+    try {
+      await _file(j, '-extra.7z', extra, (p) => say('Getting 7-Zip… $p'));
+      final r = await Process.run(zr.path, ['x', extra.path, '-o${binDir.path}\\7z', '-y']);
+      if (r.exitCode != 0 || !ready) throw Exception('Could not unpack 7-Zip: ${r.stdout}');
+    } finally {
+      if (extra.existsSync()) extra.deleteSync();
+    }
   }
 
   /// Runs 7-Zip. (Piped passwords are read unreliably by 7-Zip, so it is passed as -p.)
