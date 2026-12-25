@@ -9,7 +9,7 @@
 <h3 align="center">⬇️ Download Satas</h3>
 
 <p align="center">
-  <a href="../../releases/download/v1.27.0/Satas-Setup-1.27.0.exe"><img src="https://img.shields.io/badge/Windows-0E7490?style=for-the-badge" alt="Download for Windows" height="42"></a>
+  <a href="../../releases/download/v1.28.0/Satas-Setup-1.28.0.exe"><img src="https://img.shields.io/badge/Windows-0E7490?style=for-the-badge" alt="Download for Windows" height="42"></a>
   &nbsp;
   <a href="../../releases/download/v1.27.0/Satas-1.27.0-mac.dmg"><img src="https://img.shields.io/badge/Mac-334155?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac" height="42"></a>
   &nbsp;
@@ -159,8 +159,8 @@ The Android version is an app of its own, made for a phone: one app instead of t
 <summary><b>🪟 Windows 10 / 11</b></summary>
 <br>
 
-1. Download [`Satas-Setup-1.27.0.exe`](../../releases/download/v1.27.0/Satas-Setup-1.27.0.exe).
-2. Run it. No administrator needed.
+1. Download [`Satas-Setup-1.28.0.exe`](../../releases/download/v1.28.0/Satas-Setup-1.28.0.exe).
+2. Run it. No administrator needed, nothing else to download, on a new PC or an old one.
 3. Windows will probably show a blue **"Windows protected your PC"** box. That is because I have not bought a certificate to sign the file, so Windows does not know me. If you trust this page, press **More info → Run anyway**. If you are not sure, don't install it.
 
 </details>
@@ -238,7 +238,7 @@ Satas for Windows can show how you use your keyboard and mouse: your most used k
 
 ## 🧪 Tested?
 
-Yes. I have checked its features myself, on **my own Windows 11 laptop**. That is one PC. I could not try Windows 10, a desktop PC or every brand of drive, so something may look or work differently on yours. Version 1.27.0 is that same app with parts taken out. It passed its automatic tests, but I have not used it for long yet. If you find a problem, [tell me](../../issues/new/choose) so I can look at it.
+Yes. I have checked its features myself, on **my own Windows 11 laptop**. That is one PC. I could not try Windows 10, a desktop PC or every brand of drive, so something may look or work differently on yours. Version 1.28.0 was also installed and tried on a completely fresh Windows 11 inside a virtual machine: first start, every tab, getting the download tools, a real download and removing it again. I have not used it for long yet. If you find a problem, [tell me](../../issues/new/choose) so I can look at it.
 
 **The Linux version is new.** It was started, with its window checked, on Ubuntu 22.04, Debian 13, Fedora 44, Arch, openSUSE Tumbleweed and AlmaLinux 8. That was inside a virtual machine, **not yet on a real Linux PC**. Wi-Fi, real graphics cards and the window that asks for your password could not be tried there.
 
@@ -247,6 +247,17 @@ Yes. I have checked its features myself, on **my own Windows 11 laptop**. That i
 **The Android version is new too.** I have tried it on my own phone (version 1.0.0; the lighter 1.1.0 passed its automatic tests). There are thousands of kinds of Android phones, so something may work differently on yours.
 
 Satas is given as it is, without any guarantee. Keep a backup of important files, as you should with any program.
+
+## ✨ New in 1.28 for Windows: easy on every PC
+
+<p align="center"><img src="images/downloads.jpg" alt="Satas asks once before it gets the download tools, and says how big they are" width="100%"></p>
+
+- **Nothing to wait for at setup.** Satas opens right after installing, also on a PC where nothing else was ever installed.
+- **It asks first.** Paste your first video link and Satas tells you what it needs and how big it is. Say yes, and it goes on by itself.
+- **Half the size.** Those tools are now about 100 MB instead of 200 or more.
+- **An update icon beside every tool.** One press looks for a newer version and gets it.
+
+[Everything that changed](CHANGELOG.md)
 
 ## 🍃 New in 1.27: lighter
 
