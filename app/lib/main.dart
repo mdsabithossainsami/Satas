@@ -20,6 +20,7 @@ import 'pages/security_page.dart';
 import 'pages/tasks_page.dart';
 import 'pages/search.dart';
 import 'pages/settings_page.dart';
+import 'core/roots.dart';
 import 'ui/glass.dart';
 import 'ui/motion.dart';
 import 'ui/skin.dart';
@@ -39,6 +40,7 @@ import 'pages/share_hub.dart';
 import 'pages/updates_page.dart';
 
 Future<void> main(List<String> args) async {
+  trustRoots();
   // Background mode (Task Scheduler): add one disk reading, warn if needed, quit. No window is shown.
   if (args.contains('--record')) {
     try {
@@ -310,7 +312,9 @@ class _ShellState extends State<Shell> {
               child: LayoutBuilder(builder: (context, box) {
                 final step = (box.maxHeight / main).clamp(34.0, _item + _gap);
                 final size = step - _gap;
-                return SingleChildScrollView(
+                return ScrollConfiguration(
+                  behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false), // a bar would lie on the icons
+                  child: SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),
                   child: SizedBox(
                     height: main * step,
@@ -333,6 +337,7 @@ class _ShellState extends State<Shell> {
                           child: _icon(t, size),
                         ),
                     ]),
+                  ),
                   ),
                 );
               }),
