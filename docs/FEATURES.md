@@ -61,6 +61,7 @@ No PC measures its own wall socket. On battery the numbers are measured; plugged
 - Choose quality, only the sound, subtitles, or only a part of a video
 - Pause, continue, start later
 - Files from Telegram groups you are in, with your own account
+- On Windows, Satas asks before it gets a tool for the first time, and an icon beside each tool looks for a newer version
 
 Download only what you are allowed to download.
 
@@ -104,7 +105,7 @@ Scan and record only your own devices and networks.
 
 ## 🔄 Updates
 
-Programs, Windows, drivers and the tools Satas uses, in one list. Update one, or everything.
+Programs, Windows, drivers and the tools Satas uses, in one list. Update one, or everything. Every tool has its own update icon.
 
 ## 🍎 Satas Bar and look
 
