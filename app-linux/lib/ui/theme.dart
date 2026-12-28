@@ -44,18 +44,20 @@ ThemeData buildTheme() {
     fontFamilyFallback: const ['Noto Sans Bengali'],
   );
   final dialog = Color.lerp(AppColors.bg0, AppColors.bg1, 0.6)!;
+  // a thin light edge, like the glass cards have
+  final edge = Look.current.card == CardKind.liquid ? BorderSide(color: Colors.white.withValues(alpha: 0.22)) : BorderSide.none;
   return base.copyWith(
     scaffoldBackgroundColor: Colors.transparent,
     canvasColor: Colors.transparent,
     textTheme: base.textTheme.apply(bodyColor: AppColors.text, displayColor: AppColors.text),
-    popupMenuTheme: PopupMenuThemeData(color: dialog, surfaceTintColor: Colors.transparent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
-    dialogTheme: DialogThemeData(backgroundColor: dialog, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28))),
+    popupMenuTheme: PopupMenuThemeData(color: dialog, surfaceTintColor: Colors.transparent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: edge)),
+    dialogTheme: DialogThemeData(backgroundColor: dialog, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28), side: edge)),
     bottomSheetTheme: const BottomSheetThemeData(backgroundColor: Colors.transparent),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: Color.lerp(dialog, Colors.white, 0.08),
       contentTextStyle: const TextStyle(color: AppColors.text),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: edge),
     ),
     timePickerTheme: TimePickerThemeData(backgroundColor: dialog),
     datePickerTheme: DatePickerThemeData(backgroundColor: dialog),

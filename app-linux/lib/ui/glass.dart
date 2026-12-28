@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 
+import 'liquid.dart';
 import 'motion.dart';
 import 'parts.dart';
 import 'skin.dart';
@@ -179,7 +180,7 @@ class Glass extends StatelessWidget {
                     ),
                   )
                 : kind == CardKind.liquid
-                    ? _liquid(t, br, inner)
+                    ? _liquidCard(context, t, br, inner, radius)
                     : kind == CardKind.bigsur
                         ? _bigSur(t, br)
                         : _glass(t, br, inner, s);
@@ -207,6 +208,36 @@ class Glass extends StatelessWidget {
     return ClipRRect(
       borderRadius: br,
       child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22), child: content),
+    );
+  }
+
+  /// A real lens over the moving background. Glass inside glass, and anything over other content, is drawn instead.
+  Widget _liquidCard(BuildContext context, Color t, BorderRadius br, BorderRadius inner, double radius) {
+    if (InGlass.of(context)) {
+      return LiquidRim(
+        radius: radius,
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: br,
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [t.withValues(alpha: tint == null ? 0.10 : 0.18), t.withValues(alpha: tint == null ? 0.035 : 0.08)]),
+          ),
+          padding: padding,
+          child: child,
+        ),
+      );
+    }
+    if (blur) return _liquid(t, br, inner);
+    return ValueListenableBuilder<bool>(
+      valueListenable: LiquidShader.ready,
+      builder: (_, ready, __) => !ready
+          ? _liquid(t, br, inner)
+          : DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: br,
+                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.30), blurRadius: 28, spreadRadius: -4, offset: const Offset(0, 14))],
+              ),
+              child: LiquidPane(radius: radius, tint: tint, child: Padding(padding: padding, child: child)),
+            ),
     );
   }
 
@@ -693,7 +724,7 @@ class GlassButton extends StatelessWidget {
     return Jelly(
       enabled: enabled,
       depth: 0.05,
-      child: Material(
+      child: LiquidRim(radius: rad(16), child: Material(
         type: MaterialType.transparency,
         child: InkWell(
           borderRadius: BorderRadius.circular(rad(16)),
@@ -705,60 +736,128 @@ class GlassButton extends StatelessWidget {
               : null,
           child: child,
         ),
-      ),
+      )),
     );
   }
 }
 
-/// Row of choice chips.
-class Segmented extends StatelessWidget {
+/// Row of choices in one glass track. The chosen one is a drop that flows to its new place.
+class Segmented extends StatefulWidget {
   final List<String> options;
   final int selected;
   final ValueChanged<int> onChanged;
   const Segmented({super.key, required this.options, required this.selected, required this.onChanged});
 
   @override
+  State<Segmented> createState() => _SegmentedState();
+}
+
+class _SegmentedState extends State<Segmented> with SingleTickerProviderStateMixin {
+  static const _text = TextStyle(fontWeight: FontWeight.w700, fontSize: 13);
+  late final c = AnimationController(vsync: this, duration: const Duration(milliseconds: 480), value: 1);
+  int _from = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _from = widget.selected;
+  }
+
+  @override
+  void didUpdateWidget(Segmented old) {
+    super.didUpdateWidget(old);
+    if (old.selected == widget.selected) return;
+    _from = old.selected;
+    c.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    c.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final options = widget.options, selected = widget.selected, scale = MediaQuery.textScalerOf(context);
+    final family = DefaultTextStyle.of(context).style;
+    final lefts = <double>[], widths = <double>[];
+    var x = 0.0;
+    for (final o in options) {
+      final p = TextPainter(text: TextSpan(text: o, style: family.merge(_text)), textDirection: TextDirection.ltr, textScaler: scale, maxLines: 1)..layout();
+      lefts.add(x);
+      widths.add(p.width.ceilToDouble() + 34);
+      x += widths.last;
+      p.dispose();
+    }
+    bool there(int i) => i >= 0 && i < options.length;
+    final round = rad(30).clamp(0.0, 20.0);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       physics: const BouncingScrollPhysics(),
-      child: Row(children: [
-        for (var i = 0; i < options.length; i++)
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: Jelly(
-              depth: 0.07,
-              child: GestureDetector(
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  if (i != selected) RevealScope.of(context)?.replay(after: RevealIndex.of(context) ?? -1);
-                  onChanged(i);
+      child: LiquidRim(
+        radius: round,
+        child: Container(
+          height: 40, // every row of choices is equally high, on every page
+          width: x + 6,
+          padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(round), color: Colors.white.withValues(alpha: 0.07)),
+          child: Stack(children: [
+            if (there(selected))
+              AnimatedBuilder(
+                animation: c,
+                builder: (_, __) {
+                  // the front edge runs ahead and the back edge follows, so the drop stretches on its way
+                  final a = there(_from) ? _from : selected, right = lefts[selected] >= lefts[a];
+                  final fast = Curves.easeOutCubic.transform(c.value), slow = Curves.easeInOutCubic.transform(c.value);
+                  final l = lerpDouble(lefts[a], lefts[selected], right ? slow : fast)!;
+                  final r = lerpDouble(lefts[a] + widths[a], lefts[selected] + widths[selected], right ? fast : slow)!;
+                  return Positioned(
+                    left: l,
+                    width: r - l,
+                    top: 0,
+                    bottom: 0,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular((round - 3).clamp(0.0, 17.0)),
+                        gradient: LinearGradient(colors: [AppColors.cyan.withValues(alpha: 0.95), AppColors.violet.withValues(alpha: 0.92)]),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.45)),
+                        boxShadow: [BoxShadow(color: AppColors.cyan.withValues(alpha: 0.22), blurRadius: 12, offset: const Offset(0, 3))],
+                      ),
+                    ),
+                  );
                 },
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 320),
-                  curve: Curves.easeOutCubic,
-                  height: 40, // every row of choices is equally high, on every page
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(rad(30)),
-                    gradient: i == selected
-                        ? LinearGradient(colors: [AppColors.cyan.withValues(alpha: 0.9), AppColors.violet.withValues(alpha: 0.9)])
-                        : null,
-                    color: i == selected ? null : Colors.white.withValues(alpha: 0.07),
-                    border: Border.all(color: Colors.white.withValues(alpha: i == selected ? 0.3 : 0.12)),
-                  ),
-                  child: Text(options[i],
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
-                        color: i == selected ? const Color(0xFF07101F) : AppColors.sub,
-                      )),
-                ),
               ),
-            ),
-          ),
-      ]),
+            Row(children: [
+              for (var i = 0; i < options.length; i++)
+                Jelly(
+                  depth: 0.07,
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        if (i != selected) RevealScope.of(context)?.replay(after: RevealIndex.of(context) ?? -1);
+                        widget.onChanged(i);
+                      },
+                      child: SizedBox(
+                        width: widths[i],
+                        child: Center(
+                          child: AnimatedDefaultTextStyle(
+                            duration: const Duration(milliseconds: 260),
+                            style: family.merge(_text).copyWith(color: i == selected ? const Color(0xFF07101F) : AppColors.sub),
+                            child: Text(options[i], maxLines: 1, softWrap: false),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ]),
+          ]),
+        ),
+      ),
     );
   }
 }
@@ -803,7 +902,7 @@ Future<T?> glassSheet<T>(BuildContext context, Widget Function(BuildContext) bui
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => ClipRRect(
+      builder: (ctx) => InGlass(child: ClipRRect(
         borderRadius: BorderRadius.vertical(top: Radius.circular(rad(28))),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
@@ -811,8 +910,8 @@ Future<T?> glassSheet<T>(BuildContext context, Widget Function(BuildContext) bui
             constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.85),
             padding: EdgeInsets.fromLTRB(20, 12, 20, 24 + MediaQuery.viewInsetsOf(ctx).bottom),
             decoration: BoxDecoration(
-              color: Color.lerp(AppColors.bg0, AppColors.bg1, 0.55)!.withValues(alpha: 0.9),
-              border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.12))),
+              color: Color.lerp(AppColors.bg0, AppColors.bg1, 0.55)!.withValues(alpha: Look.current.card == CardKind.liquid ? 0.80 : 0.9),
+              border: Border(top: BorderSide(color: Colors.white.withValues(alpha: Look.current.card == CardKind.liquid ? 0.38 : 0.12))),
             ),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Center(
@@ -824,7 +923,7 @@ Future<T?> glassSheet<T>(BuildContext context, Widget Function(BuildContext) bui
             ]),
           ),
         ),
-      ),
+      )),
     );
 
 /// App icon from PNG bytes, or a letter tile.

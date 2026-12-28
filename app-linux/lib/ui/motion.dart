@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../core/store.dart';
 import '../win/live.dart' show readBattery;
+import 'liquid.dart';
 import 'skin.dart';
 import 'theme.dart';
 
@@ -23,14 +24,14 @@ class _SilkBackgroundState extends State<SilkBackground> with WidgetsBindingObse
   static ui.FragmentProgram? _program;
   static bool _failed = false;
   ui.FragmentShader? shader;
-  Timer? ticker, plug;
+  Timer? plug;
   bool _front = true, _ac = readBattery().ac;
-  final time = ValueNotifier<double>(37); // start mid-motion so the first frame already has folds
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    LiquidShader.load();
     _load();
     movingBackground.addListener(_sync);
     plug = Timer.periodic(const Duration(seconds: 5), (_) {
@@ -55,12 +56,8 @@ class _SilkBackgroundState extends State<SilkBackground> with WidgetsBindingObse
   }
 
   void _sync() {
-    ticker?.cancel();
-    ticker = null;
-    if (!movingBackground.value || shader == null || !_front || !_ac) return; // on battery it stands still: moving costs about one processor core
-    // A timer, not a Ticker: a Ticker makes Flutter redraw the whole window on every screen refresh (up to 165
-    // times a second) even when nothing moved. 25 frames a second is plenty for slow silk.
-    ticker = Timer.periodic(const Duration(milliseconds: 40), (_) => time.value += 0.04);
+    // on battery it stands still: moving costs about one processor core
+    SilkClock.want(this, movingBackground.value && shader != null && _front && _ac);
   }
 
   @override
@@ -74,7 +71,7 @@ class _SilkBackgroundState extends State<SilkBackground> with WidgetsBindingObse
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     movingBackground.removeListener(_sync);
-    ticker?.cancel();
+    SilkClock.want(this, false);
     plug?.cancel();
     shader?.dispose();
     super.dispose();
@@ -86,7 +83,7 @@ class _SilkBackgroundState extends State<SilkBackground> with WidgetsBindingObse
     if (shader == null) {
       return DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: s.bg)));
     }
-    return RepaintBoundary(child: CustomPaint(painter: _SilkPainter(shader!, time, s), size: Size.infinite));
+    return RepaintBoundary(child: CustomPaint(painter: _SilkPainter(shader!, SilkClock.time, s), size: Size.infinite));
   }
 }
 

@@ -30,6 +30,13 @@ class Skin {
 
   static const all = <Skin>[
     Skin(
+      id: 'mono', name: 'Midnight', mood: 'Pure black (saves battery)',
+      bg: [Color(0xFF141418), Color(0xFF000000), Color(0xFF0B0B0F)],
+      glows: [Color(0x30C9D3E6), Color(0x229AA4B8), Color(0x18F2B8C6), Color(0x14FFFFFF)],
+      a1: Color(0xFFE8ECF5), a2: Color(0xFF9AA4B8), a3: Color(0xFFC9D3E6), a4: Color(0xFFF2B8C6),
+      glass: 0.09, border: 0.12,
+    ),
+    Skin(
       id: 'silk', name: 'Silk', mood: 'Moving teal silk with warm orange',
       bg: [Color(0xFF14606C), Color(0xFF041418), Color(0xFF0B3A43)],
       glows: [Color(0x4D6FD6E8), Color(0x33FF7A59), Color(0x2E2FB6C9), Color(0x1FFFFFFF)],
@@ -154,13 +161,6 @@ class Skin {
       glows: [Color(0x55A5D66B), Color(0x40FFC977), Color(0x3363B07A), Color(0x1AFFFFFF)],
       a1: Color(0xFFC3E88D), a2: Color(0xFFFFC777), a3: Color(0xFF86C98F), a4: Color(0xFFFFE0A8),
       glass: 0.1, border: 0.16,
-    ),
-    Skin(
-      id: 'mono', name: 'Midnight', mood: 'Pure black (saves battery)',
-      bg: [Color(0xFF141418), Color(0xFF000000), Color(0xFF0B0B0F)],
-      glows: [Color(0x30C9D3E6), Color(0x229AA4B8), Color(0x18F2B8C6), Color(0x14FFFFFF)],
-      a1: Color(0xFFE8ECF5), a2: Color(0xFF9AA4B8), a3: Color(0xFFC9D3E6), a4: Color(0xFFF2B8C6),
-      glass: 0.09, border: 0.12,
     ),
   ];
 
