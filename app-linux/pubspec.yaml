@@ -1,7 +1,7 @@
 name: satas
 description: "Satas for Linux."
 publish_to: 'none'
-version: 1.27.0+12
+version: 1.30.0+13
 
 environment:
   sdk: ^3.14.3
@@ -44,3 +44,4 @@ flutter:
           weight: 700
   shaders:
     - shaders/silk.frag
+    - shaders/liquid.frag
