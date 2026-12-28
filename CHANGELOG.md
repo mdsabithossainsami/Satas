@@ -1,5 +1,26 @@
 # What changed
 
+## 1.30.0 for Linux
+
+**Updates itself**
+- Satas now finds its own new versions here on GitHub and puts them in place: **Updates**, the first card. It looks once a day and only tells you; you decide
+- The file is compared with its checksum and tried before it takes the place of the old one. If something is wrong, the old one stays
+- No internet on that PC? **Update from a file** takes a file from Downloads or a USB drive
+
+**Memory**
+- New tab **RAM**: what uses the memory now and over the days, what was read and written, a history, and a boost that can work by itself
+- **Clear CPU** on Home lets busy apps in the background wait their turn. Nothing is closed
+
+**Looks**
+- New card style **Liquid glass**: clear, bent light at the edges, and a soft light that follows the mouse
+- Hard lines in soft colours are gone
+
+**Safer data**
+- Everything Satas records is written to a new file first. A power cut in the middle no longer loses the day
+- A damaged file is kept beside the new one instead of being written over
+
+To get this version, download it once by hand. From then on it updates from inside the app. Windows, Mac and Android stay at their versions: they are in the same release.
+
 ## 1.28.0 for Windows
 
 **Easy on every PC, new or old**
