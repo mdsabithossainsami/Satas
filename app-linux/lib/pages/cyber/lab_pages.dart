@@ -46,6 +46,7 @@ class _FileLabPageState extends State<FileLabPage> {
         final o = (await origins({f.path}))[f.path] ?? '';
         sig = o.isEmpty ? 'Not from the store of your Linux' : 'From ${o.substring(3)}';
       }
+      if (!mounted) return;
       setState(() {
         r = rep;
         sha = h;

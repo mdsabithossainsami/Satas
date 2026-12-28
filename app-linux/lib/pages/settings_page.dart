@@ -16,6 +16,7 @@ import '../win/ps.dart' show openThing;
 import '../win/tracker.dart' show Tracker;
 import 'arrange_tabs.dart';
 import 'backup_page.dart';
+import 'contact_card.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -183,6 +184,8 @@ class _SettingsPageState extends State<SettingsPage> {
             subtitle: Backup.last == null ? 'Not set up yet. It takes a minute.' : 'Last one: ${Backup.last!.day}/${Backup.last!.month}/${Backup.last!.year}${Backup.auto ? ' • by itself every week' : ''}',
             trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.faint)),
       ),
+      const SectionLabel('Contact'),
+      const ContactCard(),
     ]);
   }
 

@@ -10,6 +10,7 @@ import '../../ui/glass.dart';
 import '../../ui/theme.dart';
 import '../../win/cyber/lab.dart';
 import '../../win/cyber/nmap_recipes.dart';
+import '../../win/cyber/people.dart' show setPerson;
 import '../../win/cyber/tools.dart';
 import '../../win/cyber/watch.dart';
 import '../../win/ps.dart' show startApart;
@@ -222,11 +223,8 @@ class _WifiWatchPageState extends State<WifiWatchPage> {
       ),
     );
     if (v == null) return;
-    final d = guardData();
-    final dev = (((d['nets'] as Map)[d['current']] as Map)['devices'] as Map)[mac] as Map;
-    v.isEmpty ? dev.remove('label') : dev['label'] = v;
-    saveGuard(d);
-    setState(() => guard = d);
+    setPerson(mac, label: v);
+    if (mounted) setState(() => guard = guardData());
   }
 
   // ---------------------------------------------------------------- nmap
@@ -466,6 +464,10 @@ class _WifiWatchPageState extends State<WifiWatchPage> {
     final c = LiveCapture();
     try {
       await c.start(iface!, saveTo: file, filter: capFilter.text, onChange: () => mounted ? setState(() {}) : null);
+      if (!mounted) {
+        await c.stop(); // the page was closed while it started: do not listen on for nobody
+        return;
+      }
       setState(() => cap = c);
       clock = Timer.periodic(const Duration(seconds: 1), (_) => mounted ? setState(() {}) : null);
     } catch (e) {
@@ -476,7 +478,7 @@ class _WifiWatchPageState extends State<WifiWatchPage> {
   Future<void> _stopCap() async {
     await cap?.stop();
     clock?.cancel();
-    setState(() {});
+    if (mounted) setState(() {});
   }
 
   List<Widget> _traffic() {

@@ -1,7 +1,9 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../ui/liquid.dart';
 import '../ui/theme.dart';
 import 'cyber/alerts_page.dart';
 import 'cyber/audit_page.dart';
@@ -19,7 +21,6 @@ import 'dns_page.dart';
 import 'backup_page.dart';
 import 'files_tools_page.dart';
 import 'links_page.dart';
-import 'memory_page.dart';
 import 'pc_details_page.dart';
 import 'processor_page.dart';
 import 'share_page.dart';
@@ -52,11 +53,14 @@ List<SearchItem> searchIndex(List<(IconData, String)> tabs) {
     'Life': 'tools notes tasks calendar habits virustotal',
     'Explore': 'fmhy websites links bookmarks categories status',
     'Security': 'privacy passwords authenticator 2fa camera mic startup',
-    'Settings': 'theme style look glass about',
+    'RAM': 'memory boost clear free heavy apps read write history chips',
+    'Settings': 'theme style look glass about contact mail email help problem idea',
     'Cyber Lab': 'cybersecurity hacking ctf nmap wireshark audit hardening pentest',
   };
   return [
     for (final t in tabs) SearchItem(t.$2, 'Tab', t.$1, t.$2, keys: words[t.$2] ?? ''),
+    SearchItem('Update Satas', 'A newer version of this app', Icons.auto_awesome_rounded, 'Updates', keys: 'update satas new version github self upgrade'),
+    SearchItem('Contact', 'Write to the maker of Satas', Icons.mail_rounded, 'Settings', keys: 'github issue help problem bug idea feature request support'),
     SearchItem('Updates', 'Every program, Linux, drivers and tools', Icons.system_update_alt_rounded, 'Updates', keys: 'update upgrade new version apt dnf pacman zypper flatpak snap linux driver bios firmware store'),
     SearchItem('Safety check', '30 checks with one-click fixes', Icons.health_and_safety_rounded, 'Cyber Lab', page: () => const AuditPage(), keys: 'hardening audit smb rdp uac bitlocker lsa firewall defender harden cis'),
     SearchItem('What is running', 'Programs, connections, what starts by itself, events', Icons.monitor_heart_rounded, 'Cyber Lab', page: () => const WatchPage(), keys: 'live watch process malware netstat persistence services scheduled tasks event log usb'),
@@ -82,7 +86,8 @@ List<SearchItem> searchIndex(List<(IconData, String)> tabs) {
     SearchItem('CTF notes', 'Notes and flags', Icons.flag_rounded, 'Cyber Lab', page: () => const StudyPage(start: 1), keys: 'ctf flag writeup'),
     SearchItem('Known exploited bugs', 'CISA KEV vs your apps', Icons.bug_report_rounded, 'Cyber Lab', page: () => const StudyPage(start: 3), keys: 'cve kev vulnerability'),
     SearchItem('Processor', 'Running apps, threads, temperature, turn apps off', Icons.developer_board_rounded, 'Home', page: () => const ProcessorPage(), keys: 'cpu task manager process kill end running apps thread temperature startup'),
-    SearchItem('Memory', 'What uses RAM, clear it, chips', Icons.memory_rounded, 'Home', page: () => const MemoryPage(), keys: 'ram clear free boost standby cache'),
+    SearchItem('Memory', 'Boost RAM, heavy apps, history, chips', Icons.memory_rounded, 'RAM', keys: 'ram clear free boost standby cache'),
+    SearchItem('Boost RAM by itself', 'Clears memory when it gets full', Icons.auto_mode_rounded, 'RAM', keys: 'auto boost memory clear'),
     SearchItem('Crash history', 'Apps that crashed or froze, blue screens', Icons.report_gmailerrorred_rounded, 'Home', page: () => const CrashPage(), keys: 'bsod error hang freeze event log'),
     SearchItem('Clicks and keys', 'Total clicks per device', Icons.ads_click_rounded, 'Home', page: () => const ClicksPage(), keys: 'bongo cat counter mouse keyboard touchpad'),
     SearchItem('PC details','Every part of this PC', Icons.computer_rounded, 'Home', page: () => const PcDetailsPage(), keys: 'hardware specs gpu ram slots bios motherboard system info'),
@@ -145,6 +150,17 @@ class _SearchBox extends StatefulWidget {
 class _SearchBoxState extends State<_SearchBox> {
   String q = '';
   int sel = 0;
+  final _selKey = GlobalKey();
+
+  void _move(int by) {
+    final n = searchFind(widget.all, q).length;
+    if (n == 0) return;
+    setState(() => sel = (sel + by) % n);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final c = _selKey.currentContext;
+      if (c != null) Scrollable.ensureVisible(c, alignment: 0.5, duration: const Duration(milliseconds: 120));
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -154,7 +170,7 @@ class _SearchBoxState extends State<_SearchBox> {
       alignment: const Alignment(0, -0.55),
       child: Material(
         color: Colors.transparent,
-        child: ClipRRect(
+        child: LiquidRim(radius: 26, child: ClipRRect(
           borderRadius: BorderRadius.circular(26),
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 30, sigmaY: 30),
@@ -168,7 +184,12 @@ class _SearchBoxState extends State<_SearchBox> {
                 border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
               ),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                TextField(
+                CallbackShortcuts(
+                  bindings: {
+                    const SingleActivator(LogicalKeyboardKey.arrowDown): () => _move(1),
+                    const SingleActivator(LogicalKeyboardKey.arrowUp): () => _move(-1),
+                  },
+                  child: TextField(
                   autofocus: true,
                   style: const TextStyle(fontSize: 18),
                   decoration: const InputDecoration(hintText: 'Search Satas: a page, a tool, a setting…', prefixIcon: Icon(Icons.search_rounded), border: InputBorder.none),
@@ -177,6 +198,7 @@ class _SearchBoxState extends State<_SearchBox> {
                     sel = 0;
                   }),
                   onSubmitted: (_) => r.isEmpty ? null : Navigator.pop(context, r[sel]),
+                  ),
                 ),
                 const Divider(height: 1),
                 Flexible(
@@ -184,22 +206,23 @@ class _SearchBoxState extends State<_SearchBox> {
                     if (r.isEmpty) Padding(padding: const EdgeInsets.all(18), child: Text('Nothing found', style: T.sub)),
                     for (var i = 0; i < r.length; i++)
                       ListTile(
+                        key: i == sel ? _selKey : null,
                         dense: true,
                         selected: i == sel,
                         selectedTileColor: Colors.white.withValues(alpha: 0.08),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         leading: Icon(r[i].icon, color: AppColors.cyan),
                         title: Text(r[i].title, style: T.title),
-                        subtitle: Text(r[i].page == null ? 'Tab' : '${r[i].sub} • in ${r[i].tab}', style: T.small),
+                        subtitle: Text(r[i].sub == 'Tab' ? 'Tab' : '${r[i].sub} • in ${r[i].tab}', style: T.small),
                         onTap: () => Navigator.pop(context, r[i]),
                       ),
                   ]),
                 ),
-                Padding(padding: const EdgeInsets.only(top: 6), child: Text('Enter opens the first one • Esc closes • Ctrl+K opens this anywhere', style: T.small)),
+                Padding(padding: const EdgeInsets.only(top: 6), child: Text('↑ ↓ to choose • Enter opens it • Esc closes • Ctrl+K opens this anywhere', style: T.small)),
               ]),
             ),
           ),
-        ),
+        )),
       ),
     );
   }

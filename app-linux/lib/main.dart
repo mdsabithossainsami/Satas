@@ -14,16 +14,19 @@ import 'pages/downloads_page.dart';
 import 'pages/explore_page.dart';
 import 'pages/history_page.dart';
 import 'pages/home_page.dart';
+import 'pages/memory_page.dart';
 import 'pages/security_page.dart';
 import 'pages/tasks_page.dart';
 import 'pages/search.dart';
 import 'pages/settings_page.dart';
 import 'ui/glass.dart';
+import 'ui/liquid.dart';
 import 'ui/motion.dart';
 import 'ui/skin.dart';
 import 'ui/theme.dart';
 import 'win/alerts.dart';
 import 'win/menu_entry.dart';
+import 'win/self_update.dart';
 import 'win/tracker.dart';
 import 'win/ytdlp.dart';
 import 'pages/activity_page.dart';
@@ -38,6 +41,17 @@ Future<void> main(List<String> args) async {
   // them over before this runs.
   WidgetsFlutterBinding.ensureInitialized();
   try {
+    if (Store.get('midnight') == null) {
+      // Midnight is the theme now; another one can be picked again in Settings.
+      Store.put('midnight', '1');
+      Store.put('skin', 'mono');
+    }
+    if (Store.get('liquid') == null) {
+      // the same for the liquid glass cards; the colours stay as they are
+      Store.put('liquid', '1');
+      Store.put('look', 'liquid');
+    }
+    await LiquidShader.load();
     Look.use(Store.get('look'));
     Skin.use(Store.get('skin'));
     await UiPrefs.load();
@@ -46,6 +60,7 @@ Future<void> main(List<String> args) async {
   runApp(const SatasApp());
   // If Satas was moved, point the background task and the entry in the app menu at the new place.
   MenuEntry.follow().catchError((_) {});
+  SelfUpdate.tidy();
   BackgroundTask.isOn().then((on) => on ? BackgroundTask.set(true) : null);
   // Screen time is on unless the user turned it off (switch in Activity).
   if (Store.get('tracker_init') == null) {
@@ -88,6 +103,7 @@ class _Tab {
 final _tabs = <_Tab>[
   _Tab(Icons.space_dashboard_rounded, 'Home', () => const HomePage()),
   _Tab(Icons.storage_rounded, 'Disks', () => const DisksPage()),
+  _Tab(Icons.memory_rounded, 'RAM', () => const MemoryPage(back: false)),
   _Tab(Icons.battery_charging_full_rounded, 'Battery', () => const BatteryPage()),
   _Tab(Icons.wifi_rounded, 'Network', () => const NetworkPage()),
   _Tab(Icons.insights_rounded, 'Activity', () => const ActivityPage()),
@@ -128,6 +144,7 @@ class _ShellState extends State<Shell> {
     goTab.addListener(_go);
     TabOrder.changes.addListener(_again);
     DlManager.i.load();
+    Timer(const Duration(seconds: 12), _newer);
     clip = Timer.periodic(const Duration(milliseconds: 1500), (_) => _checkClip());
   }
 
@@ -159,6 +176,17 @@ class _ShellState extends State<Shell> {
       tab = i;
       _built.add(i);
     });
+  }
+
+  /// Once a day: is there a newer Satas? Only says so; the user decides.
+  Future<void> _newer() async {
+    final n = await SelfUpdate.checkQuietly();
+    if (n == null || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      duration: const Duration(seconds: 12),
+      content: Text('Satas ${n.version} is here'),
+      action: SnackBarAction(label: 'See', onPressed: () => _open(tabIndex('Updates'))),
+    ));
   }
 
   // "Offer copied links": off unless the user turns it on in Downloads settings.
@@ -241,11 +269,9 @@ class _ShellState extends State<Shell> {
     final order = [for (final l in TabOrder.of([for (final t in movableTabs) t.$2])) if (!off.contains(l)) tabIndex(l)];
     final main = order.isEmpty ? 1 : order.length;
     final at = order.indexOf(tab);
-    return ClipRRect(
+    return LiquidRim(radius: 40, child: ClipRRect(
       borderRadius: BorderRadius.circular(40),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Container(
+      child: Container(
           width: 76,
           padding: const EdgeInsets.symmetric(vertical: 18),
           decoration: BoxDecoration(
@@ -278,7 +304,9 @@ class _ShellState extends State<Shell> {
               child: LayoutBuilder(builder: (context, box) {
                 final step = (box.maxHeight / main).clamp(34.0, _item + _gap);
                 final size = step - _gap;
-                return SingleChildScrollView(
+                return ScrollConfiguration(
+                  behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false), // a bar would lie on the icons
+                  child: SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),
                   child: SizedBox(
                     height: main * step,
@@ -302,6 +330,7 @@ class _ShellState extends State<Shell> {
                         ),
                     ]),
                   ),
+                  ),
                 );
               }),
             ),
@@ -321,8 +350,7 @@ class _ShellState extends State<Shell> {
             ]),
           ]),
         ),
-      ),
-    );
+    ));
   }
 
   Widget _glow(double size) => Container(

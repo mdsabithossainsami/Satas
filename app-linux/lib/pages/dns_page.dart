@@ -56,7 +56,7 @@ class _DnsPageState extends State<DnsPage> {
   Future<void> _testAll() async {
     final list = [...dnsServers];
     // 4 at a time so the results stay fair.
-    for (var i = 0; i < list.length; i += 4) {
+    for (var i = 0; i < list.length && mounted; i += 4) {
       await Future.wait([for (final s in list.skip(i).take(4)) _test(s)]);
     }
   }

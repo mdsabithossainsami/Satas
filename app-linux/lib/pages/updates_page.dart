@@ -10,6 +10,7 @@ import '../ui/theme.dart';
 import '../win/pc_updates.dart';
 import '../win/ps.dart' show inTerminal;
 import '../win/updates.dart';
+import 'self_update_card.dart';
 import 'tools/common.dart' show glassInput;
 
 /// Everything on this PC that can be updated, in one place.
@@ -147,6 +148,7 @@ class _UpdatesPageState extends State<UpdatesPage> with PartsAware {
   @override
   Widget build(BuildContext context) {
     final tools = [...?_tools].where((t) => t.behind).toList(), apps = _appsBehind, win = _winNeeded;
+    final blind = noWinget != null || winErr != null; // a part could not be looked at
     final n = tools.length + apps.length + win.length, known = (_apps != null || _win != null) && (n > 0 || asking.isEmpty), working = busy.isNotEmpty;
     const views = ['To update', 'All programs', 'Linux & drivers', 'Satas tools', 'History'];
     final view = Parts.view('Updates', views, this.view);
@@ -157,6 +159,7 @@ class _UpdatesPageState extends State<UpdatesPage> with PartsAware {
       loading: asking.isNotEmpty,
       actions: [IconButton(tooltip: 'Check again', icon: const Icon(Icons.refresh_rounded, color: AppColors.text), onPressed: asking.isEmpty && !working ? _check : null)],
       children: [
+        const SelfUpdateCard(),
         Glass(
           tint: !known ? null : (n == 0 ? AppColors.green : AppColors.amber),
           child: Row(children: [
@@ -164,7 +167,7 @@ class _UpdatesPageState extends State<UpdatesPage> with PartsAware {
             const SizedBox(width: 16),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(!known ? 'Looking at everything on this PC…' : (n == 0 ? 'Everything is up to date' : '$n thing${n == 1 ? '' : 's'} to update'), style: T.num),
+                Text(!known ? 'Looking at everything on this PC…' : (n == 0 ? (blind ? 'Nothing new was found' : 'Everything is up to date') : '$n thing${n == 1 ? '' : 's'} to update'), style: T.num),
                 Text(
                     asking.isNotEmpty
                         ? 'Still asking about: ${asking.map((a) => const {'tools': 'tools', 'apps': 'programs', 'windows': 'Linux itself', 'pc': 'drivers'}[a]).join(', ')}'

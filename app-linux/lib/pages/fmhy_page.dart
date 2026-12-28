@@ -8,6 +8,7 @@ import '../core/api.dart';
 import '../core/bookmarks.dart';
 import '../core/fmhy.dart';
 import '../core/fmhy_extra.dart';
+import '../core/safe_file.dart';
 import '../core/store.dart';
 import '../ui/glass.dart';
 import '../ui/theme.dart';
@@ -37,9 +38,7 @@ class _Fmhy {
   static Future<void> saveState() async {
     try {
       if (!fmhyDir.existsSync()) fmhyDir.createSync(recursive: true);
-      final tmp = File('${_stateFile.path}.tmp');
-      await tmp.writeAsString(jsonEncode(state));
-      await tmp.rename(_stateFile.path);
+      saveText(_stateFile, jsonEncode(state));
       if (Store.get('fmhy_state') != null) Store.put('fmhy_state', null);
     } catch (_) {}
   }

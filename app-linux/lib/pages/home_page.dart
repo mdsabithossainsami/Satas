@@ -13,14 +13,15 @@ import '../ui/glass.dart';
 import '../ui/parts.dart';
 import '../ui/motion.dart';
 import '../ui/theme.dart';
+import '../win/calm.dart';
 import '../win/clicks.dart';
 import '../win/cyber/people.dart' show alertsNow;
 import 'clean_page.dart';
 import '../win/disk.dart';
 import '../win/junk.dart';
 import '../win/live.dart';
+import '../win/mem_log.dart';
 import '../win/powermode.dart';
-import '../win/sysinfo.dart';
 import '../win/system.dart';
 import '../win/wifi_log.dart';
 import 'clicks_page.dart';
@@ -28,8 +29,8 @@ import 'cyber/alerts_page.dart';
 import '../ui/summary.dart';
 import '../win/electric.dart';
 import 'disks_page.dart' as dp show fmtExact, healthColor, tempColor;
+import 'heavy_apps.dart';
 import 'history_page.dart' show DayRow, readDayRows;
-import 'memory_page.dart';
 import 'pc_details_page.dart';
 import 'processor_page.dart';
 import 'system_widgets.dart';
@@ -49,7 +50,7 @@ class _HomePageState extends State<HomePage> with LiveState, PartsAware {
   Timer? slow;
   PowerMode mode = powerMode();
   PowerMode? switching;
-  bool ramBusy = false, junkBusy = false, boostBusy = false;
+  bool cpuBusy = false, ramBusy = false, junkBusy = false, boostBusy = false;
 
   @override
   void initState() {
@@ -110,6 +111,7 @@ class _HomePageState extends State<HomePage> with LiveState, PartsAware {
           return Wrap(spacing: 12, runSpacing: 12, children: [SizedBox(width: w, child: _cpu()), SizedBox(width: w, child: _ram()), SizedBox(width: w, child: _battery())]);
         })),
         Part('Shortcuts', _shortcuts()),
+        if (Parts.shown('Home', 'Heavy apps') && HeavyApps.find(cpu: true, ram: true).isNotEmpty) const Part('Heavy apps', HeavyApps(cpu: true, ram: true)),
         if (Parts.shown('Home', 'Drives') || Parts.shown('Home', 'Network')) SectionLabel(real.length == 1 ? 'Drive and network' : 'Drives and network'),
         for (final d in real) Part('Drives', _disk(d)),
         Part('Network', _network()),
@@ -129,7 +131,7 @@ class _HomePageState extends State<HomePage> with LiveState, PartsAware {
     final cpu = Temps.cpu, b = live.battery;
     if (cpu != null) see(cpu < 88, 'Cool', 'The processor is hot: ${cpu.round()}°C', Icons.thermostat_rounded, AppColors.red, () => SubPage.open(context, const ProcessorPage()));
     final m = live.mem;
-    if (m != null) see(m.used / m.total < 0.9, 'Memory is fine', 'Memory is almost full', Icons.memory_rounded, AppColors.amber, () => SubPage.open(context, const MemoryPage()));
+    if (m != null) see(m.used / m.total < 0.9, 'Memory is fine', 'Memory is almost full', Icons.memory_rounded, AppColors.amber, () => goTab.value = 'RAM');
     for (final d in real) {
       final s = d.health == null ? null : scoreOf(d.health!, warnC: d.limits?.warnC ?? 0);
       if (s != null) see(s.value >= 70, real.length == 1 ? 'Drive is healthy' : '${d.letters.join(' ')} is healthy', '${d.model} is at ${s.value}% health', Icons.storage_rounded, AppColors.red, () => goTab.value = 'Disks');
@@ -220,7 +222,7 @@ class _HomePageState extends State<HomePage> with LiveState, PartsAware {
       sub: m == null ? '' : '${fmtBytes(m.used)} of ${fmtBytes(m.total)} used',
       corner: Temps.ram == null ? null : Pill('${Temps.ram!.round()}°C', tempColor(Temps.ram!), icon: Icons.thermostat_rounded),
       bottom: Sparkline(series: [live.ramHist], colors: [AppColors.violet], height: 56, maxY: 100),
-      onTap: () => SubPage.open(context, const MemoryPage()),
+      onTap: () => goTab.value = 'RAM',
     );
   }
 
@@ -370,10 +372,11 @@ class _HomePageState extends State<HomePage> with LiveState, PartsAware {
     }
   }
 
-  /// Memory back from background apps + full speed.
+  /// Memory back from background apps, busy background apps wait, and full speed.
   Future<void> _boost() async {
     setState(() => boostBusy = true);
-    final r = await freeMemory();
+    final r = await RamBoosts.run();
+    await Calm.run(live.apps);
     await setPowerMode(PowerMode.max);
     if (!mounted) return;
     setState(() {
@@ -403,6 +406,12 @@ class _HomePageState extends State<HomePage> with LiveState, PartsAware {
     if (m == PowerMode.ultra) _say('Ultra save: power saver on and the screen dimmed. Pick another mode to undo it all.');
   }
 
+  Future<void> _cpuClear() async {
+    setState(() => cpuBusy = true);
+    await calmCpu(context);
+    if (mounted) setState(() => cpuBusy = false);
+  }
+
   Widget _shortcuts() {
     Widget tile(IconData i, Color c, String t, String s, bool busy, VoidCallback go) => Glass(
             radius: 20,
@@ -420,17 +429,18 @@ class _HomePageState extends State<HomePage> with LiveState, PartsAware {
             ]),
           );
     final modes = [
-      (PowerMode.ultra, Icons.battery_saver_rounded, 'Ultra save', AppColors.green),
-      (PowerMode.saver, Icons.eco_rounded, 'Power save', AppColors.green),
-      (PowerMode.balanced, Icons.balance_rounded, 'Regular', AppColors.amber),
-      (PowerMode.max, Icons.rocket_launch_rounded, 'Max power', AppColors.red),
+      (PowerMode.ultra, Icons.battery_saver_rounded, 'Ultra save', 'Dim screen, best battery', AppColors.green),
+      (PowerMode.saver, Icons.eco_rounded, 'Power save', 'Cooler and quieter', AppColors.green),
+      (PowerMode.balanced, Icons.balance_rounded, 'Regular', 'What Linux chooses', AppColors.amber),
+      (PowerMode.max, Icons.rocket_launch_rounded, 'Max power', 'Full speed', AppColors.red),
     ].where((m) => powerModes.contains(m.$1));
     return Glass(
       child: Column(children: [
         LayoutBuilder(builder: (_, c) {
-          final cols = c.maxWidth >= 1000 ? 5 : (c.maxWidth >= 620 ? 3 : 2);
+          final cols = c.maxWidth >= 1180 ? 6 : (c.maxWidth >= 620 ? 3 : 2);
           return Wrap(spacing: 12, runSpacing: 12, children: [
             for (final t in [
+              tile(Icons.speed_rounded, AppColors.cyan, 'Clear CPU', 'Background apps wait', cpuBusy, _cpuClear),
               tile(Icons.memory_rounded, AppColors.violet, 'Clear RAM', 'Free unused memory', ramBusy, _ramClear),
               tile(Icons.cleaning_services_rounded, AppColors.green, 'Clean junk', 'Temp files and caches', junkBusy, _junk),
               tile(Icons.bolt_rounded, AppColors.amber, 'Boost PC', 'Memory and full speed', boostBusy, _boost),
@@ -441,7 +451,8 @@ class _HomePageState extends State<HomePage> with LiveState, PartsAware {
           ]);
         }),
         if (powerWay.isNotEmpty) const SizedBox(height: 12),
-        if (powerWay.isNotEmpty) Container(
+        if (powerWay.isNotEmpty)
+          Container(
           padding: const EdgeInsets.all(5),
           decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(18)),
           child: Row(children: [
@@ -454,19 +465,24 @@ class _HomePageState extends State<HomePage> with LiveState, PartsAware {
                     onTap: () => _power(m.$1),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 260),
-                      height: 44,
+                      height: 58,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(14),
-                        color: mode == m.$1 ? m.$4.withValues(alpha: 0.22) : Colors.transparent,
-                        border: Border.all(color: mode == m.$1 ? m.$4.withValues(alpha: 0.55) : Colors.transparent),
+                        color: mode == m.$1 ? m.$5.withValues(alpha: 0.22) : Colors.transparent,
+                        border: Border.all(color: mode == m.$1 ? m.$5.withValues(alpha: 0.55) : Colors.transparent),
                       ),
                       child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                         if (switching == m.$1)
-                          SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: m.$4))
+                          SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: m.$5))
                         else
-                          Icon(m.$2, size: 18, color: mode == m.$1 ? m.$4 : AppColors.sub),
+                          Icon(m.$2, size: 18, color: mode == m.$1 ? m.$5 : AppColors.sub),
                         const SizedBox(width: 8),
-                        Flexible(child: Text(m.$3, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body.copyWith(fontWeight: FontWeight.w700, color: mode == m.$1 ? AppColors.text : AppColors.sub))),
+                        Flexible(
+                          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(m.$3, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body.copyWith(fontWeight: FontWeight.w700, color: mode == m.$1 ? AppColors.text : AppColors.sub)),
+                            Text(m.$4, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.small),
+                          ]),
+                        ),
                       ]),
                     ),
                   ),
@@ -474,6 +490,7 @@ class _HomePageState extends State<HomePage> with LiveState, PartsAware {
               ),
           ]),
         ),
+        const CalmNote(),
       ]),
     );
   }

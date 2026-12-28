@@ -1,3 +1,4 @@
+import 'package:fl_chart/fl_chart.dart' show FlSpot;
 import 'package:flutter/material.dart';
 
 import '../core/format.dart';
@@ -8,11 +9,14 @@ import '../ui/motion.dart';
 import '../ui/summary.dart';
 import '../ui/theme.dart';
 import '../ui/time_chart.dart';
+import '../win/calm.dart';
+import '../win/clicks.dart' show dayOf;
 import '../win/daylog.dart';
 import '../win/live.dart';
 import '../win/power_log.dart';
 import '../win/sysinfo.dart';
 import '../win/windows.dart' show Windows;
+import 'heavy_apps.dart';
 import 'system_widgets.dart';
 
 /// Everything about the processor, live: heat, load per thread, and every running app with its own off button.
@@ -25,10 +29,19 @@ class ProcessorPage extends StatefulWidget {
 class _ProcessorPageState extends State<ProcessorPage> with LiveState {
   int sort = 0; // processor, threads, disk, name
   int show = Windows.canSeeFront ? 0 : 3; // open apps, background, Linux, all
-  int range = 0;
+  int range = 0, histRange = 0; // 0 = today
+  bool clearing = false;
+  DateTime _read = DateTime.now();
+  List<Minute> minutes = readMinutes(dayOf(DateTime.now()));
   bool more = false;
   String q = '';
   List<PowerDay> days = PowerDay.last(1);
+
+  Future<void> _clear() async {
+    setState(() => clearing = true);
+    await calmCpu(context);
+    if (mounted) setState(() => clearing = false);
+  }
 
   List<AppUse> _list() {
     final l = live.apps.where((a) {
@@ -51,6 +64,10 @@ class _ProcessorPageState extends State<ProcessorPage> with LiveState {
 
   @override
   Widget build(BuildContext context) {
+    if (DateTime.now().difference(_read).inSeconds >= 60) {
+      _read = DateTime.now();
+      minutes = readMinutes(dayOf(_read));
+    }
     final pc = Keep.get<Map<String, dynamic>>('pc_info');
     final temp = Temps.cpu;
     final list = _list();
@@ -102,6 +119,19 @@ class _ProcessorPageState extends State<ProcessorPage> with LiveState {
           ('Threads', '${live.threadCount}', AppColors.amber),
           if (live.gpuKnown) ('Graphics', '${live.gpu.round()}%', AppColors.pink),
         ]),
+        Glass(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Expanded(
+                child: CardHeader(Icons.speed_rounded, AppColors.cyan, 'Clear the processor', subtitle: 'Busy background apps wait for the app you use. Nothing is closed, and you can put it back.'),
+              ),
+              const SizedBox(width: 12),
+              GlassButton('Clear CPU', icon: Icons.bolt_rounded, busy: clearing, onPressed: clearing ? null : _clear),
+            ]),
+            const CalmNote(),
+          ]),
+        ),
+        const HeavyApps(cpu: true),
         Section(Icons.show_chart_rounded, AppColors.cyan, 'Last minute', children: [
           LiveChart('Processor', '${live.cpu.round()}%', live.cpuHist, AppColors.cyan, maxY: 100, height: 90),
           if (live.gpuKnown) const SizedBox(height: 14),
@@ -132,7 +162,7 @@ class _ProcessorPageState extends State<ProcessorPage> with LiveState {
                 value: switch (sort) { 1 => '${a.threads}', 2 => fmtRate(a.diskRead + a.diskWrite), _ => '${a.cpu.toStringAsFixed(1)}%' },
                 sub: '${a.procs.length} process${a.procs.length == 1 ? '' : 'es'} • ${a.threads} threads • ${fmtBytes(a.memory)}',
                 part: top <= 0 ? 0 : (switch (sort) { 1 => a.threads.toDouble(), 2 => a.diskRead + a.diskWrite, _ => a.cpu }) / top,
-                color: a.cpu > 25 ? AppColors.red : (a.cpu > 8 ? AppColors.amber : AppColors.cyan),
+                color: heavyCpu(a.busy) ? AppColors.red : (a.cpu > 8 ? AppColors.amber : AppColors.cyan),
                 onTap: () => AppSheet.open(context, a),
               ),
             if (list.length > 12)
@@ -170,6 +200,7 @@ class _ProcessorPageState extends State<ProcessorPage> with LiveState {
               ),
           ],
         ),
+        _history(),
         const StartupCard(),
         Section(Icons.info_outline_rounded, AppColors.blue, 'Details', children: [
           InfoGrid([
@@ -186,6 +217,27 @@ class _ProcessorPageState extends State<ProcessorPage> with LiveState {
         _summary(used),
       ],
     );
+  }
+
+  Widget _history() {
+    final spots = [for (final x in minutes) if (x.cpu != null) FlSpot(x.at.millisecondsSinceEpoch.toDouble(), x.cpu!)];
+    final l = DayLog.last(histRange == 0 ? 1 : rangeDays[histRange - 1]).where((d) => d['cpuAvg'] != null).toList();
+    return Section(Icons.timeline_rounded, AppColors.cyan, 'History', subtitle: 'How busy the processor was', children: [
+      Segmented(options: const ['Today', ...rangeNames], selected: histRange, onChanged: (i) => setState(() => histRange = i)),
+      const SizedBox(height: 14),
+      if (histRange == 0)
+        TimeLine(spots: spots, color: AppColors.cyan, unit: '%', minY: 0, maxY: 100, hole: const Duration(minutes: 5))
+      else
+        DayBars(values: fillDays({for (final d in l) d.day: d.v('cpuAvg')}, rangeDays[histRange - 1]), color: AppColors.cyan, label: (v) => '${v.round()}%', average: true),
+      if (l.isNotEmpty) ...[
+        const SizedBox(height: 14),
+        InfoGrid([
+          ('Average', '${(l.fold<double>(0, (a, d) => a + d.v('cpuAvg')) / l.length).round()}%'),
+          ('Most in one minute', '${l.map((d) => d.v('cpuMax')).reduce((a, b) => a > b ? a : b).round()}%'),
+          ('Least', '${l.map((d) => d.v('cpuMin')).reduce((a, b) => a < b ? a : b).round()}%'),
+        ]),
+      ],
+    ]);
   }
 
   Widget _summary(List<(String, double)> used) {

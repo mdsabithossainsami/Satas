@@ -68,7 +68,11 @@ class Bookmarks {
     }
   }
 
-  static Future<BmData> load() async {
+  // Two pages can ask at the same moment: both wait for the one reading, or the second would undo the first.
+  static Future<BmData>? _loading;
+  static Future<BmData> load() => _loading ??= _load();
+
+  static Future<BmData> _load() async {
     if (!_loaded) {
       data = BmData.fromJson(await Store.json('bookmarks'));
       if (Store.get('bookmarks') == null) {

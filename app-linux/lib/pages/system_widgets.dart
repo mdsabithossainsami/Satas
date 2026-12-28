@@ -8,10 +8,12 @@ import '../ui/charts.dart';
 import '../ui/glass.dart';
 import '../ui/theme.dart';
 import '../win/app_icon.dart';
+import '../win/calm.dart' show isSatas;
 import '../win/crashes.dart';
 import '../win/elevate.dart';
 import '../win/live.dart';
 import '../win/ps.dart' show showInFolder;
+import '../win/mem_log.dart';
 import '../win/startup.dart';
 import '../win/sysinfo.dart';
 
@@ -174,7 +176,6 @@ class AppRow extends StatelessWidget {
       );
 }
 
-bool isSatas(AppUse a) => a.exe == 'satas' || a.exe == 'satas-recorder';
 
 /// Everything about one app: numbers, its processes and threads, priority, folder, off.
 class AppSheet extends StatefulWidget {
@@ -431,10 +432,14 @@ class _CrashPageState extends State<CrashPage> {
 /// Frees unused memory and says how much came back.
 Future<void> clearRam(BuildContext context) async {
   final messenger = ScaffoldMessenger.of(context);
-  final r = await freeMemory();
+  final r = await RamBoosts.run();
   messenger
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(r.$1 == 0 ? 'Memory is already tidy' : 'Freed ${fmtBytes(r.$1)} from ${r.$2} processes'), duration: const Duration(seconds: 3)));
+    ..showSnackBar(SnackBar(
+        content: Text(r.$2 == 0
+            ? 'This desktop does not let apps hand memory back. “Also clear file cache” in the RAM tab works everywhere'
+            : (r.$1 == 0 ? 'Memory is already tidy' : 'Freed ${fmtBytes(r.$1)} from ${r.$2} apps')),
+        duration: Duration(seconds: r.$2 == 0 ? 6 : 3)));
 }
 
 /// Gives back the memory that holds copies of files. Needs the password. Nothing is lost: what waits to be saved is saved first.
