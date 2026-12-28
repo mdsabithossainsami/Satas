@@ -50,6 +50,8 @@ static void my_application_activate(GApplication* application) {
   g_object_set(gtk_settings_get_default(), "gtk-application-prefer-dark-theme", TRUE, nullptr);
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
+  // Flutter's newer renderer draws hard lines through soft colours on Linux.
+  fl_dart_project_set_enable_impeller(project, FALSE);
   fl_dart_project_set_dart_entrypoint_arguments(
       project, self->dart_entrypoint_arguments);
 
