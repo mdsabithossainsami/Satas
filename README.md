@@ -13,7 +13,7 @@
   &nbsp;
   <a href="../../releases/download/v1.27.0/Satas-1.27.0-mac.dmg"><img src="https://img.shields.io/badge/Mac-334155?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac" height="42"></a>
   &nbsp;
-  <a href="../../releases/download/v1.27.0/Satas-1.27.0-x86_64.AppImage"><img src="https://img.shields.io/badge/Linux-B45309?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux" height="42"></a>
+  <a href="../../releases/download/v1.30.0/Satas-1.30.0-x86_64.AppImage"><img src="https://img.shields.io/badge/Linux-B45309?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux" height="42"></a>
   &nbsp;
   <a href="../../releases/download/v1.27.0/Satas-Android-1.1.0.apk"><img src="https://img.shields.io/badge/Android-15803D?style=for-the-badge&logo=android&logoColor=white" alt="Download for Android" height="42"></a>
 </p>
@@ -189,11 +189,11 @@ For macOS 12 or newer, on Apple chips (M1 and later) and on Intel.
 
 One file for all the usual kinds of Linux (Ubuntu, Mint, Debian, Fedora, Arch, openSUSE and more). There is nothing to install.
 
-1. Download [`Satas-1.27.0-x86_64.AppImage`](../../releases/download/v1.27.0/Satas-1.27.0-x86_64.AppImage). Keep it in a place where it can stay, like your home folder.
+1. Download [`Satas-1.30.0-x86_64.AppImage`](../../releases/download/v1.30.0/Satas-1.30.0-x86_64.AppImage). Keep it in a place where it can stay, like your home folder.
 2. Right-click the file → **Properties** → allow it to run as a program.
 3. Double-click it. To have Satas in your list of apps, turn on **Settings → Show Satas in the app menu**.
 
-It does not start? Take `Satas-1.27.0-linux-x64.tar.gz` instead: [how to](docs/INSTALL.md#linux).
+It does not start? Take `Satas-1.30.0-linux-x64.tar.gz` instead: [how to](docs/INSTALL.md#linux).
 
 <p align="center">
   <img src="images/linux.jpg" alt="Satas on Linux" width="70%">
@@ -247,6 +247,13 @@ Yes. I have checked its features myself, on **my own Windows 11 laptop**. That i
 **The Android version is new too.** I have tried it on my own phone (version 1.0.0; the lighter 1.1.0 passed its automatic tests). There are thousands of kinds of Android phones, so something may work differently on yours.
 
 Satas is given as it is, without any guarantee. Keep a backup of important files, as you should with any program.
+
+## 🐧 New in 1.30 for Linux: it updates itself
+
+- **One press.** Satas finds its new version here, checks the file, and puts it in place. It looks once a day and never installs without your yes.
+- **A tab for memory.** See which apps fill it, now and over the days, and free it.
+- **Liquid glass.** Clear cards that bend the light at their edges.
+- **Safer data.** A power cut in the middle of saving no longer loses the day.
 
 ## ✨ New in 1.28 for Windows: easy on every PC
 
