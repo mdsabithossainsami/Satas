@@ -68,7 +68,7 @@ final pages = <(String, Widget Function())>[
   ('linkcheck', () => const LinkPage()), ('authenticator', () => const AuthenticatorPage()), ('passwords', () => const PasswordsPage()), ('alerts', () => const AlertsPage()),
   ('audit', () => const AuditPage()), ('mail', () => const MailPage()), ('router', () => const RouterPage()), ('ports', () => const PortsPage()), ('filelab', () => const FileLabPage()),
   ('weblab', () => const WebLabPage()), ('learn', () => const LearnPage()), ('people', () => const PeoplePage()), ('study', () => const StudyPage()), ('study3', () => const StudyPage(start: 3)),
-  ('toolkit', () => const ToolkitPage()), for (var i = 0; i < 7; i++) ('watch$i', () => WatchPage(start: i)), for (var i = 0; i < 4; i++) ('wifi$i', () => WifiWatchPage(start: i)),
+  ('toolkit', () => const ToolkitPage()), ('ram', () => const MemoryPage(back: false)), for (var i = 0; i < 7; i++) ('watch$i', () => WatchPage(start: i)), for (var i = 0; i < 4; i++) ('wifi$i', () => WifiWatchPage(start: i)),
   ('tab-life', () => const Shell()), ('tab-arrange', () => const Shell()), // the whole window, for the pictures on the web page
 ];
 
