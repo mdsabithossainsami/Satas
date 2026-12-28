@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import '../win/disk.dart';
+import 'safe_file.dart';
 import 'store.dart';
 
 /// A health score from 0 to 100 with the reasons behind it, in plain words.
@@ -96,8 +97,7 @@ class DiskHistory {
   }
 
   static void _save() {
-    final tmp = File('${_file.path}.$pid.tmp')..writeAsStringSync(jsonEncode(_all), flush: true);
-    tmp.renameSync(_file.path);
+    saveText(_file, jsonEncode(_all), flush: true);
     _stamp = _file.statSync().modified;
   }
 

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import '../win/native.dart';
 import 'paths.dart';
+import 'safe_file.dart';
 
 export 'paths.dart' show dataDir;
 
@@ -65,7 +66,7 @@ class Store {
         _broken = false;
       }
       final tmp = File('${_file.path}.tmp')..writeAsBytesSync(s, flush: true);
-      tmp.renameSync(_file.path);
+      swapIn(tmp, _file);
       _seen = _stamp();
     } finally {
       try {
