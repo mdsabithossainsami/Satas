@@ -444,6 +444,9 @@ String _busOf(String dev) {
   return '${_lsblk[dev]?['tran'] ?? ''}' == 'sas' ? 'SAS' : 'SCSI';
 }
 
+/// A file that plays a drive: it has no health, and no helper can read one.
+bool virtualDrive(String model) => RegExp(r'virtual (disk|hd|drive)|vbox|vmware|qemu', caseSensitive: false).hasMatch(model);
+
 /// Every physical disk on this PC.
 List<DiskInfo> readDisks() {
   refreshDisks();
@@ -489,7 +492,9 @@ List<DiskInfo> readDisks() {
       if (r.firmware.isNotEmpty) firmware = r.firmware;
       if (r.model.isNotEmpty) name = r.model; // the drive inside the box, not the box
     }
-    if (health == null && bus != 'Virtual') {
+    if (health == null && virtualDrive(name)) {
+      error = 'This is a virtual drive (a virtual machine), so there is no health to read.';
+    } else if (health == null && bus != 'Virtual') {
       error = _uBusy != null && _uAt.year == 0
           ? 'Reading the health report…'
           : !SmartHelper.installed

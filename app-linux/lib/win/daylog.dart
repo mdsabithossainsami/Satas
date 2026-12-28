@@ -13,6 +13,7 @@ import 'meters.dart';
 import 'clicks.dart' show dayOf;
 import 'sysinfo.dart' show MemInfo, readCores;
 import '../core/paths.dart';
+import '../core/safe_file.dart';
 
 /// One minute. Numbers that could not be read are null.
 class Minute {
@@ -135,8 +136,7 @@ class DayLog {
     }
     if (fresh) {
       try {
-        final tmp = File('${_daysFile.path}.$pid.tmp')..writeAsStringSync(jsonEncode({for (final e in past.entries) e.key: e.value.m}));
-        tmp.renameSync(_daysFile.path);
+        saveText(_daysFile, jsonEncode({for (final e in past.entries) e.key: e.value.m}));
       } catch (_) {}
     }
     final st = _minuteFile(now).statSync();

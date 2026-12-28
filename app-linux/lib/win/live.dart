@@ -21,6 +21,7 @@ class AppUse {
   final List<Proc> procs;
   final bool critical;
   double cpu = 0; // % of the whole processor
+  double busy = 0; // the same, evened out over about ten seconds, so a short peak does not count
   double diskRead = 0, diskWrite = 0, other = 0; // bytes per second; other: over the internet
   int memory = 0, threads = 0, handles = 0;
   int windows = 0;
@@ -84,6 +85,7 @@ class Live extends ChangeNotifier {
 
   var _cores = <(int, int)>[];
   var _cpuBefore = <String, (int, int, int)>{};
+  var _busy = <String, double>{};
   final _diskBefore = <int, (int, int)>{};
   var _netBefore = <String, (int, int)>{};
   int _ctxt = 0, _paged = 0;
@@ -94,10 +96,7 @@ class Live extends ChangeNotifier {
 
   void start() {
     if (_users++ > 0) return;
-    _cores = readCores();
-    _last = null;
-    _netBefore = {};
-    _diskBefore.clear();
+    _rested();
     _step();
     _t = Timer.periodic(const Duration(seconds: 1), (_) => _step());
     Temps.start();
@@ -111,6 +110,16 @@ class Live extends ChangeNotifier {
     Temps.stop();
   }
 
+  /// After a pause (another tab, minimised) the old counts would all fall into one second and look like full load.
+  void _rested() {
+    if (_last != null && DateTime.now().difference(_last!).inSeconds < 10) return;
+    _last = null;
+    _cores = readCores();
+    _cpuBefore = {};
+    _netBefore = {};
+    _diskBefore.clear();
+  }
+
   static void _push(List<double> l, double v, [int keep = 60]) {
     l.add(v);
     if (l.length > keep) l.removeAt(0);
@@ -119,6 +128,7 @@ class Live extends ChangeNotifier {
   void _step() {
     final s = WidgetsBinding.instance.lifecycleState;
     if (_tick > 2 && (s == AppLifecycleState.hidden || s == AppLifecycleState.paused)) return; // minimised: rest
+    _rested();
     final now = DateTime.now();
     final secs = _last == null ? 1.0 : (now.difference(_last!).inMicroseconds / 1e6).clamp(0.2, 60.0);
     final first = _last == null;
@@ -232,6 +242,11 @@ class Live extends ChangeNotifier {
         g.diskWrite += (p.written - b.$3) / secs;
       }
     }
+    for (final g in groups.values) {
+      final was = _busy[g.key];
+      g.busy = was == null ? g.cpu : was * 0.82 + g.cpu * 0.18;
+    }
+    _busy = {for (final g in groups.values) g.key: g.busy};
     _cpuBefore = next;
     apps = groups.values.toList()..sort((a, b) => b.cpu.compareTo(a.cpu));
     procCount = procs.length;

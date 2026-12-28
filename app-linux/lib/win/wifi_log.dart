@@ -6,6 +6,7 @@ import 'dart:math' as math;
 
 import '../core/keep.dart';
 import '../core/paths.dart';
+import '../core/safe_file.dart';
 import 'datause.dart' show nmFields;
 import 'journal.dart';
 import 'net.dart';
@@ -32,11 +33,10 @@ class WifiLog {
   }
 
   static void _edit(void Function(Map<String, dynamic> j) f) {
-    final j = _read();
+    final j = readKept(_file, (j) => j) ?? {};
     f(j);
     usageDir.createSync(recursive: true);
-    final tmp = File('${_file.path}.$pid.tmp')..writeAsStringSync(jsonEncode(j), flush: true);
-    tmp.renameSync(_file.path);
+    saveText(_file, jsonEncode(j), flush: true);
   }
 
   static bool? _log; // may this account read the diary of NetworkManager?

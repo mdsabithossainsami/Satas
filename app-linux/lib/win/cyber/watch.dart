@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 
 import '../../core/paths.dart';
+import '../../core/safe_file.dart';
 import '../../core/store.dart';
 import '../alerts.dart';
 import '../elevate.dart';
@@ -595,16 +596,17 @@ File get _guardFile => File('${cyberDir.path}/guard.json');
 
 Map<String, dynamic> guardData() {
   try {
-    return (jsonDecode(_guardFile.readAsStringSync()) as Map).cast<String, dynamic>();
+    return readKept(_guardFile, (j) => j) ?? {'nets': <String, dynamic>{}, 'alerts': <dynamic>[]};
   } catch (_) {
-    return {'nets': <String, dynamic>{}, 'alerts': <dynamic>[]};
+    // it cannot be read right now: this empty answer is only for showing, it must never be saved
+    return {'nets': <String, dynamic>{}, 'alerts': <dynamic>[], 'unread': true};
   }
 }
 
 void saveGuard(Map<String, dynamic> d) {
+  if (d['unread'] == true) return;
   try {
-    final t = File('${_guardFile.path}.tmp')..writeAsStringSync(jsonEncode(d));
-    t.renameSync(_guardFile.path);
+    saveText(_guardFile, jsonEncode(d));
   } catch (_) {}
 }
 

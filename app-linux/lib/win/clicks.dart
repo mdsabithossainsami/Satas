@@ -6,6 +6,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import '../core/paths.dart' show usageDir;
+import '../core/safe_file.dart';
 
 enum ClickKind { laptopKeyboard, externalKeyboard, mouse, touchpad, software }
 
@@ -68,8 +69,7 @@ Map<String, dynamic> _json(File f) {
 
 void _write(File f, Object j) {
   usageDir.createSync(recursive: true);
-  final tmp = File('${f.path}.tmp')..writeAsStringSync(jsonEncode(j), flush: true);
-  tmp.renameSync(f.path);
+  saveText(f, jsonEncode(j), flush: true);
 }
 
 /// "2026-12-20"

@@ -157,6 +157,31 @@ class MemInfo {
   }
 }
 
+/// What went between the memory and the drives since the PC started: everything read and written, and what was moved to
+/// swap and back. Linux has no counter for the bytes that go in and out of the memory chips themselves.
+class IoTotals {
+  final int bytesRead, bytesWritten, pagesIn, pagesOut;
+  const IoTotals(this.bytesRead, this.bytesWritten, this.pagesIn, this.pagesOut);
+  static final page = pageSize;
+
+  static IoTotals? read() => parse(readProc('/proc/vmstat') ?? '');
+
+  static IoTotals? parse(String text) {
+    final m = <String, int>{
+      for (final l in text.split('\n'))
+        if (l.startsWith('pgpg') || l.startsWith('pswp')) l.split(' ').first: int.tryParse(l.split(' ').last) ?? 0,
+    };
+    if (!m.containsKey('pgpgin')) return null;
+    return IoTotals(m['pgpgin']! * 1024, (m['pgpgout'] ?? 0) * 1024, m['pswpin'] ?? 0, m['pswpout'] ?? 0); // the first two are in KB
+  }
+
+  /// Bytes since [b]: read, written, back from swap, moved to swap. After a restart it counts from 0.
+  List<double> since(IoTotals b) => [
+        for (final (now, old, size) in [(bytesRead, b.bytesRead, 1), (bytesWritten, b.bytesWritten, 1), (pagesIn, b.pagesIn, page), (pagesOut, b.pagesOut, page)])
+          (now >= old ? now - old : now) * size.toDouble(),
+      ];
+}
+
 // ---------------------------------------------------------------- names
 
 final _paths = <String, String>{}; // process key -> full path ('' = kept private by Linux)
@@ -243,6 +268,7 @@ bool isSystemPart(String path, String exe) {
 
 /// Is this still the same process, not a new one that got the same number?
 bool _same(Proc p) => _one(p.id)?.key == p.key;
+bool isSame(Proc p) => _same(p);
 
 /// Asks an app to close, like pressing its X. It can still ask to save. False when it has no window Satas can reach.
 bool askClose(List<Proc> procs) {
@@ -270,13 +296,20 @@ int priorityOf(Proc p) {
 
 /// Changes the priority of an app. Asks for the password when Linux wants one. Returns null when it worked.
 Future<String?> setPriority(List<Proc> procs, int nice) async {
-  final ids = [for (final p in procs) if (!isCritical(p) && _same(p)) '${p.id}'];
-  if (ids.isEmpty) return 'It has ended';
-  final args = ['-n', '$nice', '-p', ...ids];
-  final (code, _, _) = await run('renice', args);
-  if (code == 0) return null;
-  final (ok, text) = await runAdmin('renice ${args.join(' ')} >/dev/null');
-  return ok ? null : text;
+  // Linux keeps a number for every thread, so each one has to be told, not only the first
+  Map<int, int> threads() => {
+        for (final l in readThreads({for (final p in procs) if (!isCritical(p) && _same(p)) p.id}).values)
+          for (final t in l) t.tid: t.priority,
+      };
+  final all = threads();
+  if (all.isEmpty) return 'It has ended';
+  final args = ['-n', '$nice', '-p', for (final t in all.keys) '$t'];
+  await run('renice', args);
+  // a thread that ended in the meantime is no reason to ask for the password
+  if (threads().entries.every((e) => e.value == nice || !all.containsKey(e.key))) return null;
+  final (ok, text) = await runAdmin('renice ${args.join(' ')} >/dev/null 2>&1\nexit 0');
+  if (!ok) return text;
+  return threads().entries.every((e) => e.value == nice || !all.containsKey(e.key)) ? null : 'Linux did not change it for every part of the app';
 }
 
 /// Asks Linux to take back memory that apps are not using right now. Nothing is closed and no data is lost: it goes to

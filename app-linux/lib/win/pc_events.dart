@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../core/paths.dart';
+import '../core/safe_file.dart';
 import 'journal.dart';
 import 'ps.dart';
 
@@ -71,8 +72,7 @@ class PcEvents {
     final m = {for (final e in have) '${e['t']}${e['what']}': e, for (final e in l) '${e['t']}${e['what']}': e};
     final out = m.values.toList()..sort((a, b) => '${a['t']}'.compareTo('${b['t']}'));
     usageDir.createSync(recursive: true);
-    final tmp = File('${_file.path}.$pid.tmp')..writeAsStringSync(jsonEncode(out), flush: true);
-    tmp.renameSync(_file.path);
+    saveText(_file, jsonEncode(out), flush: true);
     return out;
   }
 }

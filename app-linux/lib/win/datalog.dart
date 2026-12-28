@@ -6,6 +6,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import '../core/paths.dart';
+import '../core/safe_file.dart';
 import 'datause.dart';
 import 'meters.dart';
 import 'ps.dart';
@@ -109,8 +110,7 @@ class DataLog {
   }
 
   static void _write(String key, Map j) {
-    final tmp = File('${dir.path}/$key.$pid.tmp')..writeAsStringSync(jsonEncode(j), flush: true);
-    tmp.renameSync('${dir.path}/$key.json');
+    saveText(File('${dir.path}/$key.json'), jsonEncode(j), flush: true);
   }
 
   static void _done() => File('${dir.path}/.synced').writeAsStringSync(DateTime.now().toIso8601String());

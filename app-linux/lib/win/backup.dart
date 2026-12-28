@@ -9,7 +9,8 @@ import 'sevenzip.dart';
 class Backup {
   static const _folders = ['usage', 'cyber', 'datause', 'transfers'];
   static const _files = ['disks.json'];
-  static const _keepOut = {'backup_pw', 'backup_dir', 'backup_auto', 'backup_last', 'backup_error'}; // this PC's own backup settings
+  static const _own = {'backup_pw', 'backup_dir', 'backup_auto', 'backup_last', 'backup_error'}; // this PC's own backup settings
+  static const _keepOut = {..._own, 'pw_base', 'pw_ultra'}; // and the power record: they belong to this PC alone
 
   static String? get folder => Store.get('backup_dir');
   static bool get auto => Store.flagOf('backup_auto');
@@ -30,7 +31,7 @@ class Backup {
   static void setAuto(bool v) => Store.put('backup_auto', v ? '1' : '0');
 
   static void forget() {
-    for (final k in _keepOut) {
+    for (final k in _own) {
       Store.put(k, null);
     }
   }

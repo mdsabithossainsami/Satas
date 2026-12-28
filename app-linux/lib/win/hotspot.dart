@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../core/paths.dart';
+import '../core/safe_file.dart';
 import 'datause.dart';
 import 'meters.dart';
 import 'ps.dart';
@@ -20,9 +21,14 @@ class HotLog {
     }
   }
 
+  /// For whoever writes it back: a file that is in use for a moment must not look like an empty one.
+  static Map<String, dynamic> _kept() =>
+      readKept(file, (j) => {...j, 'devices': (j['devices'] as Map?) ?? <String, dynamic>{}, 'sessions': (j['sessions'] as List?) ?? <dynamic>[]}) ??
+      {'devices': <String, dynamic>{}, 'sessions': <dynamic>[]};
+
   static void _save(Map<String, dynamic> m) {
     file.parent.createSync(recursive: true);
-    file.writeAsStringSync(jsonEncode(m));
+    saveText(file, jsonEncode(m));
   }
 
   static String _card = '', _ssid = '';
@@ -65,7 +71,7 @@ class HotLog {
     final clients = listOf(p['clients']);
     if (clients.isEmpty) return;
     final ips = {for (final n in listOf(p['neigh'])) '${n['mac']}': '${n['ip']}'};
-    final m = read();
+    final m = _kept();
     final devs = (m['devices'] as Map).cast<String, dynamic>();
     final sessions = (m['sessions'] as List);
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -99,7 +105,7 @@ class HotLog {
   }
 
   static void forget(String mac) {
-    final m = read();
+    final m = _kept();
     (m['devices'] as Map).remove(mac);
     (m['sessions'] as List).removeWhere((s) => s['mac'] == mac);
     _save(m);

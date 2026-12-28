@@ -121,6 +121,17 @@ class Windows {
     return any;
   }
 
+  /// The app that was used before Satas came to the front, or null when this desktop does not tell.
+  static Future<int?> lastUsed() async {
+    if (_hypr) {
+      final l = [for (final c in listOf(await runJson('hyprctl', ['clients', '-j'], timeout: const Duration(seconds: 3)))) if (c['pid'] is num && c['focusHistoryID'] is num && c['pid'] != pid) c]
+        ..sort((a, b) => (a['focusHistoryID'] as num).compareTo(b['focusHistoryID'] as num));
+      return l.isEmpty ? null : (l.first['pid'] as num).toInt();
+    }
+    if (_sway || wayland) return null;
+    return Xcb.i?.lastUsed(pid);
+  }
+
   static int _idleWay = 0; // 0 try all, 1 GNOME, 2 X11, 3 KDE, 9 none
 
   /// Milliseconds since the last key press or mouse move. 0 when this desktop does not say.
@@ -288,6 +299,17 @@ class Xcb {
       for (final w in _numbers(_root, '_NET_CLIENT_LIST'))
         if (!_numbers(w, '_NET_WM_STATE').contains(skip)) _read(w),
     ];
+  }
+
+  /// Whose window lies highest, apart from those of [self] and of panels, docks and the desktop.
+  int? lastUsed(int self) {
+    final skip = _atom('_NET_WM_STATE_SKIP_TASKBAR');
+    for (final w in _numbers(_root, '_NET_CLIENT_LIST_STACKING').reversed) {
+      final p = _numbers(w, '_NET_WM_PID').firstOrNull ?? 0;
+      if (p == 0 || p == self || _numbers(w, '_NET_WM_STATE').contains(skip)) continue;
+      return p;
+    }
+    return null;
   }
 
   Win? front() {

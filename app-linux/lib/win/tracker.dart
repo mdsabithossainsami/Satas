@@ -6,6 +6,7 @@ import 'dart:io';
 import '../core/disk_history.dart';
 import '../core/paths.dart';
 import '../core/store.dart';
+import '../core/safe_file.dart';
 import 'alerts.dart' show showToast;
 import 'backup.dart';
 import 'cyber/watch.dart' show guardBackground;
@@ -14,6 +15,7 @@ import 'daylog.dart';
 import 'desktop_files.dart';
 import 'disk.dart' show readDisks, refreshDisks;
 import 'hotspot.dart';
+import 'mem_log.dart';
 import 'native.dart' show readProc;
 import 'pc_events.dart';
 import 'power_log.dart';
@@ -56,19 +58,22 @@ class UsageDay {
 
   static UsageDay read(DateTime d) {
     try {
-      final j = jsonDecode(_dayFile(d).readAsStringSync()) as Map;
-      return UsageDay(d, (j['apps'] as Map).map((k, v) => MapEntry('$k', (v as num).toInt())), (j['hours'] as List).map((e) => (e as num).toInt()).toList(),
-          (j['sessions'] as List).map((s) => (s as List).map((e) => (e as num).toInt()).toList()).toList(), (j['switches'] as num?)?.toInt() ?? 0);
+      return _of(d, jsonDecode(_dayFile(d).readAsStringSync()) as Map);
     } catch (_) {
       return UsageDay(d, {}, List.filled(24, 0), [], 0);
     }
   }
 
+  /// For the recorder, which writes the day back: an unreadable file must not look like an empty day.
+  static UsageDay toContinue(DateTime d) => readKept(_dayFile(d), (j) => _of(d, j)) ?? UsageDay(d, {}, List.filled(24, 0), [], 0);
+
+  static UsageDay _of(DateTime d, Map j) =>
+      UsageDay(d, (j['apps'] as Map).map((k, v) => MapEntry('$k', (v as num).toInt())), (j['hours'] as List).map((e) => (e as num).toInt()).toList(),
+          (j['sessions'] as List).map((s) => (s as List).map((e) => (e as num).toInt()).toList()).toList(), (j['switches'] as num?)?.toInt() ?? 0);
+
   void save() {
     usageDir.createSync(recursive: true);
-    final f = _dayFile(day);
-    final tmp = File('${f.path}.tmp')..writeAsStringSync(jsonEncode({'apps': apps, 'hours': hours, 'sessions': sessions, 'switches': switches}));
-    tmp.renameSync(f.path);
+    saveText(_dayFile(day), jsonEncode({'apps': apps, 'hours': hours, 'sessions': sessions, 'switches': switches}));
   }
 }
 
@@ -121,7 +126,15 @@ Future<void> runTracker() async {
     _verFile.writeAsStringSync(recorderBuild(File(Platform.resolvedExecutable)));
   } catch (_) {}
   const step = 5;
-  var day = UsageDay.read(DateTime.now());
+  UsageDay? begin;
+  while (begin == null) {
+    try {
+      begin = UsageDay.toContinue(DateTime.now());
+    } catch (_) {
+      await Future<void>.delayed(const Duration(seconds: 2)); // today's file cannot be read right now: wait, never start an empty day over it
+    }
+  }
+  var day = begin;
   String? last;
   var lastSave = DateTime.now();
   var lastActive = 0;
@@ -139,6 +152,7 @@ Future<void> runTracker() async {
     try {
       PowerLog.tick();
     } catch (_) {}
+    RamLog.tick().catchError((_) {});
     DayLog.tick().catchError((_) {});
     WifiLog.tick().catchError((_) {});
     minutes++;
@@ -173,10 +187,15 @@ Future<void> runTracker() async {
       if (ticks++ % 3 == 0) locked = await Windows.locked().catchError((_) => false);
       final app = locked || await Windows.idleMs() > 5 * 60 * 1000 ? null : await foregroundApp();
       final now = DateTime.now();
-      if (now.day != day.day.day) {
-        day.save();
-        day = UsageDay.read(now);
+      if (now.day != day.day.day || now.month != day.day.month) {
+        try {
+          day.save();
+          day = UsageDay.toContinue(now);
+        } catch (_) {
+          return; // tried again in 5 seconds
+        }
       }
+
       final sec = now.millisecondsSinceEpoch ~/ 1000;
       if (app != null) {
         day.apps[app] = (day.apps[app] ?? 0) + step;
