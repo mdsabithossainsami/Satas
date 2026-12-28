@@ -15,7 +15,7 @@ Everything is in one folder on your PC: `%LOCALAPPDATA%\Satas` on Windows, `~/Li
 ## When Satas goes online
 
 - **When you use something that needs it:** downloads, link and website checks, speed test, your public address, sharing, VPN list, website lists. The website you use sees your request, as it would in a browser.
-- **About once a day:** a look for new versions of the tools it has fetched (GitHub) and of your programs (the update tool of Windows, of macOS and Homebrew, or of your Linux).
+- **About once a day:** a look for new versions of the tools it has fetched and, on Linux, of Satas itself (GitHub) and of your programs (the update tool of Windows, of macOS and Homebrew, or of your Linux).
 - **About once a week:** the website lists.
 
 You can turn off the automatic updates in **Updates**, and the weekly link check in **Explore**.
