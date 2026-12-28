@@ -71,36 +71,40 @@ Without step 1 your data stays in `~/Library/Application Support/Satas`. The rec
 
 ## Start it (AppImage)
 
-1. Open [Releases](../../../releases/latest) and download `Satas-1.27.0-x86_64.AppImage`. Put it where it can stay, like your home folder.
+1. Open [Releases](../../../releases/latest) and download `Satas-1.30.0-x86_64.AppImage`. Put it where it can stay, like your home folder.
 2. Allow it to run: right-click → **Properties** → **Executable as program** (the words differ a little from desktop to desktop). Or in a terminal:
 
 ```bash
-chmod +x Satas-1.27.0-x86_64.AppImage
+chmod +x Satas-1.30.0-x86_64.AppImage
 ```
 
 3. Double-click it, or:
 
 ```bash
-./Satas-1.27.0-x86_64.AppImage
+./Satas-1.30.0-x86_64.AppImage
 ```
 
 4. If you want it in your list of apps: **Settings → Show Satas in the app menu**.
 
 ## If the AppImage does not start (tar.gz)
 
-Some Linux PCs have no FUSE, which an AppImage needs. Then download `Satas-1.27.0-linux-x64.tar.gz`, and:
+Some Linux PCs have no FUSE, which an AppImage needs. Then download `Satas-1.30.0-linux-x64.tar.gz`, and:
 
 ```bash
-tar xzf Satas-1.27.0-linux-x64.tar.gz
+tar xzf Satas-1.30.0-linux-x64.tar.gz
 ```
 
 ```bash
-./Satas-1.27.0/install.sh
+./Satas-1.30.0/install.sh
 ```
 
 It is installed for your own account only, without administrator rights.
 
 ## Update on Linux
+
+**From 1.30.0 on, inside the app:** open **Updates** and press **Update** on the first card, then **Restart Satas**. Satas looks for a new version once a day. If that PC has no internet, copy the new file to its Downloads folder or bring it on a USB drive, and press **Update from a file**.
+
+**From an older version, once by hand:**
 
 - **AppImage:** close Satas and put the new file in the place of the old one, or open the new file once.
 - **tar.gz:** run `./install.sh` of the new version.
@@ -161,11 +165,11 @@ shasum -a 256 Satas-1.27.0-mac.dmg
 **Linux:** open a terminal in the download folder and run the line of the file you have:
 
 ```bash
-sha256sum Satas-1.27.0-x86_64.AppImage
+sha256sum Satas-1.30.0-x86_64.AppImage
 ```
 
 ```bash
-sha256sum Satas-1.27.0-linux-x64.tar.gz
+sha256sum Satas-1.30.0-linux-x64.tar.gz
 ```
 
 They must show:

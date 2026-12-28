@@ -144,7 +144,8 @@ Almost everything above works on Linux too. These things do not, or not as well:
 | Screen time per app | On GNOME and KDE with Wayland only the total can be counted, not each app |
 | Data used per app | A rough number. Short connections are missing |
 | Who used the camera and microphone | Only who uses them right now, no history |
-| Updates | The programs and the system come from the store of your Linux (apt, dnf, pacman, zypper), Flatpak and Snap |
+| Updates | The programs and the system come from the store of your Linux (apt, dnf, pacman, zypper), Flatpak and Snap. Satas also updates itself |
+| Clear RAM | Many desktops let no app hand back the memory of others. Then only the file cache can be cleared, with your password |
 | Changes to the system | Your desktop asks for your password in its own window. Satas never sees it |
 
 Passwords and login codes are encrypted on Linux as well, but the key lies in the same folder. Other accounts on the PC cannot read it; someone who takes the disk out can. If you are afraid of that, encrypt the whole disk.
