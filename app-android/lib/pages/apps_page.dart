@@ -62,7 +62,7 @@ class _AppsPageState extends State<AppsPage> {
       back: true,
       onRefresh: _load,
       children: [
-        if (l != null) _nowCard(l),
+        if (l != null && l['memory'] != null) _nowCard(l),
         if (recent != null) _recentCard(recent!),
         _sizesCard(),
       ],
@@ -73,7 +73,7 @@ class _AppsPageState extends State<AppsPage> {
     final mem = asJson(l['memory']);
     final total = (mem['total'] as num).toDouble();
     final avail = (mem['avail'] as num).toDouble();
-    final cpu = (l['cpuLoad'] as num).toDouble();
+    final cpu = ((l['cpuLoad'] as num?) ?? -1).toDouble();
     return Glass(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         CardHeader(Icons.memory_rounded, AppColors.violet, 'Right now'),

@@ -663,7 +663,7 @@ class _ActivityPageState extends State<ActivityPage> with WidgetsBindingObserver
       initialDatePickerMode: DatePickerMode.year,
       helpText: 'Pick any day of the month',
     );
-    if (d != null) {
+    if (d != null && mounted) {
       setState(() => calMonth = DateTime(d.year, d.month));
       _load();
     }

@@ -728,7 +728,7 @@ Future<T?> glassSheet<T>(BuildContext context, Widget Function(BuildContext) bui
                     width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(4))),
               ),
               const SizedBox(height: 14),
-              Flexible(child: builder(ctx)),
+              Flexible(child: Material(type: MaterialType.transparency, child: builder(ctx))),
             ]),
           ),
         ),

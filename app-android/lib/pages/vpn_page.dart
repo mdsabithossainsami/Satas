@@ -61,7 +61,7 @@ class _VpnPageState extends State<VpnPage> with WidgetsBindingObserver {
   Future<void> _load() async {
     final s = asJson(await PhoneApi.call('vpnState'));
     if (!mounted) return;
-    final now = DateTime.now(), rx = (s['rx'] as num).toInt(), tx = (s['tx'] as num).toInt();
+    final now = DateTime.now(), rx = ((s['rx'] as num?) ?? 0).toInt(), tx = ((s['tx'] as num?) ?? 0).toInt();
     final l = _last;
     if (l != null && s['up'] == true && rx >= l.$1) {
       final sec = now.difference(l.$3).inMilliseconds / 1000;

@@ -535,7 +535,7 @@ class _PasswordsPageState extends State<PasswordsPage> with _Locked {
         actions: [TextButton(onPressed: () => Navigator.pop(x, false), child: const Text('Cancel')), FilledButton(onPressed: () => Navigator.pop(x, true), child: const Text('Check'))],
       ),
     );
-    if (ok != true) return;
+    if (ok != true || !mounted) return;
     setState(() => busy = true);
     var bad = 0;
     try {
@@ -1043,7 +1043,7 @@ class _SensorPageState extends State<SensorPage> {
               const Expanded(child: Text('Keep the log', style: T.title)),
               Switch(value: on, onChanged: (v) async {
                 await PhoneApi.call('sensorOn', {'on': v});
-                setState(() => on = v);
+                if (mounted) setState(() => on = v);
               }),
             ]),
           ),
@@ -1123,7 +1123,7 @@ class _IntruderPageState extends State<IntruderPage> with _Locked {
               ),
               Switch(value: on, onChanged: (v) async {
                 await PhoneApi.call('selfieOn', {'on': v});
-                setState(() => on = v);
+                if (mounted) setState(() => on = v);
                 Future.delayed(const Duration(seconds: 4), () => mounted && opened ? onOpen() : null);
               }),
             ]),
@@ -1192,7 +1192,7 @@ class _FirewallPageState extends State<FirewallPage> {
       setState(() {
         on = s['on'] == true;
         vpn = s['vpn'] == true;
-        apps.addAll((s['apps'] as List).cast<String>());
+        apps.addAll(((s['apps'] as List?) ?? const []).cast<String>());
         all = asJsonList(asJson(r[1])['all']).where((a) => a['pkg'] != 'com.satas.phone').toList()..sort((a, b) => (apps.contains(b['pkg']) ? 1 : 0) - (apps.contains(a['pkg']) ? 1 : 0));
         ready = true;
       });

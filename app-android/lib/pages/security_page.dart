@@ -1112,7 +1112,7 @@ class _OtherAppsLockState extends State<OtherAppsLock> {
 
   Future<void> _save() async {
     await PhoneApi.appLockSet(on, apps);
-    setState(() {});
+    if (mounted) setState(() {});
   }
 
   void _pick() {

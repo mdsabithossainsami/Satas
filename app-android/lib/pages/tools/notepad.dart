@@ -28,10 +28,9 @@ class _NotepadPageState extends State<NotepadPage> {
   Future<void> _open([Json? note]) async {
     final res = await SubPage.open<Json?>(context, _NoteEditor(note: note));
     if (res == null) return;
-    setState(() {
-      store.items.removeWhere((n) => n['id'] == res['id']);
-      if (res['delete'] != true && ('${res['title']}'.trim().isNotEmpty || '${res['body']}'.trim().isNotEmpty)) store.items.add(res);
-    });
+    store.items.removeWhere((n) => n['id'] == res['id']);
+    if (res['delete'] != true && ('${res['title']}'.trim().isNotEmpty || '${res['body']}'.trim().isNotEmpty)) store.items.add(res);
+    if (mounted) setState(() {});
     store.save();
   }
 

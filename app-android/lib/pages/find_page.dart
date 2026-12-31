@@ -86,7 +86,7 @@ class Places {
         'internet speed mbps ping slow', page: () => const SpeedTestPage()),
     Place('wifilog', 'Wi-Fi log', 'Every Wi-Fi you joined', Icons.manage_history_rounded, () => AppColors.violet,
         'wifi history password networks', page: () => const WifiHistoryPage()),
-    Place('hotspot', 'Hotspot and sharing', 'Data shared with other devices', Icons.cable_rounded, () => AppColors.violet,
+    Place('hotspot', 'Hotspot and sharing', 'Live speed and data of connected devices', Icons.cable_rounded, () => AppColors.violet,
         'hotspot tether usb bluetooth share internet', page: () => const TetherPage()),
     Place('battery', 'Battery', 'Charging, health and temperature', Icons.battery_charging_full_rounded, () => AppColors.green,
         'charge charging health temperature heat hot alert', page: () => const BatteryPage()),
@@ -105,7 +105,7 @@ class Places {
     Place('backup', 'Backup & restore', 'Save all your data to a locked file', Icons.settings_backup_restore_rounded, () => AppColors.cyan,
         'backup export import restore move new phone', page: () => const BackupPage()),
     Place('stats', 'Listening stats', 'What you listen to, and how much', Icons.insights_rounded, () => AppColors.violet,
-        'music history top songs artists', page: () => const MusicPage()),
+        'music history top songs artists total time listening', page: () => const MusicPage()),
     Place('fmhy', 'FMHY collection', 'Free tools and sites in 17 categories', Icons.travel_explore_rounded, () => AppColors.blue,
         'free sites tools apps', page: () => const FmhyHome()),
     Place('bookmarks', 'Saved sites', 'Your websites by category', Icons.bookmarks_rounded, () => AppColors.violet,
@@ -133,7 +133,7 @@ class Places {
         'intruder wrong pin selfie thief', page: () => const IntruderPage()),
     Place('firewall', 'Firewall', 'Block apps from the internet', Icons.local_fire_department_rounded, () => AppColors.orange,
         'block internet app firewall data', page: () => const FirewallPage()),
-  ]..removeWhere((p) => kFamily && (p.id == 'reels' || p.id == 'stats'));
+  ]..removeWhere((p) => kFamily && p.id == 'reels');
 
   static const _defaults = ['music', 'vpn', 'battery', 'share'];
   static Map<String, dynamic> _use = {}; // id -> [count, last opened ms]

@@ -624,7 +624,8 @@ class _ProfilePageState extends State<ProfilePage> {
     try {
       final path = await PhoneApi.pickImage();
       if (path != null) {
-        setState(() => p = p.copy(photo: path));
+        p = p.copy(photo: path);
+        if (mounted) setState(() {});
         await _save();
       }
     } catch (e) {

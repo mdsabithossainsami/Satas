@@ -90,7 +90,7 @@ class _BatteryPageState extends State<BatteryPage> {
       subtitle: 'Charging habits, records and alerts',
       back: true,
       onRefresh: _load,
-      children: l == null || s == null
+      children: l == null || s == null || asJson(l['battery'])['level'] == null
           ? [const Padding(padding: EdgeInsets.all(60), child: Center(child: CircularProgressIndicator()))]
           : [
               _levelCard(asJson(l['battery']), s),
@@ -307,8 +307,8 @@ class _BatteryPageState extends State<BatteryPage> {
   // ---------------- voltage / power / current ----------------
 
   Widget _electricCard(Json b) {
-    final ma = (b['currentMa'] as num).toDouble();
-    final v = (b['voltageMv'] as num) / 1000;
+    final ma = ((b['currentMa'] as num?) ?? 0).toDouble();
+    final v = ((b['voltageMv'] as num?) ?? 0) / 1000;
     final w = ma / 1000 * v;
     final hour = today.where((x) => DateTime.now().difference(x.t).inMinutes <= 60).map((x) => x.currentMa).toList();
     final avg = hour.isEmpty ? null : hour.reduce((a, b) => a + b) / hour.length;
@@ -414,8 +414,8 @@ class _BatteryPageState extends State<BatteryPage> {
         CardHeader(Icons.ev_station_rounded, AppColors.green, 'Charging',
             subtitle: 'Tracked since ${_when(s['since'] as num?).split(',').first}'),
         const SizedBox(height: 12),
-        _statRow(Icons.power_rounded, '${s['chargerConnected']}  (${(s['perDay'] as num).toStringAsFixed(1)} per day)', 'Charger connected'),
-        _statRow(Icons.autorenew_rounded, (s['cycles'] as num).toStringAsFixed(1), 'Charging cycles (100% charged = 1 cycle)'),
+        _statRow(Icons.power_rounded, '${s['chargerConnected']}  (${((s['perDay'] as num?) ?? 0).toStringAsFixed(1)} per day)', 'Charger connected'),
+        _statRow(Icons.autorenew_rounded, ((s['cycles'] as num?) ?? 0).toStringAsFixed(1), 'Charging cycles (100% charged = 1 cycle)'),
         _statRow(Icons.battery_full_rounded, last90 == null ? 'Not yet' : _when(last90['t'] as num), 'Last charged to 90% or more${last90 == null ? '' : '  (${last90['level']}%)'}'),
         const SizedBox(height: 10),
         const Center(child: Text('Average charging', style: T.title)),
