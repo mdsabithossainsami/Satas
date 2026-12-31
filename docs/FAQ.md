@@ -34,7 +34,10 @@ Yes, since 1.26.23. One file works on the usual kinds of Linux: [how to start it
 No. Everything is saved on your PC, and there is no Satas server it could be sent to. See [PRIVACY](../PRIVACY.md).
 
 **Does Satas save what I type?**
-No. On Windows it counts how often each key was pressed, as numbers per hour. The order, and the text, are never saved. On a Mac it knows only how many keys there were in all. On Linux it does not count keys.
+No. On Windows and on Linux with X11 it counts how often each key was pressed, as numbers per hour. The order, and the text, are never saved. On a Mac it knows only how many keys there were in all.
+
+**Can it save every picture and video?**
+No. It saves what is public, or what you can see yourself after you sign in. Some websites protect their videos, and Satas does not break such a protection. Save only what you are allowed to save.
 
 **I don't need half of these things. Can I hide them?**
 Yes. Use **Choose what this tab shows** at the top right of a tab, or hide whole tabs with the arrows at the bottom of the side bar. You can bring everything back.
