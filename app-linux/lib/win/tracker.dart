@@ -9,6 +9,7 @@ import '../core/store.dart';
 import '../core/safe_file.dart';
 import 'alerts.dart' show showToast;
 import 'backup.dart';
+import 'clicks.dart' show ClickRecorder;
 import 'cyber/watch.dart' show guardBackground;
 import 'datalog.dart';
 import 'daylog.dart';
@@ -170,14 +171,33 @@ Future<void> runTracker() async {
     } catch (_) {}
   });
   DayLog.tick().catchError((_) {});
-  var busy = false, locked = false, ticks = 0;
-  Timer.periodic(const Duration(seconds: step), (_) async {
-    if (_stopFile.existsSync() || _lock == null) {
+  Timer.periodic(const Duration(seconds: 20), (_) {
+    try {
+      PowerLog.look();
+    } catch (_) {}
+  });
+  var busy = false, locked = false, ticks = 0, seconds = 0;
+  // Keys and clicks (numbers only): taken in every second, saved every 30.
+  Timer.periodic(const Duration(seconds: 1), (_) {
+    try {
+      ClickRecorder.tick(save: ++seconds % 30 == 0, locked: locked);
+    } catch (_) {}
+  });
+  void quit() {
+    for (final save in [ClickRecorder.quit, () => day.save(), PowerLog.save]) {
       try {
-        day.save();
+        save();
       } catch (_) {}
-      exit(0);
     }
+    exit(0);
+  }
+
+  // Signing out or turning off: Linux asks programs to end first.
+  for (final s in [ProcessSignal.sigterm, ProcessSignal.sighup]) {
+    s.watch().listen((_) => quit());
+  }
+  Timer.periodic(const Duration(seconds: step), (_) async {
+    if (_stopFile.existsSync() || _lock == null) quit();
     if (busy) return;
     busy = true;
     try {

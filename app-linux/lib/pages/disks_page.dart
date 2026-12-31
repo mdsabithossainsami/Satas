@@ -19,6 +19,7 @@ import '../win/disk.dart';
 import '../ui/summary.dart';
 import '../win/live.dart';
 import '../win/smart.dart';
+import 'disk_apps.dart';
 import 'disk_parts.dart';
 import 'files_tools_page.dart' show DuplicatesPage;
 import 'system_widgets.dart' show fmtRate;

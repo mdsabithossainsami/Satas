@@ -7,6 +7,7 @@ import 'dart:isolate';
 import '../core/paths.dart';
 import '../core/safe_file.dart';
 import 'meters.dart' show readBattery;
+import 'disk_log.dart' show DiskDay;
 import 'sysinfo.dart';
 
 File _file(DateTime d) => File('${usageDir.path}/power-${d.toIso8601String().substring(0, 10)}.json');
@@ -128,36 +129,70 @@ List<BatSession> batSessions(List<PowerDay> days) {
   return out.reversed.toList();
 }
 
+/// One program at one look: processor time, bytes read and written, its number and that of its parent.
+typedef Seen = ({int cpu, int read, int written, int id, int parent});
+
+/// When a program ends, Linux adds all it read and wrote to the program that started it. That was counted already,
+/// so this says how much to take off: number of the program that is still there -> (read, written).
+Map<int, (int, int)> inherited(Map<String, Seen> before, Map<String, Seen> now) {
+  final byId = {for (final s in before.values) s.id: s}, alive = {for (final s in now.values) s.id}, out = <int, (int, int)>{};
+  for (final e in before.entries) {
+    if (now.containsKey(e.key) || e.value.read + e.value.written == 0) continue;
+    var up = e.value.parent;
+    for (var i = 0; i < 50 && !alive.contains(up) && byId.containsKey(up); i++) {
+      up = byId[up]!.parent; // its parent ended too: the next one up got both
+    }
+    final o = out[up] ?? (0, 0);
+    out[up] = (o.$1 + e.value.read, o.$2 + e.value.written);
+  }
+  return out;
+}
+
+/// The recorder: [look] every 20 seconds, so programs that run only briefly count too, and [tick] once a minute.
 class PowerLog {
-  static Map<String, (int, int, int)>? _before;
+  static Map<String, Seen>? _before;
   static PowerDay? _today;
+  static DiskDay? _disk;
   static int _n = 0;
 
-  static void tick() {
+  static void save() {
+    _today?.save();
+    _disk?.save();
+  }
+
+  static PowerDay look() {
     final now = DateTime.now();
     final b = readBattery();
     if (_today != null && (_today!.day.day != now.day || _today!.day.month != now.month)) {
-      _today!.save();
-      _today = null;
+      save();
+      _today = _disk = null;
     }
-    final day = _today ??= PowerDay.toContinue(DateTime(now.year, now.month, now.day));
+    final date = DateTime(now.year, now.month, now.day);
+    final day = _today ??= PowerDay.toContinue(date), disk = _disk ??= DiskDay.toContinue(date);
     final onBattery = b.present && !b.ac;
-    final next = <String, (int, int, int)>{};
-    for (final p in readProcs()) {
-      if (p.id == 0) continue;
-      next[p.key] = (p.cpu, p.read, p.written);
-      if (_before == null) continue;
+    final procs = readProcs(), before = _before;
+    final next = {for (final p in procs) if (p.id != 0) p.key: (cpu: p.cpu, read: p.read, written: p.written, id: p.id, parent: p.parent)};
+    final twice = before == null ? const <int, (int, int)>{} : inherited(before, next);
+    for (final p in procs) {
+      if (p.id == 0 || before == null) continue;
       // Not seen a minute ago: it started since then, so all it did is new.
-      final old = _before![p.key] ?? (0, 0, 0);
-      final cpu = p.cpu - old.$1, rd = p.read - old.$2, wr = p.written - old.$3;
+      final old = before[p.key], off = twice[p.id] ?? (0, 0);
+      final cpu = p.cpu - (old?.cpu ?? 0), rd = p.read - (old?.read ?? 0) - off.$1, wr = p.written - (old?.written ?? 0) - off.$2;
       if (cpu <= 0 && rd <= 0 && wr <= 0) continue;
-      final a = day.apps[procName(p)] ??= [0, 0, 0, 0];
+      final name = procName(p);
+      disk.add(name, now.hour, rd, wr);
+      final a = day.apps[name] ??= [0, 0, 0, 0];
       if (cpu > 0) a[onBattery ? 1 : 0] += cpu / 1e7;
       if (rd > 0) a[2] += rd;
       if (wr > 0) a[3] += wr;
     }
     _before = next;
-    if (b.present && b.full > 0) day.bat.add(BatPoint(now, b.remain / b.full * 100, b.ac, b.rate));
-    if (_n++ % 2 == 1) day.save();
+    return day;
+  }
+
+  static void tick() {
+    final b = readBattery(), day = look();
+    if (b.present && b.full > 0) day.bat.add(BatPoint(DateTime.now(), b.remain / b.full * 100, b.ac, b.rate));
+    if (_n++ % 2 == 1) save();
   }
 }

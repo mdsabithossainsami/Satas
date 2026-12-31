@@ -17,6 +17,7 @@ import 'cyber/watch_page.dart';
 import 'cyber/wifi_page.dart';
 import 'clean_page.dart';
 import 'clicks_page.dart';
+import 'disk_apps.dart' show DiskAppsPage;
 import 'dns_page.dart';
 import 'backup_page.dart';
 import 'files_tools_page.dart';
@@ -97,6 +98,7 @@ List<SearchItem> searchIndex(List<(IconData, String)> tabs) {
     SearchItem('Browser links', 'Bookmarks and quick links from your browsers', Icons.bookmarks_rounded, 'Explore', page: () => const LinksPage(), keys: 'links bookmarks brave chrome edge librewolf firefox quick links browser'),
     SearchItem('ZIP & 7z', 'Pack or unpack with a password', Icons.folder_zip_rounded, 'Life', page: () => const ArchivePage(), keys: 'zip 7z rar password archive extract compress'),
     SearchItem('Lock a folder', 'AES-256 password', Icons.lock_rounded, 'Life', page: () => const ArchivePage(lockMode: true), keys: 'secure folder encrypt hide'),
+    SearchItem('Apps on the disk', 'Which app read and wrote how much, by day and hour', Icons.data_usage_rounded, 'Disks', page: () => const DiskAppsPage(), keys: 'read write disk use gb per app ssd wear io history hour day'),
     SearchItem('Duplicate files', 'Same file saved twice', Icons.copy_all_rounded, 'Disks', page: () => const DuplicatesPage(), keys: 'duplicates copies'),
     SearchItem('Backup Satas', 'Settings and history in one file', Icons.backup_rounded, 'Settings', page: () => const BackupPage(), keys: 'restore export'),
     SearchItem('VirusTotal', 'Is this file or link safe?', Icons.coronavirus_rounded, 'Cyber Lab', page: () => const VirusTotalPage(), keys: 'virus scan malware hash url check'),
