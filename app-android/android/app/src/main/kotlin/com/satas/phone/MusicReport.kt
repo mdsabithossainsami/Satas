@@ -14,9 +14,17 @@ object MusicReport {
         pkg
     }
 
-    /** [days] = 1 for today, 7 for the last week, 30 for the last month. */
-    fun build(ctx: Context, days: Int): Map<String, Any?> {
+    /** [asked] = 1 for today, 7 for the last week, 30 for the last month, 365 for a year, 0 for everything. */
+    fun build(ctx: Context, asked: Int): Map<String, Any?> {
         MusicTracker.flushAll()
+        val perDay = MusicTracker.perDay(ctx)
+        val first = perDay.keys.firstOrNull()
+        val sinceFirst = if (first == null) 1 else try {
+            val f = java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US)
+            (Math.round((f.parse(HistoryStore.dayKey())!!.time - f.parse(first)!!.time) / 86_400_000.0).toInt() + 1).coerceIn(1, 3650)
+        } catch (_: Exception) { 1 }
+        val days = if (asked <= 0) sinceFirst else asked
+        fun sum(n: Int): Long { val from = HistoryStore.dayKey(n - 1); return perDay.filterKeys { it >= from }.values.sum() }
         val raw = MusicTracker.read(ctx, days - 1).sortedBy { it["start"] as Long }
 
         // Glue pieces of the same listen back together (pause/resume, or the log being saved mid-song).
@@ -51,12 +59,12 @@ object MusicReport {
         val apps = listens.groupBy { it.app }.map { (a, l) -> mapOf("app" to appName(pm, a), "pkg" to a, "ms" to l.sumOf { it.ms }) }
             .sortedByDescending { it["ms"] as Long }
         val outputs = listens.groupBy { it.output }.mapValues { (_, l) -> l.sumOf { it.ms } }
-        val byDay = (days - 1 downTo 0).map { d ->
-            val start = DataUsage.startOfDay(d)
-            val end = if (d == 0) Long.MAX_VALUE else DataUsage.startOfDay(d - 1)
-            mapOf("day" to HistoryStore.dayKey(d), "ms" to listens.filter { it.start in start until end }.sumOf { it.ms })
-        }
+        // a year or more is shown by month
+        val byDay = if (days <= 31) (days - 1 downTo 0).map { HistoryStore.dayKey(it).let { k -> mapOf("day" to k, "ms" to (perDay[k] ?: 0L)) } }
+            else perDay.filterKeys { it >= HistoryStore.dayKey(days - 1) }.entries.groupBy { it.key.take(7) }.map { (m, l) -> mapOf("day" to m, "ms" to l.sumOf { it.value }) }
         return mapOf(
+            "totals" to mapOf("today" to sum(1), "week" to sum(7), "month" to sum(30), "year" to sum(365), "all" to perDay.values.sum()),
+            "since" to first, "activeDays" to perDay.size, "best" to perDay.maxByOrNull { it.value }?.let { mapOf("day" to it.key, "ms" to it.value) },
             "days" to days, "totalMs" to totalMs, "plays" to plays, "uniqueSongs" to songs.size,
             "songs" to songs.take(50), "artists" to artists.take(20), "apps" to apps, "outputs" to outputs,
             "byDay" to byDay, "nowPlaying" to MusicTracker.nowPlaying(),

@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../core/api.dart';
-import '../core/edition.dart';
 import '../core/store.dart';
 import '../ui/glass.dart';
 import '../ui/skin.dart' show rad;
@@ -218,7 +217,7 @@ class _SatasMusicPageState extends State<SatasMusicPage> {
     (Icons.home_rounded, 'Home'),
     (Icons.search_rounded, 'Search'),
     (Icons.library_music_rounded, 'Library'),
-    if (!kFamily) (Icons.insights_rounded, 'Stats'),
+    (Icons.timer_rounded, 'Time'),
   ];
 
   @override
@@ -250,7 +249,7 @@ class _SatasMusicPageState extends State<SatasMusicPage> {
       _HomeTab(onSearch: () => _go(1)),
       const _SearchTab(),
       _LibraryTab(key: ValueKey(libKey)),
-      if (!kFamily) const MusicPage(back: false),
+      const MusicPage(back: false),
     ];
     return PopScope(
       canPop: tab == 0,
@@ -1329,7 +1328,8 @@ class _MyListPageState extends State<_MyListPage> {
                   onSelected: (v) async {
                     if (v == 'name') {
                       final n = await _Lists.askName(context, 'Rename', '${widget.l['name']}');
-                      if (n != null) setState(() => widget.l['name'] = n);
+                      if (n != null) widget.l['name'] = n;
+                      if (mounted) setState(() {});
                       _Lists.save();
                     } else if (v == 'save') {
                       for (final s in items.where((e) => '${e['id']}'.length == 11)) {

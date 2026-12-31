@@ -52,8 +52,9 @@ object MusicCore {
                     if (fails < 3 && p.hasNextMediaItem()) { p.seekToNextMediaItem(); p.prepare(); p.play() }
                     else { problem = if (id.length == 11) "YouTube did not give this song. Try again later, or update the engine in Downloader › Settings." else "This file could not be played."; fails = 0 }
                 }
-                override fun onIsPlayingChanged(on: Boolean) { if (on) { fails = 0; problem = "" } }
+                override fun onIsPlayingChanged(on: Boolean) { if (on) { fails = 0; problem = "" }; tellTracker(ctx) }
                 override fun onMediaItemTransition(m: MediaItem?, reason: Int) {
+                    tellTracker(ctx)
                     m?.let { mi ->
                         if (mi.mediaId.length == 11) Thread { YtMusic.played(ctx.applicationContext, mapOf("id" to mi.mediaId,
                             "title" to mi.mediaMetadata.title?.toString(), "artist" to mi.mediaMetadata.artist?.toString(),
@@ -70,6 +71,14 @@ object MusicCore {
         }
 
     fun current(): ExoPlayer? = player
+
+    /** Listening time without Notification access: the player reports itself. Main thread only. */
+    fun tellTracker(ctx: Context) {
+        val p = player ?: return
+        val m = p.currentMediaItem?.mediaMetadata ?: return
+        try { MusicTracker.own(ctx, m.title?.toString() ?: "", m.artist?.toString() ?: "", "", p.isPlaying) } catch (_: Exception) {}
+    }
+
     private var fails = 0
     private var readyOnce = false
     @Volatile private var problem = ""

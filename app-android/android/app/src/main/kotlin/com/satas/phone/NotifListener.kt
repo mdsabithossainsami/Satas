@@ -31,6 +31,7 @@ class NotifListener : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         MusicTracker.detach()
+        MusicCore.tellTracker(this) // a song still playing in Satas goes on being counted
         super.onListenerDisconnected()
     }
 
@@ -103,6 +104,7 @@ object NotifCounter {
  * Follows the phone's media sessions. Each listen is written as one line:
  *   music/2026-12-13.tsv   start \t end \t listenedMs \t app \t title \t artist \t album \t output
  * A song counts as "played" when it was listened to for at least 30 seconds.
+ * Without Notification access only Satas' own player is counted (it reports itself through [own]).
  */
 object MusicTracker {
     private val main = Handler(Looper.getMainLooper())
@@ -133,7 +135,16 @@ object MusicTracker {
             m.addOnActiveSessionsChangedListener(sessionsListener, comp, main)
             refresh(m.getActiveSessions(comp))
         } catch (_: Exception) {
+            msm = null
         }
+    }
+
+    /** Satas' own player tells what it plays. Ignored while Android reports every player, this one included. */
+    @Synchronized
+    fun own(c: Context, title: String, artist: String, album: String, playing: Boolean) {
+        if (msm != null) return
+        ctx = c.applicationContext
+        step(c.packageName, title.trim(), artist.trim(), album.trim(), playing)
     }
 
     @Synchronized
@@ -141,7 +152,10 @@ object MusicTracker {
         try { msm?.removeOnActiveSessionsChangedListener(sessionsListener) } catch (_: Exception) {}
         callbacks.forEach { (mc, cb) -> try { mc.unregisterCallback(cb) } catch (_: Exception) {} }
         callbacks.clear()
-        flushAll()
+        msm = null
+        // nobody tells us any more when these stop, so they end here
+        current.values.forEach { finish(it) }
+        current.clear()
     }
 
     @Synchronized
@@ -189,8 +203,10 @@ object MusicTracker {
         val title = md?.getString(MediaMetadata.METADATA_KEY_TITLE)?.trim().orEmpty()
         val artist = (md?.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: md?.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST))?.trim().orEmpty()
         val album = md?.getString(MediaMetadata.METADATA_KEY_ALBUM)?.trim().orEmpty()
-        val playing = mc.playbackState?.state == PlaybackState.STATE_PLAYING
-        val pkg = mc.packageName
+        step(mc.packageName, title, artist, album, mc.playbackState?.state == PlaybackState.STATE_PLAYING)
+    }
+
+    private fun step(pkg: String, title: String, artist: String, album: String, playing: Boolean) {
         val now = System.currentTimeMillis()
         var p = current[pkg]
 
@@ -239,6 +255,8 @@ object MusicTracker {
         val now = System.currentTimeMillis()
         for (p in current.values.toList()) {
             val wasPlaying = p.playingSince != null
+            // under 5 s nothing is written, so leave it running instead of losing it
+            if (p.listenedMs + (p.playingSince?.let { now - it } ?: 0L) < 5_000) continue
             finish(p, now)
             // keep tracking it as a continuation
             current[p.pkg] = Play(p.pkg, p.title, p.artist, p.album, now, p.output).apply {
@@ -253,6 +271,24 @@ object MusicTracker {
             val p = current.values.firstOrNull { it.playingSince != null } ?: return null
             return mapOf("title" to p.title, "artist" to p.artist, "app" to p.pkg, "output" to p.output)
         }
+    }
+
+    private val dayMs = HashMap<String, Long>() // finished days do not change any more
+
+    /** Listening time of every day that has any: day -> ms. */
+    fun perDay(c: Context): java.util.SortedMap<String, Long> {
+        val out = java.util.TreeMap<String, Long>()
+        val today = HistoryStore.dayKey()
+        for (f in File(c.filesDir, "music").listFiles() ?: emptyArray()) {
+            if (!f.name.endsWith(".tsv")) continue
+            val day = f.name.removeSuffix(".tsv")
+            val id = "$day ${f.length()} ${f.lastModified()}"
+            val known = synchronized(dayMs) { dayMs[id] }
+            val ms = known ?: try { f.sLines().sumOf { it.split('\t').getOrNull(2)?.toLongOrNull() ?: 0L } } catch (_: Exception) { 0L }
+            if (known == null && day != today) synchronized(dayMs) { dayMs[id] = ms }
+            if (ms > 0) out[day] = ms
+        }
+        return out
     }
 
     /** All listens from [fromDaysAgo] up to today. */
