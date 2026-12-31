@@ -6,10 +6,14 @@ import 'package:flutter/services.dart';
 
 import '../core/api.dart';
 import '../core/format.dart';
+import '../core/page_look.dart' show pageItemName, pageResult;
+import '../core/social.dart';
 import '../core/store.dart';
 import '../ui/glass.dart';
 import '../ui/skin.dart' show rad;
 import '../ui/theme.dart';
+import 'media_sheet.dart';
+import 'page_reader.dart';
 import 'secure_folder_page.dart';
 import 'tools/common.dart' show glassInput;
 import 'web_browser_page.dart';
@@ -30,6 +34,7 @@ class DlCfg {
   static String rate = '';
   static bool siteFolders = true;
   static bool ownPlayer = true;
+  static bool more = false; // show every option, not only quality
   static bool _loaded = false;
 
   static Future<void> load() async {
@@ -48,6 +53,7 @@ class DlCfg {
       rate = '${j['rate'] ?? ''}';
       siteFolders = j['siteFolders'] != false;
       ownPlayer = j['ownPlayer'] != false;
+      more = j['more'] == true;
     }
     _loaded = true;
   }
@@ -65,6 +71,7 @@ class DlCfg {
         'rate': rate,
         'siteFolders': siteFolders,
         'ownPlayer': ownPlayer,
+        'more': more,
       });
 }
 
@@ -241,7 +248,7 @@ class DlJobs {
 // ---------------------------------------------------------------- analysing a link
 
 /// Reads a link and shows what can be downloaded from it.
-/// [found] = videos the Satas browser spotted inside the page (used when the site itself isn't supported).
+/// [found] = what the Satas browser saw on the page (used when the site itself isn't supported).
 /// When Satas opens: if a new link was copied, offer to download it. Never runs when the switch is off,
 /// and only a short fingerprint of the last link is kept, so the same link isn't offered twice.
 Future<void> checkClipboardLink(BuildContext context, void Function(String url) open) async {
@@ -263,7 +270,7 @@ Future<void> checkClipboardLink(BuildContext context, void Function(String url) 
   ));
 }
 
-Future<void> analyzeLink(BuildContext context, String raw, {bool fromBrowser = false, List<Json> found = const [], String? pageTitle, String? ua}) async {
+Future<void> analyzeLink(BuildContext context, String raw, {bool fromBrowser = false, Json? found, String? ua}) async {
   final url = findUrl(raw);
   if (url == null) {
     dlToast(context, 'That doesn\'t look like a link');
@@ -297,6 +304,7 @@ Future<void> analyzeLink(BuildContext context, String raw, {bool fromBrowser = f
   if (!context.mounted) return;
   final nav = Navigator.of(context);
   var cancelled = false;
+  final now = ValueNotifier('The first time takes a little longer.');
   showDialog(
     context: context,
     barrierDismissible: false,
@@ -312,7 +320,7 @@ Future<void> analyzeLink(BuildContext context, String raw, {bool fromBrowser = f
               const SizedBox(height: 4),
               Text(Uri.tryParse(url)?.host ?? url, style: T.small, maxLines: 1, overflow: TextOverflow.ellipsis),
               const SizedBox(height: 4),
-              const Text('The first time takes a little longer.', style: T.small),
+              ValueListenableBuilder(valueListenable: now, builder: (_, t, _) => Text(t, style: T.small)),
             ]),
           ),
         ]),
@@ -328,9 +336,29 @@ Future<void> analyzeLink(BuildContext context, String raw, {bool fromBrowser = f
     ),
   );
   Json? info;
-  String? err;
-  try {
-    info = await PhoneApi.dlInfo(url, playlist: playlist, cookies: DlCfg.cookies);
+  String? err, go;
+  NeedsSignIn? closed;
+  if (socialSite(url) != null) {
+    // pictures, albums and mixed posts: yt-dlp only knows the videos there
+    try {
+      info = await readSocial(url, say: (t) => now.value = t);
+    } on NeedsSignIn catch (e) {
+      closed = e;
+    } catch (_) {}
+    if (info == null && DlCfg.cookies) {
+      try {
+        final c = await PhoneApi.webCookie(url);
+        if (c.isNotEmpty) info = await readSocial(url, get: (u) => getPage(u, cookie: c), say: (t) => now.value = t);
+      } on NeedsSignIn catch (e) {
+        closed = e;
+      } catch (_) {}
+    }
+  }
+  final post = info;
+  if (post?['video'] is String) go = '${post!['video']}';
+  if (!cancelled && (post == null || go != null)) try {
+    info = await PhoneApi.dlInfo(go ?? url, playlist: playlist, cookies: DlCfg.cookies).timeout(Duration(seconds: go == null ? 120 : 25));
+    if (go != null) info['title'] = post!['title'];
   } on PlatformException catch (e) {
     err = e.message ?? '$e';
   } catch (e) {
@@ -339,19 +367,48 @@ Future<void> analyzeLink(BuildContext context, String raw, {bool fromBrowser = f
   if (cancelled) return;
   if (nav.canPop()) nav.pop();
   if (!context.mounted) return;
-  if (info == null || info.isEmpty) {
-    if (found.isNotEmpty) {
-      await glassSheet(context, (ctx) => FoundSheet(found, pageUrl: url, pageTitle: pageTitle, ua: ua));
+  if (post != null && (go == null || info == null || info.isEmpty || info['formats'] == null)) {
+    await glassSheet(context, (ctx) => MediaSheet(post));
+    return;
+  }
+  // a page yt-dlp only half understands gives no format at all
+  if (info != null && info['_type'] != 'playlist' && info['formats'] == null && info['url'] == null) info = null;
+  if (info == null || info.isEmpty || info['_type'] == 'playlist' && (info['entries'] as List? ?? const []).isEmpty) {
+    if (found != null && (found['entries'] as List).isNotEmpty) {
+      await glassSheet(context, (ctx) => MediaSheet(found, ua: ua));
       return;
     }
+    if (closed != null) return _signIn(context, url, closed.site);
     await _fallback(context, url, err ?? 'Nothing found');
     return;
   }
   if (info['_type'] == 'playlist' && info['entries'] is List) {
     await glassSheet(context, (ctx) => _PlaylistSheet(info!, url));
   } else {
-    await glassSheet(context, (ctx) => _OptionsSheet(info!, url));
+    await glassSheet(context, (ctx) => _OptionsSheet(info!, go ?? url));
   }
+}
+
+/// The site shows this only to people who are signed in; that is the user's own step, in the Satas browser.
+Future<void> _signIn(BuildContext context, String url, String site) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text('$site wants you to sign in'),
+      content: Text(dlPopupMode
+          ? 'Open Satas, go to $site in its browser and sign in there. Then turn on "Use browser login" in the downloader settings and share the link again.'
+          : 'Sign in to $site in the Satas browser, then open the post there and tap Download.\n\nYour sign-in stays on this phone and goes only to $site. Very many downloads in a short time can make $site limit an account.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(dlPopupMode ? 'Open Satas' : 'Open the browser')),
+      ],
+    ),
+  );
+  if (ok != true || !context.mounted) return;
+  if (dlPopupMode) return PhoneApi.openSatasDownloads();
+  DlCfg.cookies = true;
+  await DlCfg.save();
+  if (context.mounted) await SubPage.open(context, WebBrowserPage(start: url));
 }
 
 String _shortErr(String e) {
@@ -410,9 +467,24 @@ Future<void> _fallback(BuildContext context, String url, String err) async {
     }
     return;
   }
-  if (images.isNotEmpty) {
-    await glassSheet(context, (ctx) => _ImagesSheet(images, note: _shortErr(err)));
-    return;
+  // a page: look at it the way a browser does
+  if (type != null) {
+    Json? seen;
+    var stopped = false;
+    try {
+      seen = await readPageInWindow(context, url);
+      stopped = seen == null && images.isEmpty;
+    } catch (_) {} // no web view here: the plain page has to do
+    if (!context.mounted) return;
+    final l = [...?(seen?['entries'] as List?)?.cast<Map<String, dynamic>>()], had = {for (final e in l) '${e['url']}'.split('?').first};
+    for (final (k, u) in images.indexed) {
+      if (had.add(u.split('?').first)) l.add({'url': u, 'kind': 'Picture', 'main': l.isEmpty || seen == null && k < 3, 'title': pageItemName(Uri.parse(u), 'Picture', '', k)});
+    }
+    if (l.isNotEmpty) {
+      await glassSheet(context, (ctx) => MediaSheet(seen == null ? pageResult(l, Uri.parse(url), '', '') : {...seen, 'entries': l}));
+      return;
+    }
+    if (stopped) err = 'No picture or video was found on this page. $err';
   }
   await showDialog(
     context: context,
@@ -732,10 +804,30 @@ class _OptionsSheetState extends State<_OptionsSheet> {
         ]),
       );
 
+  /// Best, and the ones people choose most.
+  List<int> get _few {
+    if (tab != 0 || video.length <= 4) return [for (var k = 0; k < _list.length; k++) k];
+    final out = <int>{0};
+    for (final want in const [1080, 720, 360]) {
+      final k = video.indexWhere((c) => (int.tryParse(c.quality) ?? 99999) <= want);
+      if (k >= 0) out.add(k);
+    }
+    return (out..add(pick)).toList()..sort();
+  }
+
+  void _setMore() => setState(() {
+        DlCfg.more = !DlCfg.more;
+        if (!DlCfg.more) {
+          part = hide = false; // what is hidden must not change a download
+          when = 'now';
+        }
+        DlCfg.save();
+      });
+
   @override
   Widget build(BuildContext context) {
     final thumb = i['thumbnail'] as String?;
-    final l = _list;
+    final l = _list, more = DlCfg.more;
     return SingleChildScrollView(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -769,7 +861,7 @@ class _OptionsSheetState extends State<_OptionsSheet> {
         ]),
         const SizedBox(height: 16),
         Segmented(
-          options: ['Video ${video.length}', 'Audio', 'Picture'],
+          options: const ['Video', 'Music', 'Picture'],
           selected: tab,
           onChanged: (t) => setState(() {
             tab = t;
@@ -780,9 +872,9 @@ class _OptionsSheetState extends State<_OptionsSheet> {
         if (l.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 18),
-            child: Text(tab == 0 ? 'No video here. Try Audio.' : 'Nothing to save here.', style: T.sub, textAlign: TextAlign.center),
+            child: Text(tab == 0 ? 'No video here. Try Music.' : 'Nothing to save here.', style: T.sub, textAlign: TextAlign.center),
           ),
-        for (var k = 0; k < l.length; k++)
+        for (final k in more ? [for (var k = 0; k < l.length; k++) k] : _few)
           InkWell(
             borderRadius: BorderRadius.circular(rad(14)),
             onTap: () => setState(() => pick = k),
@@ -802,7 +894,7 @@ class _OptionsSheetState extends State<_OptionsSheet> {
             ),
           ),
         // ---- sound languages
-        if (tracks.isNotEmpty && tab != 2) ...[
+        if (more && tracks.isNotEmpty && tab != 2) ...[
           _section(tab == 0 ? 'Sound tracks' : 'Language',
               tab == 0 ? 'This video has ${tracks.length} languages. Pick two or more to keep them all (switch in your player).' : 'Pick the language to save.'),
           Wrap(spacing: 8, runSpacing: 8, children: [
@@ -825,7 +917,7 @@ class _OptionsSheetState extends State<_OptionsSheet> {
           ]),
         ],
         // ---- subtitles
-        if (tab == 0 && subsList.isNotEmpty) ...[
+        if (more && tab == 0 && subsList.isNotEmpty) ...[
           _section('Subtitles', 'Chosen ones are put inside the video. Tap to add.'),
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final s in subsList.take(40))
@@ -844,7 +936,7 @@ class _OptionsSheetState extends State<_OptionsSheet> {
               onChanged: (v) => setState(() => subFiles = v),
             ),
         ],
-        if (tab == 0 && l.isNotEmpty) ...[
+        if (more && tab == 0 && l.isNotEmpty) ...[
           _section('File type', container == 'mkv' ? 'MKV keeps every sound track and subtitle at full quality. Plays in VLC, MX Player and most phones.' : 'MP4 plays everywhere.'),
           Segmented(options: const ['MP4', 'MKV'], selected: container == 'mkv' ? 1 : 0, onChanged: (v) => setState(() => container = v == 1 ? 'mkv' : 'mp4')),
           const SizedBox(height: 10),
@@ -854,7 +946,7 @@ class _OptionsSheetState extends State<_OptionsSheet> {
             const Expanded(child: Text('Title, channel, date, description, chapters and cover picture are saved inside the file.', style: T.small)),
           ]),
         ],
-        if (tab != 2 && l.isNotEmpty) ...[
+        if (more && tab != 2 && l.isNotEmpty) ...[
           SwitchListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 4),
             title: const Text('Only a part', style: T.body),
@@ -883,7 +975,7 @@ class _OptionsSheetState extends State<_OptionsSheet> {
         ],
         const SizedBox(height: 16),
         GlassButton(when == 'now' ? 'Download' : 'Plan download', icon: when == 'now' ? Icons.download_rounded : Icons.schedule_rounded, expand: true, busy: starting, onPressed: l.isEmpty || starting ? null : _go),
-        const SizedBox(height: 8),
+        TextButton.icon(onPressed: _setMore, icon: Icon(more ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 20), label: Text(more ? 'Fewer options' : 'More options')),
         Text('Saved in Download › Satas', style: T.small, textAlign: TextAlign.center),
         if (dlPopupMode)
           TextButton(onPressed: PhoneApi.openSatasDownloads, child: const Text('Open Satas downloads')),
@@ -947,81 +1039,6 @@ String langName(String code) {
   final parts = code.split(RegExp('[-_]'));
   final base = names[parts.first.toLowerCase()] ?? code;
   return parts.length > 1 && names.containsKey(parts.first.toLowerCase()) && parts[1].length == 2 ? '$base (${parts[1].toUpperCase()})' : base;
-}
-
-/// Videos and sounds the browser found inside a page (works on sites yt-dlp doesn't know).
-class FoundSheet extends StatefulWidget {
-  final List<Json> items; // {url, type: hls|dash|video|audio}
-  final String pageUrl;
-  final String? pageTitle, ua;
-  const FoundSheet(this.items, {super.key, required this.pageUrl, this.pageTitle, this.ua});
-  @override
-  State<FoundSheet> createState() => _FoundSheetState();
-}
-
-class _FoundSheetState extends State<FoundSheet> {
-  final Set<int> picked = {0};
-  bool starting = false;
-
-  String _label(Json m) {
-    final u = Uri.tryParse('${m['url']}');
-    final file = u?.pathSegments.where((s) => s.isNotEmpty).lastOrNull ?? '';
-    return switch ('${m['type']}') {
-      'hls' => 'Video stream (HLS)',
-      'dash' => 'Video stream (DASH)',
-      'page' => 'Embedded player',
-      _ => file.isEmpty ? 'Media file' : Uri.decodeComponent(file),
-    };
-  }
-
-  IconData _icon(Json m) => '${m['type']}' == 'audio' ? Icons.music_note_rounded : Icons.movie_rounded;
-
-  Future<void> _go() async {
-    setState(() => starting = true);
-    var n = 0;
-    final base = (widget.pageTitle ?? '').trim().isEmpty ? (Uri.tryParse(widget.pageUrl)?.host ?? 'Video') : widget.pageTitle!.trim();
-    for (final k in (picked.toList()..sort())) {
-      final m = widget.items[k];
-      final type = '${m['type']}';
-      n++;
-      await PhoneApi.dlStart(
-        url: '${m['url']}',
-        // streams go through yt-dlp + ffmpeg (joins the pieces); plain sound files are fetched directly
-        kind: type == 'audio' ? 'file' : 'video',
-        title: picked.length > 1 ? '$base ($n)' : base,
-        cookies: DlCfg.cookies,
-        opts: {'referer': widget.pageUrl, if (widget.ua != null) 'ua': widget.ua, 'container': DlCfg.container},
-      );
-    }
-    DlJobs.refresh();
-    if (mounted) {
-      Navigator.pop(context);
-      dlToast(context, n == 1 ? 'Download started' : '$n downloads started');
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('Found on this page', style: T.title),
-          const SizedBox(height: 4),
-          Text('${widget.items.length} video${widget.items.length == 1 ? '' : 's'} playing or loaded here. Pick what to save.', style: T.small),
-          const SizedBox(height: 10),
-          for (var k = 0; k < widget.items.length; k++)
-            CheckboxListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-              value: picked.contains(k),
-              onChanged: (v) => setState(() => v == true ? picked.add(k) : picked.remove(k)),
-              secondary: Icon(_icon(widget.items[k]), color: AppColors.pink),
-              title: Text(_label(widget.items[k]), style: T.body, maxLines: 2, overflow: TextOverflow.ellipsis),
-              subtitle: Text(Uri.tryParse('${widget.items[k]['url']}')?.host ?? '', style: T.small, maxLines: 1),
-            ),
-          const SizedBox(height: 12),
-          GlassButton('Download', icon: Icons.download_rounded, expand: true, busy: starting, onPressed: picked.isEmpty || starting ? null : _go),
-          const SizedBox(height: 8),
-          Text('Tip: play the video first so Satas can see it.', style: T.small, textAlign: TextAlign.center),
-        ]),
-      );
 }
 
 class _PlaylistSheet extends StatefulWidget {
@@ -1124,69 +1141,6 @@ class _PlaylistSheetState extends State<_PlaylistSheet> {
       ),
       const SizedBox(height: 10),
       GlassButton('Download ${chosen.length}', icon: Icons.download_rounded, expand: true, busy: starting, onPressed: chosen.isEmpty || starting ? null : _go),
-    ]);
-  }
-}
-
-class _ImagesSheet extends StatefulWidget {
-  final List<String> images;
-  final String note;
-  const _ImagesSheet(this.images, {this.note = ''});
-  @override
-  State<_ImagesSheet> createState() => _ImagesSheetState();
-}
-
-class _ImagesSheetState extends State<_ImagesSheet> {
-  final Set<int> chosen = {};
-
-  Future<void> _go() async {
-    for (final k in chosen) {
-      await PhoneApi.dlStart(url: widget.images[k], kind: 'file', title: 'Picture', cookies: DlCfg.cookies);
-    }
-    DlJobs.refresh();
-    if (mounted) {
-      Navigator.pop(context);
-      dlToast(context, '${chosen.length} pictures downloading');
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const Text('Pictures on this page', style: T.title),
-      if (widget.note.isNotEmpty) Text('No video found. ${widget.note}', style: T.small, maxLines: 2, overflow: TextOverflow.ellipsis),
-      const SizedBox(height: 12),
-      Flexible(
-        child: GridView.builder(
-          shrinkWrap: true,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 8, crossAxisSpacing: 8),
-          itemCount: widget.images.length,
-          itemBuilder: (_, k) => GestureDetector(
-            onTap: () => setState(() => chosen.contains(k) ? chosen.remove(k) : chosen.add(k)),
-            child: Stack(fit: StackFit.expand, children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(rad(12)),
-                child: Image.network(widget.images[k], fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => Container(color: Colors.white10, child: Icon(Icons.broken_image_rounded, color: AppColors.faint))),
-              ),
-              if (chosen.contains(k))
-                Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(rad(12)),
-                    border: Border.all(color: AppColors.cyan, width: 3),
-                    color: AppColors.cyan.withValues(alpha: 0.2),
-                  ),
-                  alignment: Alignment.topRight,
-                  padding: const EdgeInsets.all(6),
-                  child: Icon(Icons.check_circle_rounded, color: AppColors.cyan),
-                ),
-            ]),
-          ),
-        ),
-      ),
-      const SizedBox(height: 12),
-      GlassButton(chosen.isEmpty ? 'Tap pictures to choose' : 'Download ${chosen.length}',
-          icon: Icons.download_rounded, expand: true, onPressed: chosen.isEmpty ? null : _go),
     ]);
   }
 }
@@ -1303,7 +1257,7 @@ class _DownloaderPageState extends State<DownloaderPage> {
   int filter = 0; // All, Video, Music, Pictures, Files
   String engine = '';
   final sel = <String>{}; // picked history entries
-  bool allSaved = false, allJobs = false;
+  bool allSaved = false, allJobs = false, allSites = false;
 
   @override
   void initState() {
@@ -1398,8 +1352,9 @@ class _DownloaderPageState extends State<DownloaderPage> {
       if (mounted) dlToast(context, 'No link copied');
       return;
     }
-    link.text = u;
-    if (mounted) analyzeLink(context, u);
+    if (!mounted) return;
+    setState(() => link.text = u);
+    analyzeLink(context, u);
   }
 
   @override
@@ -1433,7 +1388,7 @@ class _DownloaderPageState extends State<DownloaderPage> {
               textInputAction: TextInputAction.go,
               enableIMEPersonalizedLearning: false,
               onSubmitted: (v) => analyzeLink(context, v),
-              decoration: glassInput('Paste a video, song or file link', icon: Icons.link_rounded).copyWith(
+              decoration: glassInput('Paste a link here', icon: Icons.link_rounded).copyWith(
                 suffixIcon: link.text.isEmpty
                     ? null
                     : IconButton(icon: const Icon(Icons.close_rounded, color: AppColors.sub), onPressed: () => setState(link.clear)),
@@ -1441,11 +1396,9 @@ class _DownloaderPageState extends State<DownloaderPage> {
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 12),
-            Row(children: [
-              Expanded(child: GlassButton('Paste', icon: Icons.content_paste_rounded, primary: false, onPressed: _paste)),
-              const SizedBox(width: 10),
-              Expanded(child: GlassButton('Download', icon: Icons.download_rounded, onPressed: () => analyzeLink(context, link.text))),
-            ]),
+            link.text.trim().isEmpty
+                ? GlassButton('Paste and go', icon: Icons.content_paste_go_rounded, expand: true, onPressed: _paste)
+                : GlassButton('Download', icon: Icons.download_rounded, expand: true, onPressed: () => analyzeLink(context, link.text)),
             const SizedBox(height: 10),
             const Text('Tip: in YouTube, Facebook or any app, tap Share › Satas.', style: T.small),
           ]),
@@ -1469,13 +1422,13 @@ class _DownloaderPageState extends State<DownloaderPage> {
               ),
               TextButton(onPressed: _clearSel, child: const Text('Clear', style: TextStyle(color: AppColors.red))),
             ]),
-          TextField(
+          if (history.length > 8) TextField(
             controller: search,
             style: T.body,
             onChanged: (_) => setState(() {}),
             decoration: glassInput('Search downloads', icon: Icons.search_rounded),
           ),
-          Segmented(
+          if (history.length > 8) Segmented(
             options: const ['All', 'Video', 'Music', 'Pictures', 'Files'],
             selected: filter,
             onChanged: (i) => setState(() => filter = i),
@@ -1497,16 +1450,16 @@ class _DownloaderPageState extends State<DownloaderPage> {
             ),
         ] else
           const EmptyHint(Icons.download_for_offline_rounded, 'No downloads yet',
-              'Paste a link, or open a site below and tap the download button while a video plays.'),
+              'Paste a link, or open a site above and tap Download there.'),
       ],
     );
   }
 
   Widget _sites() => Glass(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const Row(children: [
-            Expanded(child: Text('OPEN A SITE', style: T.label)),
-            Text('Hold one to remove it', style: T.small),
+          Row(children: [
+            const Expanded(child: Text('OPEN A SITE', style: T.label)),
+            if (allSites) const Text('Hold one to remove it', style: T.small),
           ]),
           const SizedBox(height: 12),
           ValueListenableBuilder<int>(valueListenable: DlSites.changes, builder: (context, _, _) => GridView.count(
@@ -1518,11 +1471,11 @@ class _DownloaderPageState extends State<DownloaderPage> {
             crossAxisSpacing: 8,
             childAspectRatio: 0.95,
             children: [
-              for (final s in [...DlSites.all, ('Add site', '', Icons.add_rounded, AppColors.sub)])
+              for (final s in allSites ? [...DlSites.all, ('Add site', '+', Icons.add_rounded, AppColors.sub), ('Less', '', Icons.expand_less_rounded, AppColors.sub)] : [...DlSites.all.take(7), ('More', '', Icons.expand_more_rounded, AppColors.sub)])
                 InkWell(
                   borderRadius: BorderRadius.circular(rad(16)),
-                  onLongPress: s.$2.isEmpty ? null : () => DlSites.remove(context, s.$1, s.$2),
-                  onTap: () => s.$2.isEmpty ? DlSites.add(context) : SubPage.open(context, WebBrowserPage(start: s.$2)),
+                  onLongPress: s.$2.length < 2 ? null : () => DlSites.remove(context, s.$1, s.$2),
+                  onTap: () => s.$2.isEmpty ? setState(() => allSites = !allSites) : s.$2 == '+' ? DlSites.add(context) : SubPage.open(context, WebBrowserPage(start: s.$2)),
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                     IconBadge(s.$3, s.$4, size: 44),
                     const SizedBox(height: 6),
@@ -1793,6 +1746,13 @@ class _DownloaderPageState extends State<DownloaderPage> {
               subtitle: const Text('Subtitles on/off, sound track and speed in one place', style: T.small),
               value: DlCfg.ownPlayer,
               onChanged: (v) => set(() => DlCfg.ownPlayer = v),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Show every option', style: T.body),
+              subtitle: const Text('Subtitles, sound languages, file type, cutting, Secure Folder, start later. Off = only quality and Download.', style: T.small),
+              value: DlCfg.more,
+              onChanged: (v) => set(() => DlCfg.more = v),
             ),
             const SizedBox(height: 6),
             const Text('SPEED LIMIT', style: T.label),
