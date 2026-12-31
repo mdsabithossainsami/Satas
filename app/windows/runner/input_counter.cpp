@@ -28,6 +28,11 @@ HWND g_window = nullptr;
 // Keys held down right now, so a held key counts once instead of repeating.
 // In memory only.
 bool g_down[SATAS_MAX_DEVICES][SATAS_KEYS] = {};
+// When it was last heard. A held key repeats all the time (the first time after
+// at most a second); after a longer silence it was let go where nobody could
+// see it, like Win+L on the lock screen, and this is a new press.
+DWORD g_heard[SATAS_MAX_DEVICES][SATAS_KEYS] = {};
+constexpr DWORD kStillHeld = 1200;
 
 // Precision touchpads report fingers and the physical button themselves; the
 // click that follows comes as a mouse event without a device. Putting the two
@@ -389,6 +394,15 @@ void OnInput(HRAWINPUT handle) {
     if (code == 0) {  // typed by a program: look up the place of the key
       UINT full = ::MapVirtualKeyW(k.VKey, MAPVK_VK_TO_VSC_EX);
       code = (full & 0x7F) | ((full & 0xFF00) ? 0x80 : 0);
+      // Docks and shortcut tools send a key that no keyboard has (0xE8, 0x0E...)
+      // to come to the front or to keep Start closed. Nobody pressed that. Whole
+      // letters (VK_PACKET: an on-screen keyboard, an emoji) do count.
+      if (code == 0 && in->header.hDevice == nullptr) {
+        if (k.VKey != VK_PACKET) {
+          return;
+        }
+        code = 0xF7;
+      }
     } else if (k.Flags & RI_KEY_E0) {
       code |= 0x80;
     } else if (k.Flags & RI_KEY_E1) {
@@ -400,10 +414,14 @@ void OnInput(HRAWINPUT handle) {
       return;
     }
     bool& down = g_down[slot][code];
+    // When it was pressed, not when this program got round to it.
+    const DWORD at = static_cast<DWORD>(::GetMessageTime());
+    const bool held = down && at - g_heard[slot][code] < kStillHeld;
+    g_heard[slot][code] = at;
 
     if (k.Flags & RI_KEY_BREAK) {
       down = false;
-    } else if (!down) {
+    } else if (!held) {
       down = true;
       Add(slot, 0);
       ::InterlockedIncrement(&g_write->devices[slot].keys[code]);
@@ -469,10 +487,20 @@ int SatasOnly(const wchar_t* name) {
 }
 
 int SatasInputStart(const wchar_t* map_name) {
-
   if (g_window != nullptr) {
     return 1;
   }
+  // Switched off and on again: the numbers of before are saved already.
+  if (g_write != nullptr) {
+    ::UnmapViewOfFile(g_write);
+    g_write = nullptr;
+  }
+  if (g_map != nullptr) {
+    ::CloseHandle(g_map);
+    g_map = nullptr;
+  }
+  g_known.clear();  // places in the old list
+  g_pads.clear();
   g_map = ::CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0,
                                sizeof(SatasInputCounts), map_name);
   if (g_map == nullptr) {
@@ -560,20 +588,25 @@ void SatasInputStop() {
   ::DestroyWindow(g_window);
   g_window = nullptr;
   g_write->running = 0;
+  ::ZeroMemory(g_down, sizeof(g_down));
 }
 
 const SatasInputCounts* SatasInputView(const wchar_t* map_name) {
   if (g_write != nullptr) {
     return g_write;
   }
-  if (g_read == nullptr) {
-    HANDLE map = ::OpenFileMappingW(FILE_MAP_READ, FALSE, map_name);
-    if (map == nullptr) {
-      return nullptr;
-    }
-    g_read = static_cast<const SatasInputCounts*>(
-        ::MapViewOfFile(map, FILE_MAP_READ, 0, 0, 0));
-    ::CloseHandle(map);
+  // Looked up every time: a recorder that started anew (an update) has new
+  // numbers, and the old ones would stand still here for ever.
+  if (g_read != nullptr) {
+    ::UnmapViewOfFile(g_read);
+    g_read = nullptr;
   }
+  HANDLE map = ::OpenFileMappingW(FILE_MAP_READ, FALSE, map_name);
+  if (map == nullptr) {
+    return nullptr;
+  }
+  g_read = static_cast<const SatasInputCounts*>(
+      ::MapViewOfFile(map, FILE_MAP_READ, 0, 0, 0));
+  ::CloseHandle(map);
   return g_read != nullptr && g_read->magic == kMagic ? g_read : nullptr;
 }

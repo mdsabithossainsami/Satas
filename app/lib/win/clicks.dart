@@ -85,6 +85,13 @@ bool onlyRecorder() {
   return using((a) => _Native.only('Local\\SatasRecorder-${_scope()}'.toNativeUtf16(allocator: a))) == 1;
 }
 
+/// Is a recorder working on this data folder?
+bool recorderRuns() {
+  if (!DynamicLibrary.executable().providesSymbol('SatasExists')) return true;
+  final f = DynamicLibrary.executable().lookupFunction<Int32 Function(Pointer<Utf16>), int Function(Pointer<Utf16>)>('SatasExists');
+  return using((a) => f('Local\\SatasRecorder-${_scope()}'.toNativeUtf16(allocator: a))) == 1;
+}
+
 /// What was counted since the recorder started: (session number, device -> (kind, tally)).
 (int, Map<String, (int, Tally)>)? _readNative() {
   if (!_Native.ok) return null;
@@ -135,6 +142,9 @@ String dayOf(DateTime d) => '${d.year}-${'${d.month}'.padLeft(2, '0')}-${'${d.da
 class ClickRecorder {
   static bool _running = false;
   static var _saved = <String, Tally>{};
+
+  /// Keys and clicks of today as last saved, for the icon near the clock: (day, how many).
+  static (String, int)? today;
   static bool get on => !_off.existsSync();
 
   static void set(bool v) {
@@ -191,7 +201,21 @@ class ClickRecorder {
       'snap': {for (final e in n.$2.entries) e.key: e.value.$2.toJson()},
     });
     _saved = {for (final e in n.$2.entries) e.key: e.value.$2};
+    ClickRecorder.today = (dayOf(now), today.entries.fold(0, (a, e) => a + realOnly('${e.key}', e.value).clicks));
   }
+}
+
+/// The saved numbers of a device. Until 0.11.1 the counter also took keys that no keyboard has: docks and shortcut tools
+/// send them to come to the front, and nobody pressed them. They stay in the file, but are not shown.
+Tally realOnly(String device, Object? saved) {
+  final t = Tally.from(saved);
+  final ghosts = device == 'software' ? t.keys.remove(0) ?? 0 : 0;
+  if (ghosts > 0) {
+    final all = t.c[0];
+    t.c[0] = math.max(0, all - ghosts);
+    if (all > 0) t.hours.updateAll((_, v) => (v * t.c[0] / all).round());
+  }
+  return t;
 }
 
 class ClickDevice {
@@ -274,7 +298,7 @@ class ClickStats {
       }
       for (final d in ((m.$2['days'] as Map?) ?? {}).entries) {
         for (final x in (d.value as Map).entries) {
-          final t = Tally.from(x.value);
+          final t = realOnly('${x.key}', x.value);
           ((_base['${d.key}'] ??= {})['${x.key}'] ??= Tally()).add(t);
           (_totals['${x.key}'] ??= Tally()).add(t);
         }
@@ -353,6 +377,6 @@ const keyNames = <int, String>{
   0xB2: 'Browser home', 0xE5: 'Search', 0xE6: 'Favourites', 0xE7: 'Refresh', 0xE9: 'Forward', 0xEA: 'Back', 0xEB: 'My PC', 0xEC: 'Mail', 0xED: 'Media',
   0x64: 'F13', 0x65: 'F14', 0x66: 'F15', 0x67: 'F16', 0x68: 'F17', 0x69: 'F18', 0x6A: 'F19', 0x6B: 'F20', 0x6C: 'F21', 0x6D: 'F22', 0x6E: 'Copilot / F23', 0x76: 'F24',
   0xF0: 'Brightness down', 0xF1: 'Brightness up', 0xF2: 'Airplane mode', 0xF3: 'Microphone off', 0xF4: 'Keyboard light', 0xF5: 'Language', 0xF6: 'Special key', 0xDF: 'Sleep', 0xDE: 'Power',
-  0x00: 'Other',
+  0xF7: 'Letter from an app', 0x00: 'Other',
 };
 String keyName(int code) => keyNames[code] ?? 'Key $code';

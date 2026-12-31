@@ -54,7 +54,7 @@ __declspec(dllexport) int SatasOnly(const wchar_t* name);
 // message loop. Returns 1 when it worked.
 __declspec(dllexport) int SatasInputStart(const wchar_t* map_name);
 __declspec(dllexport) void SatasInputStop();
-// The shared numbers, or null when nothing has counted yet.
+// The shared numbers, or null when no recorder runs. Good until the next call.
 __declspec(dllexport) const SatasInputCounts* SatasInputView(
     const wchar_t* map_name);
 }
