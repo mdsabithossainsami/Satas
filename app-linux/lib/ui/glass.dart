@@ -872,14 +872,16 @@ class EmptyHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Glass(
         padding: const EdgeInsets.fromLTRB(20, 26, 20, 22),
-        child: Column(children: [
+        child: SizedBox(
+          width: double.infinity,
+          child: Column(children: [
           IconBadge(icon, AppColors.cyan, size: 54),
           const SizedBox(height: 14),
           Text(title, style: T.title, textAlign: TextAlign.center),
           const SizedBox(height: 6),
           Text(text, style: T.sub, textAlign: TextAlign.center),
           if (action != null) ...[const SizedBox(height: 16), action!],
-        ]),
+        ])),
       );
 }
 

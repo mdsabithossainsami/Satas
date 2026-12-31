@@ -115,8 +115,8 @@ class _HomePageState extends State<HomePage> with LiveState, PartsAware {
         if (Parts.shown('Home', 'Drives') || Parts.shown('Home', 'Network')) SectionLabel(real.length == 1 ? 'Drive and network' : 'Drives and network'),
         for (final d in real) Part('Drives', _disk(d)),
         Part('Network', _network()),
-        if ((clicks.all > 0 && Parts.shown('Home', 'Keys and clicks')) || Parts.shown('Home', 'Today so far')) const SectionLabel('Today'),
-        if (clicks.all > 0) Part('Keys and clicks', _clicks()), // only after a backup from Windows: Linux lets no app count keys
+        if (((clicks.all > 0 || ClickRecorder.whyNot == null) && Parts.shown('Home', 'Keys and clicks')) || Parts.shown('Home', 'Today so far')) const SectionLabel('Today'),
+        if (clicks.all > 0 || ClickRecorder.whyNot == null) Part('Keys and clicks', _clicks()), // on Wayland only after a backup from elsewhere
         Part('Today so far', _today()),
       ],
     );
