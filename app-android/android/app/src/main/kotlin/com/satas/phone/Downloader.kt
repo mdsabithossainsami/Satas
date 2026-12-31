@@ -513,7 +513,7 @@ object Dl {
         if (hide) j.phase = "Hiding in the Satas vault"
         for (f in keep) {
             if (hide) { HiddenFiles.add(ctx, f); SecureBox.takeOldVault(ctx); continue } // vault files stay out of the history list too
-            val uri = saveToDownloads(ctx, f, if (cfg(ctx).optBoolean("siteFolders", true)) siteName(j.url) else null)
+            val uri = saveToDownloads(ctx, f, if (cfg(ctx).optBoolean("siteFolders", true)) siteName(j.opts.optString("referer").ifBlank { j.url }) else null)
             if (f.extension.lowercase() !in subExt) History.add(ctx, j, f.name, f.length(), uri, mimeOf(f.name))
         }
         android.util.Log.d("SatasDl", "job ${j.id} saved ${keep.size} file(s)")

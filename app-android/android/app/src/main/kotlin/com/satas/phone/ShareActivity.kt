@@ -74,6 +74,7 @@ class ShareActivity : FlutterActivity() {
                         val cookie = cookieFor(url, call.argument<Boolean>("cookies"))
                         async(result) { Dl.info(this, url, call.argument<Boolean>("playlist") == true, cookie) }
                     }
+                    "webCookie" -> result.success(cookieFor(call.argument<String>("url") ?: "", true) ?: "")
                     "dlStart" -> {
                         val url = call.argument<String>("url") ?: ""
                         @Suppress("UNCHECKED_CAST")

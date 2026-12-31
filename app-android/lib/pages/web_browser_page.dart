@@ -9,6 +9,7 @@ import '../ui/glass.dart';
 import '../ui/skin.dart' show rad;
 import '../ui/theme.dart';
 import 'downloader_page.dart' show analyzeLink;
+import 'page_reader.dart';
 
 /// A small private browser: open a site, play the video you want, tap Download.
 /// Links that try to open other apps are blocked. Search uses DuckDuckGo.
@@ -140,15 +141,17 @@ class _WebBrowserPageState extends State<WebBrowserPage> {
       toast(context, 'Open a video first, then tap Download');
       return;
     }
-    final items = await _sniff();
-    String? title, ua;
+    Json? items;
+    String? ua;
     try {
-      title = '${await web.getTitle() ?? ''}';
+      items = await lookAtPage(web);
+    } catch (_) {}
+    try {
       final r = await web.runJavaScriptReturningResult('navigator.userAgent');
       ua = r is String && r.startsWith('"') ? jsonDecode(r) as String : '$r';
     } catch (_) {}
     if (!mounted) return;
-    analyzeLink(context, u, fromBrowser: true, found: items, pageTitle: title, ua: ua);
+    analyzeLink(context, u, fromBrowser: true, found: items, ua: ua);
   }
 
   @override

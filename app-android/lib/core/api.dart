@@ -120,6 +120,7 @@ class PhoneApi {
   static Future<void> openAppInfo(String pkg) => _call('openAppInfo', {'pkg': pkg});
   static Future<Json> wifiHistory() async => asJson(await _call('wifiHistory'));
   static Future<Json> tetherHistory([int days = 90]) async => asJson(await _call('tetherHistory', {'days': days}));
+  static Future<Json> hotspotLive() async => asJson(await _call('hotspotLive'));
   static Future<List<Json>> btHistory() async => asJsonList(await _call('btHistory'));
   static Future<Json> appDetail(String pkg, [int days = 14]) async => asJson(await _call('appDetail', {'pkg': pkg, 'days': days}));
   static Future<Json> browserInfo() async => asJson(await _call('browserInfo'));
@@ -183,6 +184,9 @@ class PhoneApi {
     final s = await _call<String>('dlInfo', {'url': url, 'playlist': playlist, 'cookies': cookies});
     return asJson(jsonDecode(s ?? '{}'));
   }
+
+  /// The sign-in the Satas browser holds for a site; asked for only when "Use browser login" is on.
+  static Future<String> webCookie(String url) async => await _call<String>('webCookie', {'url': url}) ?? '';
 
   static Future<void> dlStart({
     required String url,
