@@ -2,7 +2,7 @@
 ; Installs for the current user only (no admin), into %LOCALAPPDATA%\Programs\Satas.
 
 #define AppName "Satas"
-#define AppVersion "1.28.0"
+#define AppVersion "1.32.0"
 #define Src "..\build\windows\x64\runner\Release"
 ; Microsoft Visual C++ files that Satas.exe needs and a clean Windows does not have. They come with Visual Studio's
 ; Build Tools; look for your version number under VC\Redist\MSVC, or give the folder: ISCC /DCrt="..." installer\satas.iss
@@ -53,14 +53,10 @@ Name: "{userdesktop}\Satas"; Filename: "{app}\Satas.exe"; Tasks: desktopicon
 [Registry]
 ; The screen-time recorder adds itself at sign-in from inside Satas; remove that on uninstall.
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "Satas screen time"; Flags: uninsdeletevalue dontcreatekey
-; The same for the menu bar.
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "Satas bar"; Flags: uninsdeletevalue dontcreatekey
 
 [Run]
 ; The recorder goes on at once, also when Satas is not opened now (only if it was switched on).
 Filename: "{app}\Satas.exe"; Parameters: "--tracker"; Flags: nowait; Check: RecorderOn
-; The Mac-style menu bar comes back too (only if it was on).
-Filename: "{app}\Satas.exe"; Parameters: "--bar"; Flags: nowait; Check: BarOn
 Filename: "{app}\Satas.exe"; Description: "Open Satas now"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
@@ -98,10 +94,11 @@ begin
     Sleep(7000); // it looks every 5 seconds
     DeleteFile(StopFile);
   end;
-  // The menu bar looks every 3 seconds.
+  // The menu bar of older versions is gone: it closes (it looks every 3 seconds) and no longer starts at sign-in.
   if BarOn and SaveStringToFile(ExpandConstant('{localappdata}\Satas\bar.stop'), 'update', False) then
   begin
     Sleep(4000);
     DeleteFile(ExpandConstant('{localappdata}\Satas\bar.stop'));
   end;
+  RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'Satas bar');
 end;
