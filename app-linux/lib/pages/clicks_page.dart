@@ -10,6 +10,7 @@ import '../ui/summary.dart';
 import '../ui/theme.dart';
 import '../ui/time_chart.dart';
 import '../win/clicks.dart';
+import '../win/tracker.dart';
 
 /// 1234567 -> "1,234,567"
 String grouped(int n) => n.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},');
@@ -123,7 +124,7 @@ class _ClicksPageState extends State<ClicksPage> {
     }
     return GlassPage(
       title: 'Clicks and keys',
-      subtitle: s.since == null ? 'Nothing counted on Linux' : 'Counted since ${s.since!.day}/${s.since!.month}/${s.since!.year}, kept for ever',
+      subtitle: s.since == null ? ClickRecorder.whyNot == null ? 'Counting starts now' : 'Nothing counted yet' : 'Counted since ${s.since!.day}/${s.since!.month}/${s.since!.year}, kept for ever',
       back: true,
       children: [
         Glass(
@@ -178,10 +179,16 @@ class _ClicksPageState extends State<ClicksPage> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              value: false,
-              onChanged: null,
+              value: ClickRecorder.whyNot == null && ClickRecorder.on && Tracker.on,
+              onChanged: ClickRecorder.whyNot != null
+                  ? null
+                  : (v) async {
+                      ClickRecorder.set(v);
+                      if (v && !Tracker.on) await Tracker.set(true);
+                      _again();
+                    },
               title: const Text('Count keys and clicks'),
-              subtitle: const Text('Not possible on Linux: it gives keys and clicks only to the window you are using, so no app can count them for the whole PC. The numbers here come from Satas on Windows, when you bring a backup from there.', style: T.sub),
+              subtitle: Text(ClickRecorder.whyNot ?? 'Saved on this PC only: how many times each key and button was pressed per day. Never the order, so what you type cannot be read back. A key that is held down counts once. Nothing is counted while the screen is locked.', style: T.sub),
             ),
             if (edited) ...[
               const SizedBox(height: 10),
@@ -271,7 +278,7 @@ class _ClicksPageState extends State<ClicksPage> {
   }
 
   Widget _devices() => Section2(icon: Icons.devices_rounded, title: 'Each device', children: [
-        if (s.devices.isEmpty) const Text('No device counted yet.', style: T.sub),
+        if (s.devices.isEmpty) const Text('Press a key or click, and the device shows up here.', style: T.sub),
         for (final d in s.devices)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
