@@ -10,13 +10,19 @@ Everything is in one folder on your PC: `%LOCALAPPDATA%\Satas` on Windows, `~/Li
 |:--|:--|
 | Settings, notes, bookmarks, saved passwords, login codes | Encrypted. On Windows with your Windows account; on a Mac and on Linux with a key in the same folder that only your account can read |
 | Screen time, minutes the PC was on, drive and battery history, data used, names of Wi-Fi networks and devices | Normal files in the same folder |
-| Keys and clicks (Windows and Mac) | **Only how often** each was pressed, per day and hour. Never the order, never the text. On a Mac not even which key, only how many in all |
+| Keys and clicks (Windows, Mac, Linux with X11) | **Only how often** each was pressed, per day and hour. Never the order, never the text. On a Mac not even which key, only how many in all |
+| Sign-ins for downloads, only if you make one | In a separate, empty browser profile inside the same folder. Your normal browser is not touched. **Downloads → Downloader settings → Forget them** deletes it |
 
 ## When Satas goes online
 
 - **When you use something that needs it:** downloads, link and website checks, speed test, your public address, sharing, VPN list, website lists. The website you use sees your request, as it would in a browser.
+- **When a page for a download shows nothing at first:** Satas on a PC opens it once more in your own browser program, with that separate profile. If you signed in there, your sign-in goes only to the website it belongs to. Satas never sees your password.
+- **Use my browser sign-in** (Downloads, off from the start): only if you turn it on, Satas reads the sign-in of your own browser on this PC and sends it only to that website.
 - **About once a day:** a look for new versions of the tools it has fetched and, on Linux, of Satas itself (GitHub) and of your programs (the update tool of Windows, of macOS and Homebrew, or of your Linux).
 - **About once a week:** the website lists.
+- **When you press "Install now"** for DockFinder or Dhaal: their pages on GitHub. Nothing is fetched before.
+
+The number of blocked ads on Home comes from Dhaal on the same PC. Satas asks only for the sums, never which pages, and sends them nowhere.
 
 You can turn off the automatic updates in **Updates**, and the weekly link check in **Explore**.
 
