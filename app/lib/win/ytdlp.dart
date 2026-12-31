@@ -5,7 +5,9 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import '../core/social.dart';
 import '../core/store.dart';
+import '../core/web_eye.dart';
 import 'fetchers.dart';
 import 'tools.dart';
 
@@ -164,12 +166,18 @@ class LinkInfo {
   bool get live => raw['is_live'] == true;
   List<Map<String, dynamic>> get entries => [for (final e in (raw['entries'] as List? ?? [])) if (e is Map) Map<String, dynamic>.from(e)];
 
-  /// Video heights on offer, biggest first.
+  /// A video's quality is its short side: a 1080 x 1920 reel is "1080p".
+  static int _res(Map f) {
+    final h = (f['height'] as num?)?.toInt() ?? 0, w = (f['width'] as num?)?.toInt() ?? 0;
+    return w > 0 && w < h ? w : h;
+  }
+
+  /// Video qualities on offer, biggest first.
   List<int> get heights {
     final s = <int>{};
     for (final f in (raw['formats'] as List? ?? [])) {
-      final h = (f as Map)['height'];
-      if (h is int && h >= 144 && f['vcodec'] != 'none') s.add(h);
+      final h = _res(f as Map);
+      if (h >= 144 && f['vcodec'] != 'none') s.add(h);
     }
     return s.toList()..sort((a, b) => b - a);
   }
@@ -191,7 +199,7 @@ class LinkInfo {
 
     final a = best((m) => m['vcodec'] == 'none' && m['acodec'] != 'none');
     if (audioOnly) return a == 0 ? null : a;
-    final v = best((m) => m['height'] == h && m['vcodec'] != 'none');
+    final v = best((m) => _res(m) == h && m['vcodec'] != 'none');
     return v == 0 ? null : v + a;
   }
 
@@ -204,23 +212,34 @@ class LinkInfo {
 }
 
 /// Finds out what a link is and which helper is right for it.
-Future<LinkInfo> readLink(String url) async {
+Future<LinkInfo> readLink(String url, {void Function(String)? say}) async {
   if (isTorrent(url) || (url.endsWith('.torrent') && File(url).existsSync())) {
-    if (!Helper.aria.ready) throw Exception('Torrents need aria2 (2 MB). Get it under "Download tools" above.');
+    if (!Helper.aria.ready) throw Exception('Torrents need aria2. Get it under "Download tools" in the settings of this page.');
     return openTorrent(url);
   }
   LinkInfo tg() => LinkInfo({'_type': 'telegram', 'title': 'Telegram ${Uri.parse(url).pathSegments.where((s) => s.isNotEmpty).join(' / ')}', 'extractor_key': 'Telegram'});
   if (isPrivateTelegram(url)) return tg();
-  final file = await probeFile(url);
-  if (file != null) return file;
-  if (!Engine.ready) return await pageMedia(url);
+  NeedsSignIn? closed;
+  if (socialSite(url) != null) {
+    try {
+      final s = await _social(url, say);
+      if (s != null) return s;
+    } on NeedsSignIn catch (e) {
+      closed = e;
+    }
+  } else {
+    final file = await probeFile(url);
+    if (file != null) return file;
+  }
+  if (!Engine.ready) return closed != null ? throw closed : await _page(url, say);
   try {
     final i = await _ytRead(url, const []);
     // a picture post, or a page yt-dlp only half understands: look at the page itself
-    if (!i.isList && !i.hasVideo && i.duration == null && (i.raw['formats'] as List? ?? const []).isEmpty) return await pageMedia(url);
-    if (i.isList && i.entries.isEmpty) return await pageMedia(url);
+    if (!i.isList && !i.hasVideo && i.duration == null && (i.raw['formats'] as List? ?? const []).isEmpty) return closed != null ? throw closed : await _page(url, say);
+    if (i.isList && i.entries.isEmpty) return closed != null ? throw closed : await _page(url, say);
     return i;
   } catch (e) {
+    if (closed != null || e is NeedsSignIn) throw closed ?? e;
     if (isTelegram(url)) return tg();
     // Some sites let only real browsers in: ask again looking like one.
     if (RegExp('403|Cloudflare|impersonat|429', caseSensitive: false).hasMatch('$e')) {
@@ -230,11 +249,130 @@ Future<LinkInfo> readLink(String url) async {
     }
     if (RegExp('Private video|DRM', caseSensitive: false).hasMatch('$e')) rethrow;
     try {
-      return await pageMedia(url);
+      return await _page(url, say);
+    } on AsksForPerson {
+      rethrow;
     } catch (_) {
       throw e is Exception ? e : Exception('$e');
     }
   }
+}
+
+/// Satas's own browser profile: empty at first; holds only what the user signs in to in its window.
+final eyeDir = Directory('${dataDir.path}\\web');
+
+/// Sites the user signed in to there.
+Set<String> get eyeSites => {for (final x in Store.jsonOf('dl_eye') as List? ?? const []) '$x'};
+
+/// The site first wants proof that a person is there. Only the user can give that, in the window.
+class AsksForPerson implements Exception {
+  @override
+  String toString() => 'This site first wants to see that you are a person. Open it in the Satas window, answer its question there, then take what is on the page.';
+}
+
+/// Public posts of Facebook and Instagram. Null = not readable this way.
+Future<LinkInfo?> _social(String url, void Function(String)? say) async {
+  Map<String, dynamic>? r;
+  NeedsSignIn? closed;
+  try {
+    r = await readSocial(url, say: say);
+  } on NeedsSignIn catch (e) {
+    closed = e;
+  } catch (_) {} // yt-dlp may still know it
+  if (r == null && WebEye.ready && eyeSites.contains(socialSite(url))) {
+    say?.call('Reading it with your sign-in…');
+    final eye = await WebEye.open(eyeDir);
+    try {
+      final p = await eye.page();
+      r = await readSocial(url, get: p.html, say: say);
+      await p.close();
+    } on NeedsSignIn catch (e) {
+      closed = e;
+    } catch (_) {
+    } finally {
+      await eye.leave();
+    }
+  }
+  if (r == null) return closed == null ? null : throw closed;
+  // one video: yt-dlp offers every quality of it
+  final v = r['video'];
+  if (v is String && Engine.ready) {
+    try {
+      say?.call('Looking for the qualities…');
+      // when that takes long, the video itself is known already
+      final y = await _ytRead(v, const []).timeout(const Duration(seconds: 14));
+      if (y.hasVideo) {
+        y.raw
+          ..['title'] = r['title']
+          ..['go'] = v;
+        return y;
+      }
+    } catch (_) {}
+  }
+  return LinkInfo(r);
+}
+
+/// What a page shows: from its plain text, and through the web eye when that holds no video.
+Future<LinkInfo> _page(String url, void Function(String)? say) async {
+  Object? why;
+  LinkInfo? plain;
+  final first = pageMedia(url).then<void>((v) => plain = v, onError: (Object e) => why = e);
+  if (!WebEye.ready) {
+    await first;
+    return plain ?? (throw why!);
+  }
+  say?.call('Opening the page like a browser…');
+  final eye = await WebEye.open(eyeDir);
+  Map<String, dynamic>? seen;
+  try {
+    final p = await eye.page();
+    await p.go(url);
+    if (await p.asksForPerson()) throw AsksForPerson();
+    say?.call('Looking for pictures and videos…');
+    await p.scroll();
+    seen = await p.look();
+    await p.close();
+  } on AsksForPerson {
+    await first;
+    if (plain == null) rethrow;
+  } catch (e) {
+    why ??= e;
+  } finally {
+    await eye.leave();
+  }
+  await first;
+  final l = [...?(seen?['entries'] as List?)?.cast<Map<String, dynamic>>()];
+  if (l.isEmpty) return plain ?? (throw why ?? Exception('No picture, video or file was found on this page.'));
+  String key(Object? u) => '${Uri.tryParse('$u')?.host}${Uri.tryParse('$u')?.path}';
+  final had = {for (final e in l) key(e['url'])}, main = l.any((e) => e['main'] == true);
+  for (final e in plain?.entries ?? const <Map<String, dynamic>>[]) {
+    if (had.add(key(e['url']))) l.add({...e, if (main) 'main': false});
+  }
+  return LinkInfo({...?seen, 'entries': l.take(300).toList()});
+}
+
+/// Takes what the page in the Satas window shows now.
+Future<LinkInfo> takeFromWindow() async {
+  final w = WebEye.window, p = await w?.front();
+  if (w == null || p == null) throw Exception('Open a page in the Satas window first.');
+  final url = '${await p.js('location.href')}', site = socialSite(url);
+  if (site != null) {
+    try {
+      final t = await w.page();
+      try {
+        final r = await readSocial(url, get: t.html);
+        if (r != null) {
+          Store.setJson('dl_eye', {...eyeSites, site}.toList());
+          return LinkInfo(r);
+        }
+      } finally {
+        await t.close();
+      }
+    } catch (_) {}
+  }
+  final r = await p.look();
+  if ((r['entries'] as List).isEmpty) throw Exception('No picture or video on this page yet. Open the post, or press play on the video, then try again.');
+  return LinkInfo(r);
 }
 
 const _likeBrowser = ['--impersonate', 'chrome', '--extractor-args', 'generic:impersonate'];
@@ -260,9 +398,9 @@ String _plainError(String e) {
   if (t.contains('getaddrinfo') || t.contains('Failed to resolve') || t.contains('timed out')) return 'No internet connection, or the site did not answer.';
   if (t.contains('Private video')) return 'This video is private.';
   if (t.contains('Requested format is not available')) {
-    return Engine.complete ? 'That quality is not offered for this video. Try "Best".' : 'This video needs ffmpeg and Deno too. Get them under "Download tools" at the top.';
+    return Engine.complete ? 'That quality is not offered for this video. Try "Best".' : 'This video needs ffmpeg and Deno too. Get them under "Download tools" in the settings of this page.';
   }
-  if (t.contains('ffmpeg')) return 'This needs ffmpeg. Get it under "Download tools" at the top.\n$t';
+  if (t.contains('ffmpeg')) return 'This needs ffmpeg. Get it under "Download tools" in the settings of this page.\n$t';
   return t.length > 400 ? '${t.substring(0, 400)}…' : t;
 }
 
@@ -378,10 +516,10 @@ List<String> buildArgs(DlJob j) {
     final h = (o['height'] as num?)?.toInt();
     final ext = '${o['ext'] ?? 'mp4'}';
     if (ff) {
-      a.addAll(['-f', h == null ? 'bv*+ba/b' : 'bv*[height<=$h]+ba/b[height<=$h]/bv*+ba/b', '--merge-output-format', ext]);
+      a.addAll(['-f', 'bv*+ba/b', '--merge-output-format', ext]);
       a.addAll(['-S', ext == 'mp4' ? 'res${h == null ? '' : ':$h'},vcodec:h264,acodec:aac' : 'res${h == null ? '' : ':$h'}']);
     } else {
-      a.addAll(['-f', h == null ? 'b' : 'b[height<=$h]/b']);
+      a.addAll(['-f', 'b', if (h != null) ...['-S', 'res:$h']]);
     }
   }
   if (o['subs'] == true) {
@@ -458,9 +596,9 @@ class DlManager extends ChangeNotifier {
     final errs = <String>[];
     try {
       final other = otherEngine(j);
-      if (j.opt['kind'] == 'telegram' && !Helper.tdl.ready) throw 'Telegram needs tdl. Get it under "Download tools" at the top.';
-      if (j.opt['kind'] == 'torrent' && !Helper.aria.ready) throw 'Torrents need aria2. Get it under "Download tools" at the top.';
-      if (other == null && !Engine.ready) throw 'The download tools are not here yet. Get them under "Download tools" at the top.';
+      if (j.opt['kind'] == 'telegram' && !Helper.tdl.ready) throw 'Telegram needs tdl. Get it under "Download tools" in the settings of this page.';
+      if (j.opt['kind'] == 'torrent' && !Helper.aria.ready) throw 'Torrents need aria2. Get it under "Download tools" in the settings of this page.';
+      if (other == null && !Engine.ready) throw 'The download tools are not here yet. Get them under "Download tools" in the settings of this page.';
       final p = other == null ? await Engine.start(buildArgs(j)) : await Process.start(other.$1, other.$2);
       j.proc = p;
       p.stdin.close().catchError((_) {});
