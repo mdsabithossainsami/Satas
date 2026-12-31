@@ -3,6 +3,7 @@
 #include <optional>
 
 #include "flutter/generated_plugin_registrant.h"
+#include "resource.h"
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
@@ -25,16 +26,28 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
-  SetChildContent(flutter_controller_->view()->GetNativeWindow());
+  HWND view = flutter_controller_->view()->GetNativeWindow();
+  SetChildContent(view);
 
-  flutter_controller_->engine()->SetNextFrameCallback([&]() {
-    this->Show();
-  });
-
-  // Flutter can complete the first frame before the "show window" callback is
-  // registered. The following call ensures a frame is pending to ensure the
-  // window is shown. It is a no-op if the first frame hasn't completed yet.
-  flutter_controller_->ForceRedraw();
+  if (IsShownAtOnce()) {
+    // Until the first picture is ready a cover with the icon of Satas lies on the empty view.
+    // (Hiding the view instead does not work: a hidden view draws nothing, so the first picture never comes.)
+    const HINSTANCE self = ::GetModuleHandle(nullptr);
+    const int size = ::MulDiv(96, ::GetDpiForWindow(GetHandle()), 96);
+    HWND cover = ::CreateWindowEx(0, L"STATIC", nullptr, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS | SS_ICON | SS_CENTERIMAGE, 0, 0,
+                                  frame.right - frame.left, frame.bottom - frame.top, GetHandle(), nullptr, self, nullptr);
+    HANDLE icon = ::LoadImage(self, MAKEINTRESOURCE(IDI_APP_ICON), IMAGE_ICON, size, size, 0);
+    ::SendMessage(cover, STM_SETICON, reinterpret_cast<WPARAM>(icon), 0);
+    ::SetWindowLongPtr(view, GWL_STYLE, ::GetWindowLongPtr(view, GWL_STYLE) | WS_CLIPSIBLINGS);
+    ::SetWindowPos(cover, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+    ::UpdateWindow(cover);
+    flutter_controller_->engine()->SetNextFrameCallback([cover, icon]() {
+      ::DestroyWindow(cover);
+      ::DestroyIcon(static_cast<HICON>(icon));
+    });
+    // In case that picture came before the line above.
+    flutter_controller_->ForceRedraw();
+  }
 
   return true;
 }

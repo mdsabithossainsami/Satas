@@ -55,6 +55,29 @@ void EnableFullDpiSupportIfAvailable(HWND hwnd) {
 
 }  // namespace
 
+void BringToFront(HWND window) {
+  for (int i = 0; i < 5; i++) {
+    SetForegroundWindow(window);
+    HWND front = GetForegroundWindow();
+    if (front == window) return;
+    // Windows said no (something else was touched in the meantime): ask again as part of the app in front.
+    if (front && !IsHungAppWindow(front)) {
+      const DWORD other = GetWindowThreadProcessId(front, nullptr);
+      const DWORD me = GetCurrentThreadId();
+      if (other != me && AttachThreadInput(me, other, TRUE)) {
+        BringWindowToTop(window);
+        SetForegroundWindow(window);
+        AttachThreadInput(me, other, FALSE);
+      }
+      if (GetForegroundWindow() == window) return;
+    }
+    Sleep(20);
+  }
+  // Still no: at least it lies on top of the others, where it can be seen.
+  SetWindowPos(window, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+  SetWindowPos(window, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+}
+
 // Manages the Win32Window's window class registration.
 class WindowClassRegistrar {
  public:
@@ -97,7 +120,7 @@ const wchar_t* WindowClassRegistrar::GetWindowClass() {
     window_class.hInstance = GetModuleHandle(nullptr);
     window_class.hIcon =
         LoadIcon(window_class.hInstance, MAKEINTRESOURCE(IDI_APP_ICON));
-    window_class.hbrBackground = 0;
+    window_class.hbrBackground = static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH));
     window_class.lpszMenuName = nullptr;
     window_class.lpfnWndProc = Win32Window::WndProc;
     RegisterClass(&window_class);
@@ -150,8 +173,8 @@ bool Win32Window::Create(const std::wstring& title,
     top = info.rcWork.top + (free_height - height) / 2;
   }
 
-  HWND window = CreateWindow(
-      window_class, title.c_str(), WS_OVERLAPPEDWINDOW, left, top, width,
+  HWND window = CreateWindowEx(
+      show_at_once_ ? 0 : WS_EX_NOACTIVATE, window_class, title.c_str(), WS_OVERLAPPEDWINDOW, left, top, width,
       height, nullptr, nullptr, GetModuleHandle(nullptr), this);
 
   if (!window) {
@@ -160,15 +183,20 @@ bool Win32Window::Create(const std::wstring& title,
 
   UpdateTheme(window);
 
+  if (show_at_once_) {
+    SetPropW(window, kSatasMainWindow, reinterpret_cast<HANDLE>(1));
+    const BOOL dark = TRUE;
+    const COLORREF black = RGB(0, 0, 0);
+    DwmSetWindowAttribute(window, DWMWA_USE_IMMERSIVE_DARK_MODE, &dark, sizeof(dark));
+    DwmSetWindowAttribute(window, 35 /* DWMWA_CAPTION_COLOR */, &black, sizeof(black));
+    ShowWindow(window, SW_SHOWMAXIMIZED);
+    // A shortcut can ask for "minimized"; Satas still opens.
+    if (IsIconic(window)) ShowWindow(window, SW_SHOWMAXIMIZED);
+    BringToFront(window);
+    UpdateWindow(window);
+  }
+
   return OnCreate();
-}
-
-extern bool g_satas_bar_mode;
-
-bool Win32Window::Show() {
-  // The menu bar (Satas.exe --bar) never takes the focus from the app you work in.
-  if (g_satas_bar_mode) return ShowWindow(window_handle_, SW_SHOWNOACTIVATE);
-  return ShowWindow(window_handle_, SW_SHOWNORMAL);
 }
 
 // static
@@ -198,6 +226,7 @@ Win32Window::MessageHandler(HWND hwnd,
                             LPARAM const lparam) noexcept {
   switch (message) {
     case WM_DESTROY:
+      RemovePropW(hwnd, kSatasMainWindow);
       window_handle_ = nullptr;
       Destroy();
       if (quit_on_close_) {
@@ -225,8 +254,26 @@ Win32Window::MessageHandler(HWND hwnd,
       return 0;
     }
 
+    case WM_CTLCOLORSTATIC:  // behind the icon while Satas starts
+      return reinterpret_cast<LRESULT>(GetStockObject(BLACK_BRUSH));
+
+    case WM_PAINT: {
+      if (child_content_ != nullptr) break;  // only until the app itself is there, never over it
+      PAINTSTRUCT paint;
+      HDC dc = BeginPaint(hwnd, &paint);
+      const RECT area = GetClientArea();
+      const int size = MulDiv(96, GetDpiForWindow(hwnd), 96);
+      auto icon = static_cast<HICON>(LoadImage(GetModuleHandle(nullptr), MAKEINTRESOURCE(IDI_APP_ICON), IMAGE_ICON, size, size, 0));
+      if (icon) {
+        DrawIconEx(dc, (area.right - size) / 2, (area.bottom - size) / 2, icon, size, size, 0, nullptr, DI_NORMAL);
+        DestroyIcon(icon);
+      }
+      EndPaint(hwnd, &paint);
+      return 0;
+    }
+
     case WM_ACTIVATE:
-      if (child_content_ != nullptr) {
+      if (child_content_ != nullptr && show_at_once_) {
         SetFocus(child_content_);
       }
       return 0;
@@ -264,7 +311,8 @@ void Win32Window::SetChildContent(HWND content) {
   MoveWindow(content, frame.left, frame.top, frame.right - frame.left,
              frame.bottom - frame.top, true);
 
-  SetFocus(child_content_);
+  // The hidden window of the recorder must not take the keyboard from the app in front.
+  if (show_at_once_) SetFocus(child_content_);
 }
 
 RECT Win32Window::GetClientArea() {
@@ -279,6 +327,10 @@ HWND Win32Window::GetHandle() {
 
 void Win32Window::SetQuitOnClose(bool quit_on_close) {
   quit_on_close_ = quit_on_close;
+}
+
+void Win32Window::SetShowAtOnce(bool show_at_once) {
+  show_at_once_ = show_at_once;
 }
 
 bool Win32Window::OnCreate() {
