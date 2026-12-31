@@ -29,6 +29,7 @@ import 'package:satas/pages/cyber/toolkit_page.dart';
 import 'package:satas/pages/cyber/watch_page.dart';
 import 'package:satas/pages/cyber/wifi_page.dart';
 import 'package:satas/pages/disks_page.dart';
+import 'package:satas/pages/disk_apps.dart';
 import 'package:satas/pages/dns_page.dart';
 import 'package:satas/pages/downloads_page.dart';
 import 'package:satas/pages/explore_page.dart';
