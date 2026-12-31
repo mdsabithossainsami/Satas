@@ -1,6 +1,6 @@
 # Source code of Satas for Windows
 
-The whole app, written in **Dart** with **Flutter**. The Windows window, the slim top bar and the key counter are **C++**.
+The whole app, written in **Dart** with **Flutter**. The Windows window, the icon near the clock and the key counter are **C++**.
 
 | Folder | What is in it |
 |:--|:--|
@@ -9,7 +9,6 @@ The whole app, written in **Dart** with **Flutter**. The Windows window, the sli
 | `lib/services` | Sending files, speed test and other work in the background |
 | `lib/core` | Settings, bookmarks, tab order |
 | `lib/ui`, `shaders` | The glass look and the moving background |
-| `lib/bar` | The slim bar at the top of the screen |
 | `windows` | The C++ part |
 | `assets/fmhy` | The list of free websites |
 | `installer` | Makes the setup file |
