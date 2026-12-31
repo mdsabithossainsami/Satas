@@ -1,4 +1,4 @@
-// Sections of the Disks tab: what fills a drive (a live map), which app reads and writes, and the list of
+// Sections of the Disks tab: what fills a drive (a live map), and the list of
 // unsafe shut downs with the reason Windows wrote down.
 import 'dart:async';
 import 'dart:io';
@@ -16,8 +16,6 @@ import '../ui/summary.dart';
 import '../ui/theme.dart';
 import '../win/daylog.dart';
 import '../win/disk.dart';
-import '../win/live.dart';
-import '../win/power_log.dart';
 import '../win/ps.dart';
 import '../win/scan.dart';
 import 'system_widgets.dart';
@@ -467,85 +465,6 @@ class KindTable extends StatelessWidget {
           ),
         ),
     ].expand((w) => [w, const SizedBox(height: 4)]).toList());
-  }
-}
-
-// ---------------------------------------------------------------- Apps
-
-class DiskAppsView extends StatefulWidget {
-  const DiskAppsView({super.key});
-  @override
-  State<DiskAppsView> createState() => _DiskAppsViewState();
-}
-
-class _DiskAppsViewState extends State<DiskAppsView> {
-  int when = 0; // now, today, then RangePicker's
-  List<PowerDay>? days;
-  int rows = 15;
-
-  Future<void> _load() async {
-    if (when == 0) return;
-    final w = when;
-    final l = await PowerDay.load(when == 1 ? 1 : rangeDays[when - 2]);
-    if (mounted && w == when) setState(() => days = l);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final live = Live.i;
-    Widget num1(String s, double w, [TextStyle? st]) => SizedBox(width: w, child: Text(s, textAlign: TextAlign.right, style: st ?? T.sub, maxLines: 1));
-    Widget row(Widget icon, String name, String sub, String a, String b, String c, double part) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 7),
-          child: Row(children: [
-            icon,
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(name, style: T.body.copyWith(fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
-                if (sub.isNotEmpty) Text(sub, style: T.small),
-                const SizedBox(height: 4),
-                GlassBar(part, colors: [seriesColors[0], seriesColors[0]], height: 5),
-              ]),
-            ),
-            const SizedBox(width: 12),
-            num1(a, 100),
-            num1(b, 100),
-            num1(c, 100, T.body.copyWith(fontWeight: FontWeight.w700)),
-          ]),
-        );
-    Widget head(String a, String b, String c) => Row(children: [const Expanded(child: Text('App', style: T.small)), num1(a, 100, T.small), num1(b, 100, T.small), num1(c, 100, T.small)]);
-
-    final path = {for (final a in live.apps) a.name: a.path};
-    final now = [for (final a in live.apps) if (a.diskRead + a.diskWrite > 1024) a]..sort((a, b) => (b.diskRead + b.diskWrite).compareTo(a.diskRead + a.diskWrite));
-    final l = days == null ? null : topDiskApps(days!);
-    return Section(Icons.apps_rounded, AppColors.cyan, 'Which app reads and writes', subtitle: 'All disks together. Windows often serves a file from memory, so apps can read more than the disk does', children: [
-      Segmented(
-          options: const ['Now', 'Today', ...rangeNames],
-          selected: when,
-          onChanged: (i) {
-            setState(() {
-              when = i;
-              days = null;
-              rows = 15;
-            });
-            _load();
-          }),
-      const SizedBox(height: 14),
-      if (when == 0) ...[
-        if (now.isEmpty) const Text('No app is using the disks this second.', style: T.sub),
-        if (now.isNotEmpty) head('Reading', 'Writing', 'Together'),
-        for (final a in now.take(rows))
-          row(ExeIcon(a.path, a.name), a.name, '', fmtRate(a.diskRead), fmtRate(a.diskWrite), fmtRate(a.diskRead + a.diskWrite), (a.diskRead + a.diskWrite) / math.max(1, now.first.diskRead + now.first.diskWrite)),
-      ] else if (l == null)
-        const Loader(busy: true)
-      else ...[
-        if (l.isEmpty) const Text('Nothing recorded yet. Satas writes this down every minute from version 0.4 on.', style: T.sub),
-        if (l.isNotEmpty) head('Read', 'Written', 'Together'),
-        for (final a in l.take(rows))
-          row(ExeIcon(path[a.$1] ?? '', a.$1), a.$1, '', fmtBytes(a.$2), fmtBytes(a.$3), fmtBytes(a.$2 + a.$3), (a.$2 + a.$3) / math.max(1, l.first.$2 + l.first.$3)),
-        if (l.length > rows) TextButton(onPressed: () => setState(() => rows += 50), child: Text('Show more (${l.length - rows})')),
-      ],
-    ]);
   }
 }
 

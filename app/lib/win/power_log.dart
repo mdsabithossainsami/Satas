@@ -4,7 +4,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
+import '../core/safe_file.dart';
 import 'live.dart' show readBattery;
+import 'disk_log.dart' show DiskDay;
 import 'sysinfo.dart';
 import 'tracker.dart' show usageDir;
 
@@ -27,8 +29,18 @@ class PowerDay {
 
   static PowerDay read(DateTime d) {
     try {
-      final j = jsonDecode(_file(d).readAsStringSync()) as Map;
-      return PowerDay(
+      return _of(d, jsonDecode(_file(d).readAsStringSync()) as Map);
+    } catch (_) {
+      return PowerDay(d, {}, []);
+    }
+  }
+
+  /// For the recorder, which writes the day back: an unreadable file must not look like an empty day.
+  static PowerDay toContinue(DateTime d) {
+    return readKept(_file(d), (j) => _of(d, j)) ?? PowerDay(d, {}, []);
+  }
+
+  static PowerDay _of(DateTime d, Map j) => PowerDay(
         d,
         (j['apps'] as Map).map((k, v) => MapEntry('$k', [for (final x in v as List) (x as num).toDouble(), for (var i = v.length; i < 4; i++) 0.0])),
         [
@@ -36,10 +48,6 @@ class PowerDay {
             BatPoint(DateTime.fromMillisecondsSinceEpoch(((b as List)[0] as num).toInt() * 1000), (b[1] as num).toDouble(), b[2] == 1, (b[3] as num).toInt()),
         ],
       );
-    } catch (_) {
-      return PowerDay(d, {}, []);
-    }
-  }
 
   /// The last [days] days, oldest first.
   static List<PowerDay> last(int days) {
@@ -66,12 +74,13 @@ class PowerDay {
   void save() {
     usageDir.createSync(recursive: true);
     final f = _file(day);
-    final tmp = File('${f.path}.tmp')
-      ..writeAsStringSync(jsonEncode({
+    saveText(
+      f,
+      jsonEncode({
         'apps': {for (final a in apps.entries) if (a.value[0] + a.value[1] >= 0.5 || a.value[2] + a.value[3] > 1e6) a.key: [for (var i = 0; i < 4; i++) i < 2 ? double.parse(a.value[i].toStringAsFixed(1)) : a.value[i].round()]},
         'bat': [for (final b in bat) [b.at.millisecondsSinceEpoch ~/ 1000, double.parse(b.pct.toStringAsFixed(1)), b.ac ? 1 : 0, b.mw]],
-      }));
-    tmp.renameSync(f.path);
+      }),
+    );
   }
 }
 
@@ -122,19 +131,27 @@ List<BatSession> batSessions(List<PowerDay> days) {
   return out.reversed.toList();
 }
 
+/// The recorder: [look] every 20 seconds, so programs that run only briefly count too, and [tick] once a minute.
 class PowerLog {
   static Map<String, (int, int, int)>? _before;
   static PowerDay? _today;
+  static DiskDay? _disk;
   static int _n = 0;
 
-  static void tick() {
+  static void save() {
+    _today?.save();
+    _disk?.save();
+  }
+
+  static PowerDay look() {
     final now = DateTime.now();
     final b = readBattery();
-    if (_today != null && _today!.day.day != now.day) {
-      _today!.save();
-      _today = null;
+    if (_today != null && (_today!.day.day != now.day || _today!.day.month != now.month)) {
+      save();
+      _today = _disk = null;
     }
-    final day = _today ??= PowerDay.read(DateTime(now.year, now.month, now.day));
+    final date = DateTime(now.year, now.month, now.day);
+    final day = _today ??= PowerDay.toContinue(date), disk = _disk ??= DiskDay.toContinue(date);
     final onBattery = b.present && !b.ac;
     final next = <String, (int, int, int)>{};
     for (final p in readProcs()) {
@@ -145,13 +162,20 @@ class PowerLog {
       final old = _before![p.key] ?? (0, 0, 0);
       final cpu = p.cpu - old.$1, rd = p.read - old.$2, wr = p.written - old.$3;
       if (cpu <= 0 && rd <= 0 && wr <= 0) continue;
-      final a = day.apps[procName(p)] ??= [0, 0, 0, 0];
+      final name = procName(p);
+      disk.add(name, now.hour, rd, wr);
+      final a = day.apps[name] ??= [0, 0, 0, 0];
       if (cpu > 0) a[onBattery ? 1 : 0] += cpu / 1e7;
       if (rd > 0) a[2] += rd;
       if (wr > 0) a[3] += wr;
     }
     _before = next;
-    if (b.present && b.full > 0) day.bat.add(BatPoint(now, b.remain / b.full * 100, b.ac, b.rate));
-    if (_n++ % 2 == 1) day.save();
+    return day;
+  }
+
+  static void tick() {
+    final b = readBattery(), day = look();
+    if (b.present && b.full > 0) day.bat.add(BatPoint(DateTime.now(), b.remain / b.full * 100, b.ac, b.rate));
+    if (_n++ % 2 == 1) save();
   }
 }

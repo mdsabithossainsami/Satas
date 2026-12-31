@@ -15,6 +15,7 @@ import 'cyber/watch_page.dart';
 import 'cyber/wifi_page.dart';
 import 'clean_page.dart';
 import 'clicks_page.dart';
+import 'disk_apps.dart' show DiskAppsPage;
 import 'dns_page.dart';
 import 'backup_page.dart';
 import 'files_tools_page.dart';
@@ -52,11 +53,14 @@ List<SearchItem> searchIndex(List<(IconData, String)> tabs) {
     'Life': 'tools notes tasks calendar habits virustotal',
     'Explore': 'fmhy websites links bookmarks categories status',
     'Security': 'privacy passwords authenticator 2fa camera mic startup',
-    'Settings': 'theme style look glass about',
+    'Settings': 'theme style look glass about contact mail email help problem idea free apps menu bar mac dock',
     'Cyber Lab': 'cybersecurity hacking ctf nmap wireshark audit hardening pentest',
   };
   return [
     for (final t in tabs) SearchItem(t.$2, 'Tab', t.$1, t.$2, keys: words[t.$2] ?? ''),
+    SearchItem('Ads blocked', 'How much Dhaal has blocked: now, today, in total', Icons.shield_rounded, 'Home', keys: 'dhaal adblock ad blocker trackers youtube count'),
+    SearchItem('DockFinder and Dhaal', 'Two more free apps: a Mac-like bar and Dock, and no ads', Icons.apps_rounded, 'Settings', keys: 'dockfinder finder dock menu bar mac adblock install github'),
+    SearchItem('Contact', 'Write to the maker of Satas', Icons.mail_rounded, 'Settings', keys: 'mail email help problem bug idea feature request support'),
     SearchItem('Updates', 'Every program, Windows, drivers and tools', Icons.system_update_alt_rounded, 'Updates', keys: 'update upgrade new version winget auto windows driver bios firmware store'),
     SearchItem('Safety check', '30 checks with one-click fixes', Icons.health_and_safety_rounded, 'Cyber Lab', page: () => const AuditPage(), keys: 'hardening audit smb rdp uac bitlocker lsa firewall defender harden cis'),
     SearchItem('What is running', 'Programs, connections, what starts by itself, events', Icons.monitor_heart_rounded, 'Cyber Lab', page: () => const WatchPage(), keys: 'live watch process malware netstat persistence services scheduled tasks event log usb'),
@@ -92,6 +96,7 @@ List<SearchItem> searchIndex(List<(IconData, String)> tabs) {
     SearchItem('Browser links', 'Bookmarks and quick links from your browsers', Icons.bookmarks_rounded, 'Explore', page: () => const LinksPage(), keys: 'links bookmarks brave chrome edge librewolf firefox quick links browser'),
     SearchItem('ZIP & 7z', 'Pack or unpack with a password', Icons.folder_zip_rounded, 'Life', page: () => const ArchivePage(), keys: 'zip 7z rar password archive extract compress'),
     SearchItem('Lock a folder', 'AES-256 password', Icons.lock_rounded, 'Life', page: () => const ArchivePage(lockMode: true), keys: 'secure folder encrypt hide'),
+    SearchItem('Apps on the disk', 'Which app read and wrote how much, by day and hour', Icons.data_usage_rounded, 'Disks', page: () => const DiskAppsPage(), keys: 'read write disk use gb per app ssd wear io history hour day'),
     SearchItem('Duplicate files', 'Same file saved twice', Icons.copy_all_rounded, 'Disks', page: () => const DuplicatesPage(), keys: 'duplicates copies'),
     SearchItem('Backup Satas', 'Settings and history in one file', Icons.backup_rounded, 'Settings', page: () => const BackupPage(), keys: 'restore export'),
     SearchItem('VirusTotal', 'Is this file or link safe?', Icons.coronavirus_rounded, 'Cyber Lab', page: () => const VirusTotalPage(), keys: 'virus scan malware hash url check'),
@@ -190,7 +195,7 @@ class _SearchBoxState extends State<_SearchBox> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         leading: Icon(r[i].icon, color: AppColors.cyan),
                         title: Text(r[i].title, style: T.title),
-                        subtitle: Text(r[i].page == null ? 'Tab' : '${r[i].sub} • in ${r[i].tab}', style: T.small),
+                        subtitle: Text(r[i].sub == 'Tab' ? 'Tab' : '${r[i].sub} • in ${r[i].tab}', style: T.small),
                         onTap: () => Navigator.pop(context, r[i]),
                       ),
                   ]),
