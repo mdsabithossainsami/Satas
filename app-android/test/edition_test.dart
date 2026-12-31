@@ -11,7 +11,7 @@ void main() {
   test('the public edition leaves out what needs Accessibility or Notification access', () {
     final ids = Places.all.map((p) => p.id).toSet();
     expect(ids.contains('reels'), !kFamily);
-    expect(ids.contains('stats'), !kFamily);
+    expect(ids.contains('stats'), isTrue); // the player of Satas counts its own songs, so this needs no access
     expect(ids.contains('desco'), isFalse);
     for (final gone in ['gym', 'weight', 'bmi', 'age', 'food', 'plans', 'budget', 'study', 'scanner']) {
       expect(ids.contains(gone), isFalse, reason: gone);
@@ -38,7 +38,7 @@ void main() {
     await open(t, const ActivityPage(active: false));
     expect(find.text('Reels'), kFamily ? findsNothing : findsOneWidget);
     await open(t, const SatasMusicPage());
-    expect(find.text('Stats'), kFamily ? findsNothing : findsOneWidget);
+    expect(find.text('Time'), findsOneWidget);
     expect(find.text('Library'), findsOneWidget);
     await open(t, const SettingsPage());
     await t.scrollUntilVisible(find.text('Usage access'), 300, scrollable: find.byType(Scrollable).first);
