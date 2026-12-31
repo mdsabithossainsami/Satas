@@ -29,13 +29,11 @@ import 'win/alerts.dart';
 import 'win/disk.dart';
 import 'win/native.dart';
 import 'win/tracker.dart';
-import 'bar/bar_app.dart';
 import 'win/ytdlp.dart';
 import 'pages/activity_page.dart';
 import 'pages/battery_page.dart';
 import 'pages/cyber/cyber_page.dart';
 import 'pages/network_page.dart';
-import 'pages/bar_page.dart';
 import 'pages/share_hub.dart';
 import 'pages/updates_page.dart';
 
@@ -47,12 +45,15 @@ Future<void> main(List<String> args) async {
       final alerts = DiskHistory.record(readDisks());
       if (alerts.isNotEmpty && Store.flagOf('alerts', def: true)) await showToast('Satas: disk warning', alerts.join('\n'));
     } catch (_) {}
+    try {
+      await Tracker.revive();
+    } catch (_) {}
     exit(0);
   }
-  // The Mac-style menu bar across the top of the screen (its own small window).
+  // The menu bar of older versions is gone (DockFinder does that job now): take it out of the sign-in list.
   if (args.contains('--bar')) {
-    await runBar();
-    return;
+    await Process.run('reg', ['delete', r'HKCU\Software\Microsoft\Windows\CurrentVersion\Run', '/v', 'Satas bar', '/f']);
+    exit(0);
   }
   // Background mode (started at sign-in): screen time, no window.
   if (args.contains('--tracker')) {
@@ -66,7 +67,6 @@ Future<void> main(List<String> args) async {
     await UiPrefs.load();
     await loadMotionPrefs();
   } catch (_) {}
-  _arrangeBar = args.contains('--arrange-bar');
   runApp(const SatasApp());
   // Title bar in the app's colours (follows the colour theme).
   void tint([int tries = 0]) {
@@ -86,8 +86,6 @@ Future<void> main(List<String> args) async {
     Tracker.set(true); // also points the sign-in entry at this copy of Satas
   }
 }
-
-bool _arrangeBar = false; // started from the bar's own menu
 
 class SatasApp extends StatelessWidget {
   const SatasApp({super.key});
@@ -161,7 +159,6 @@ class _ShellState extends State<Shell> {
     goTab.addListener(_go);
     TabOrder.changes.addListener(_again);
     DlManager.i.load();
-    if (_arrangeBar) WidgetsBinding.instance.addPostFrameCallback((_) => _openAt('Settings', () => const BarPage()));
     clip = Timer.periodic(const Duration(milliseconds: 1500), (_) => _checkClip());
   }
 
