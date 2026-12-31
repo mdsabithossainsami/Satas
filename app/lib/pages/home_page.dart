@@ -29,6 +29,7 @@ import 'cyber/alerts_page.dart';
 import '../ui/summary.dart';
 import '../win/electric.dart';
 import 'disks_page.dart' as dp show fmtExact, healthColor, tempColor;
+import 'friends.dart';
 import 'history_page.dart' show DayRow, readDayRows;
 import 'memory_page.dart';
 import 'pc_details_page.dart';
@@ -122,6 +123,7 @@ class _HomePageState extends State<HomePage> with LiveState, PartsAware {
           return Wrap(spacing: 12, runSpacing: 12, children: [SizedBox(width: w, child: _cpu()), SizedBox(width: w, child: _ram()), SizedBox(width: w, child: _battery())]);
         })),
         Part('Shortcuts', _shortcuts()),
+        const Part('Ads blocked', ShieldCard()),
         if (Parts.shown('Home', 'Drives') || Parts.shown('Home', 'Network')) SectionLabel(real.length == 1 ? 'Drive and network' : 'Drives and network'),
         for (final d in real) Part('Drives', _disk(d)),
         Part('Network', _network()),

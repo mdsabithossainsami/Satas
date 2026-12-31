@@ -2,7 +2,6 @@
 
 import 'package:flutter/material.dart';
 
-import '../bar/bar_control.dart';
 import '../core/store.dart';
 import '../core/ui_prefs.dart';
 import '../ui/glass.dart';
@@ -14,7 +13,7 @@ import '../win/alerts.dart';
 import '../win/backup.dart';
 import 'arrange_tabs.dart';
 import 'backup_page.dart';
-import 'bar_page.dart';
+import 'friends.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -124,26 +123,8 @@ class _SettingsPageState extends State<SettingsPage> {
           onChanged: (i) => UiPrefs.setTextScale(const [0.92, 1.0, 1.1, 1.2][i]),
         ),
       ),
-      const SectionLabel('Mac-style menu bar'),
-      Glass(
-        tint: AppColors.blue,
-        child: Column(children: [
-          _switch(Icons.web_asset_rounded, AppColors.blue, 'Satas Bar at the top of the screen',
-              'A slim bar like on a Mac: app menu, internet speed, Wi-Fi, sound, battery, Control Center and the clock with a calendar. Big windows open below it. Starts when you sign in. Hides itself when a video or game is full screen.',
-              BarControl.on, (v) async {
-            await BarControl.set(v);
-            if (mounted) setState(() {});
-          }),
-          if (BarControl.on) ...[
-            const Divider(height: 24),
-            Row(children: [
-              const Expanded(child: Text('Choose what stands on it, in which order, and its colour, glass and text size.', style: T.sub)),
-              const SizedBox(width: 12),
-              GlassButton('Arrange the bar', icon: Icons.tune_rounded, primary: false, onPressed: () => SubPage.open(context, const BarPage())),
-            ]),
-          ],
-        ]),
-      ),
+      const SectionLabel('More free apps'),
+      const FriendCards(),
       const SectionLabel('Background'),
       Glass(
         child: Column(children: [
@@ -190,6 +171,8 @@ class _SettingsPageState extends State<SettingsPage> {
             subtitle: Backup.last == null ? 'Not set up yet. It takes a minute.' : 'Last one: ${Backup.last!.day}/${Backup.last!.month}/${Backup.last!.year}${Backup.auto ? ' • by itself every week' : ''}',
             trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.faint)),
       ),
+      const SectionLabel('Contact'),
+      const ContactCard(),
     ]);
   }
 
