@@ -10,6 +10,7 @@ import 'clicks.dart';
 import 'alerts.dart' show showToast;
 import 'backup.dart';
 import 'transfers.dart';
+import 'tray.dart';
 import 'datalog.dart';
 import 'daylog.dart';
 import 'disk.dart' show readDisks;
@@ -163,13 +164,31 @@ Future<void> runTracker() async {
     if (minutes % 60 == 35) Backup.autoRun().catchError((_) {});
     if (minutes % 720 == 8) PcEvents.sync().then((_) {}).catchError((_) {});
   });
-  DayLog.tick().catchError((_) {});
-  Timer.periodic(const Duration(seconds: step), (_) {
-    final stopping = _stopFile.existsSync();
+  Timer.periodic(const Duration(seconds: 20), (_) {
     try {
-      ClickRecorder.tick(save: stopping || ++ticks % 6 == 0);
+      PowerLog.look();
     } catch (_) {}
-    if (stopping) exit(0);
+  });
+  DayLog.tick().catchError((_) {});
+  Never quit() {
+    for (final save in [() => ClickRecorder.tick(save: true), PowerLog.save, () => day.save()]) {
+      try {
+        save();
+      } catch (_) {}
+    }
+    Tray.show(null);
+    exit(0);
+  }
+
+  Tray.start(onEnd: quit); // Windows signs out or turns off
+  Timer.periodic(const Duration(seconds: step), (_) {
+    if (_stopFile.existsSync()) quit();
+    try {
+      ClickRecorder.tick(save: ++ticks % 6 == 0);
+    } catch (_) {}
+    try {
+      Tray.show(Tray.on ? trayText(day.total, ClickRecorder.on && ClickRecorder.today?.$1 == dayOf(DateTime.now()) ? ClickRecorder.today!.$2 : null) : null);
+    } catch (_) {}
     try {
       UsbWatch.tick();
     } catch (_) {}
@@ -224,6 +243,11 @@ class Tracker {
       _stopFile.writeAsStringSync('off');
       await Process.run('reg', ['delete', _runKey, '/v', 'Satas screen time', '/f']);
     }
+  }
+
+  /// Every 15 minutes, from Windows' own list of tasks: when the recorder was ended by something, it starts again.
+  static Future<void> revive() async {
+    if (on && !recorderRuns()) await Process.start(Platform.resolvedExecutable, ['--tracker'], mode: ProcessStartMode.detached);
   }
 
   static Future<void> ensureRunning() async {

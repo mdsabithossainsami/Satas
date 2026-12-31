@@ -12,6 +12,7 @@ import '../ui/theme.dart';
 import '../ui/time_chart.dart';
 import '../win/pc_events.dart';
 import '../win/tracker.dart';
+import '../win/tray.dart';
 
 /// Screen time: per app, per hour, per day, sessions, plus PC on / sleep history from Windows' event log.
 class ActivityPage extends StatefulWidget {
@@ -194,6 +195,15 @@ class _ActivityPageState extends State<ActivityPage> with PartsAware {
             },
             title: const Text('Record screen time'),
             subtitle: Text('Saves only app names and minutes, in %LOCALAPPDATA%\\Satas\\usage on this PC. Runs quietly from sign-in. Off = stops and removes the startup entry.', style: T.sub),
+          ),
+        ),
+        Glass(
+          child: SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: Tray.on && Tracker.on,
+            onChanged: Tracker.on ? (v) => setState(() => Tray.on = v) : null,
+            title: const Text('Icon near the clock'),
+            subtitle: Text('Shows that Satas is working in the background. Click it to open Satas. Windows may keep it behind the small arrow (^); drag it out to always see it.', style: T.sub),
           ),
         ),
         Part('Screen time files', Glass(
