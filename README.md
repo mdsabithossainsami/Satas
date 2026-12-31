@@ -9,13 +9,13 @@
 <h3 align="center">⬇️ Download Satas</h3>
 
 <p align="center">
-  <a href="../../releases/download/v1.28.0/Satas-Setup-1.28.0.exe"><img src="https://img.shields.io/badge/Windows-0E7490?style=for-the-badge" alt="Download for Windows" height="42"></a>
+  <a href="../../releases/download/v1.32.0/Satas-Setup-1.32.0.exe"><img src="https://img.shields.io/badge/Windows-0E7490?style=for-the-badge" alt="Download for Windows" height="42"></a>
   &nbsp;
   <a href="../../releases/download/v1.27.0/Satas-1.27.0-mac.dmg"><img src="https://img.shields.io/badge/Mac-334155?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac" height="42"></a>
   &nbsp;
-  <a href="../../releases/download/v1.30.0/Satas-1.30.0-x86_64.AppImage"><img src="https://img.shields.io/badge/Linux-B45309?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux" height="42"></a>
+  <a href="../../releases/download/v1.32.0/Satas-1.32.0-x86_64.AppImage"><img src="https://img.shields.io/badge/Linux-B45309?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux" height="42"></a>
   &nbsp;
-  <a href="../../releases/download/v1.27.0/Satas-Android-1.1.0.apk"><img src="https://img.shields.io/badge/Android-15803D?style=for-the-badge&logo=android&logoColor=white" alt="Download for Android" height="42"></a>
+  <a href="../../releases/download/v1.32.0/Satas-Android-1.2.0.apk"><img src="https://img.shields.io/badge/Android-15803D?style=for-the-badge&logo=android&logoColor=white" alt="Download for Android" height="42"></a>
 </p>
 
 <p align="center">
@@ -61,18 +61,18 @@ So I put everything I need into **one app** and called it **Satas**. One install
 | | What you can do with it | So you don't need a separate… |
 |:--|:--|:--|
 | 🏠 **Home** | See at one look if your PC is fine: speed, memory, drive, heat, internet. Close heavy apps, clean junk, remove programs you don't use | task manager, cleaner, uninstaller |
-| 💽 **Disks** | Find out if your SSD or hard disk is healthy **before** it dies. See its temperature, test its speed, find what eats your space and files you saved twice | disk health checker, space finder |
+| 💽 **Disks** | Find out if your SSD or hard disk is healthy **before** it dies. See its temperature, test its speed, see which app read and wrote how much, find what eats your space and files you saved twice | disk health checker, space finder |
 | 🔋 **Battery & electricity** | Real battery health, charging history, which apps drain it. Type your own electricity price and see **what your PC costs** a day, a month and a year. Works in any currency, on laptops and desktops | battery checker, power calculator |
 | 📶 **Network** | Live internet speed, speed test, Wi-Fi quality, who is connected to your Wi-Fi, and which app is eating your data | speed test, data counter, Wi-Fi scanner |
 | ⏱️ **Activity & History** | How long you used the PC, which apps took your time, when it was on or asleep. Every day is kept, like a diary | screen time app |
-| ⬇️ **Downloads** | Paste a link and save videos, music, pictures, playlists, big files or torrents. Choose the quality, pause, continue later | video downloader, download manager |
+| ⬇️ **Downloads** | Paste a link and save videos, music, pictures, whole albums, playlists, big files or torrents. Works with many websites, also public posts on Facebook and Instagram. Pause and continue later | video downloader, download manager |
 | 🔁 **Share** | Send files to a phone or PC beside you over Wi-Fi, or to anyone in the world with a short secret code | file sharing app |
 | 📝 **Life** | Tasks that repeat, calendar, habits and notes. Zip and unzip, and lock files with a password | to-do, notes and zip apps |
-| 🧭 **Explore** | All your browser bookmarks sorted into categories, a check that tells which links are dead, and a big list of free, useful websites | bookmark manager |
+| 🧭 **Explore** | Good places to begin with for films, live sports and animation, all your browser bookmarks sorted into categories, a check that tells which links are dead, and a big list of free, useful websites | bookmark manager |
 | 🛡️ **Security** | Keep passwords and login codes locked, check if a link is safe, see who used your camera or microphone | password manager, authenticator |
 | 🧪 **Cyber Lab** | A safety check of your PC, explained point by point, many with a one-click fix, a guard for your Wi-Fi, and short lessons to learn cyber security from zero | security scanner |
 | 🔄 **Updates** | Every program, driver and part of the system that needs an update, in one list | updater |
-| 🍎 **Satas Bar** | A slim, pretty bar at the top of the screen, if you like that look (Windows only, off at first) | menu bar app |
+| 🚫 **Ads blocked** | See how many ads and trackers are blocked: right now, today and in total. It works together with [Dhaal](https://github.com/mdsabithossainsami/Dhaal), my free ad blocker, and Satas can install it for you (Windows only) | ad counter |
 
 Want every detail? Read [**All features**](docs/FEATURES.md). A few things work only on Windows: [what is different on a Mac](docs/FEATURES.md#-what-is-different-on-a-mac) and [on Linux](docs/FEATURES.md#-what-is-different-on-linux).
 
@@ -118,7 +118,7 @@ Want every detail? Read [**All features**](docs/FEATURES.md). A few things work 
 <p align="center">
   <img src="images/themes.jpg" alt="Nine of the colour themes: Silk, Dusk, Lagoon, Aurora, Mint, Nebula, Ember, Sakura and Midnight" width="100%">
 </p>
-<p align="center"><sub><b>20 colour themes and 7 card styles</b> on the PC. These are nine of the colours.</sub></p>
+<p align="center"><sub><b>20 colour themes and 7 card styles</b> on the PC. These are nine of the colours. Satas for Windows starts in <b>Midnight</b>.</sub></p>
 
 - **Hide what you don't use.** Every tab has a button at the top right (<b>Choose what this tab shows</b>). Turn a part off, and turn it on again whenever you like. Nothing is deleted.
 - **Hide or move whole tabs** with the small arrows at the bottom of the side bar.
@@ -143,11 +143,11 @@ The Android version is an app of its own, made for a phone: one app instead of t
 
 | | What you can do with it |
 |:--|:--|
-| ⬇️ **Downloader** | Share a link to Satas and save the video, the music or the picture. Choose the quality, the language and subtitles |
+| ⬇️ **Downloader** | Share a link to Satas and save the video, the music, the picture or the whole album. Pick from a grid; quality, language and subtitles when you want them |
 | 🎵 **YT Music** | Find a song, play it, keep it on the phone, read the lyrics |
 | 📊 **Activity & data** | Screen time, unlocks, which app uses your data, a warning before your data pack is empty |
 | 🔋 **Battery & storage** | Charging, health and heat; what fills the phone, and files you saved twice |
-| 📶 **Network** | Speed test, who is on your Wi-Fi, Wi-Fi history, ad-blocking DNS, your own WireGuard VPN |
+| 📶 **Network** | Speed test, who is on your Wi-Fi, who uses your hotspot and how fast, Wi-Fi history, ad-blocking DNS, your own WireGuard VPN |
 | 🔐 **Private things** | Secure Folder for photos and files, passwords, login codes, a lock for Satas, a photo of who typed a wrong PIN |
 | 🛡️ **Safety** | Is this link, QR code or APK safe? Which apps used the camera or microphone? Block an app from the internet |
 | 📝 **Life** | Calendar with reminders, habits, notes, ZIP files |
@@ -159,7 +159,7 @@ The Android version is an app of its own, made for a phone: one app instead of t
 <summary><b>🪟 Windows 10 / 11</b></summary>
 <br>
 
-1. Download [`Satas-Setup-1.28.0.exe`](../../releases/download/v1.28.0/Satas-Setup-1.28.0.exe).
+1. Download [`Satas-Setup-1.32.0.exe`](../../releases/download/v1.32.0/Satas-Setup-1.32.0.exe).
 2. Run it. No administrator needed, nothing else to download, on a new PC or an old one.
 3. Windows will probably show a blue **"Windows protected your PC"** box. That is because I have not bought a certificate to sign the file, so Windows does not know me. If you trust this page, press **More info → Run anyway**. If you are not sure, don't install it.
 
@@ -189,11 +189,11 @@ For macOS 12 or newer, on Apple chips (M1 and later) and on Intel.
 
 One file for all the usual kinds of Linux (Ubuntu, Mint, Debian, Fedora, Arch, openSUSE and more). There is nothing to install.
 
-1. Download [`Satas-1.30.0-x86_64.AppImage`](../../releases/download/v1.30.0/Satas-1.30.0-x86_64.AppImage). Keep it in a place where it can stay, like your home folder.
+1. Download [`Satas-1.32.0-x86_64.AppImage`](../../releases/download/v1.32.0/Satas-1.32.0-x86_64.AppImage). Keep it in a place where it can stay, like your home folder.
 2. Right-click the file → **Properties** → allow it to run as a program.
 3. Double-click it. To have Satas in your list of apps, turn on **Settings → Show Satas in the app menu**.
 
-It does not start? Take `Satas-1.30.0-linux-x64.tar.gz` instead: [how to](docs/INSTALL.md#linux).
+It does not start? Take `Satas-1.32.0-linux-x64.tar.gz` instead: [how to](docs/INSTALL.md#linux).
 
 <p align="center">
   <img src="images/linux.jpg" alt="Satas on Linux" width="70%">
@@ -205,7 +205,7 @@ It does not start? Take `Satas-1.30.0-linux-x64.tar.gz` instead: [how to](docs/I
 <summary><b>📱 Android 7 or newer</b></summary>
 <br>
 
-1. On the phone, download [`Satas-Android-1.1.0.apk`](../../releases/download/v1.27.0/Satas-Android-1.1.0.apk).
+1. On the phone, download [`Satas-Android-1.2.0.apk`](../../releases/download/v1.32.0/Satas-Android-1.2.0.apk).
 2. Open the file. The first time, Android asks if your browser may install apps: allow it for this one time.
 3. Google Play Protect may want to **scan** the app, because it does not come from the Play Store. Let it scan, and keep Play Protect on.
 
@@ -219,50 +219,52 @@ Almost every phone since about 2017 can run it (64-bit ARM). [More about install
 
 - Everything is saved **on your own PC or phone**. There is no account and no Satas server.
 - Notes, passwords and login codes are encrypted.
-- On Windows, Satas counts how often keys and buttons are pressed, **never what you type**. On a Mac it knows only how many there were. On Linux and Android it does not count them at all.
+- On Windows and Linux, Satas counts how often keys and buttons are pressed, **never what you type**. On a Mac it knows only how many there were. On Android it does not count them at all.
 - Screen time and the Wi-Fi guard are on from the start. You can turn both off.
 
 What is saved, and when Satas goes online: [PRIVACY](PRIVACY.md).
 
 ## ⌨️ Keyboard history, the safe way
 
-Satas for Windows can show how you use your keyboard and mouse: your most used keys, your busiest hour, laptop keyboard or external one, and every day since you started.
+Satas for Windows and Linux can show how you use your keyboard and mouse: your most used keys, your busiest hour, laptop keyboard or external one, and every day since you started.
 
 **It is a counter, not a recorder:**
 
 - It saves only **numbers**, like "the A key: 412 times today". It never saves the order of the keys or the text you type, so your messages and passwords are not in it.
 - The numbers stay in a file **on your own PC**. Satas sends them nowhere.
-- Which key it was, only the Windows version knows. On a Mac, Satas sees just how many keys and clicks there were in all. On Linux and Android it does not count them.
+- On a Mac, Satas sees just how many keys and clicks there were in all, not which ones. On Linux it works on desktops with X11; Wayland tells no app about keys in other windows, so there it counts nothing. On Android it does not count them.
 - You can turn it off with one switch: **Clicks and keys → Count keys and clicks**.
-- You don't have to believe me. The code that counts is open: [input_counter.cpp](app/windows/runner/input_counter.cpp) and [clicks.dart](app/lib/win/clicks.dart).
+- You don't have to believe me. The code that counts is open: [input_counter.cpp](app/windows/runner/input_counter.cpp) and [clicks.dart](app/lib/win/clicks.dart) for Windows, [input_x11.dart](app-linux/lib/win/input_x11.dart) for Linux.
 
 ## 🧪 Tested?
 
-Yes. I have checked its features myself, on **my own Windows 11 laptop**. That is one PC. I could not try Windows 10, a desktop PC or every brand of drive, so something may look or work differently on yours. Version 1.28.0 was also installed and tried on a completely fresh Windows 11 inside a virtual machine: first start, every tab, getting the download tools, a real download and removing it again. I have not used it for long yet. If you find a problem, [tell me](../../issues/new/choose) so I can look at it.
+Yes. I have checked its features myself, on **my own Windows 11 laptop**. That is one PC. I could not try Windows 10, a desktop PC or every brand of drive, so something may look or work differently on yours. Version 1.28.0 was also installed and tried on a completely fresh Windows 11 inside a virtual machine: first start, every tab, getting the download tools, a real download and removing it again. 1.32.0 was installed over 1.28.0 there and opened, too. Its Downloads page was tried with real public links, and the rest passed its automatic tests. I have not used it for long yet. If you find a problem, [tell me](../../issues/new/choose) so I can look at it.
 
-**The Linux version is new.** It was started, with its window checked, on Ubuntu 22.04, Debian 13, Fedora 44, Arch, openSUSE Tumbleweed and AlmaLinux 8. That was inside a virtual machine, **not yet on a real Linux PC**. Wi-Fi, real graphics cards and the window that asks for your password could not be tried there.
+**The Linux version is still young.** It was started, with its window checked, on Ubuntu 22.04, Debian 13, Fedora 44, Arch, openSUSE Tumbleweed and AlmaLinux 8. That was inside a virtual machine, **not yet on a real Linux PC**. Wi-Fi, real graphics cards and the window that asks for your password could not be tried there.
 
-**The Mac version is the newest one.** I have no Mac. It was built, tested automatically and opened page by page on GitHub's own Macs, one with an Apple chip and one with Intel. Battery, Wi-Fi, Touch ID and drives on USB could not be tried there. If you have a Mac, please [tell me](../../issues/new/choose) how it works.
+**The Mac version** stays at 1.27.0 for now. I have no Mac. It was built, tested automatically and opened page by page on GitHub's own Macs, one with an Apple chip and one with Intel. Battery, Wi-Fi, Touch ID and drives on USB could not be tried there. If you have a Mac, please [tell me](../../issues/new/choose) how it works.
 
-**The Android version is new too.** I have tried it on my own phone (version 1.0.0; the lighter 1.1.0 passed its automatic tests). There are thousands of kinds of Android phones, so something may work differently on yours.
+**The Android version is new too.** I have tried version 1.0.0 on my own phone. 1.2.0 passed its automatic tests, but it was not tried on a real phone yet. There are thousands of kinds of Android phones, so something may work differently on yours.
 
 Satas is given as it is, without any guarantee. Keep a backup of important files, as you should with any program.
 
-## 🐧 New in 1.30 for Linux: it updates itself
+## ✨ New in 1.32 for Windows and Linux, and 1.2 for Android
 
-- **One press.** Satas finds its new version here, checks the file, and puts it in place. It looks once a day and never installs without your yes.
-- **A tab for memory.** See which apps fill it, now and over the days, and free it.
-- **Liquid glass.** Clear cards that bend the light at their edges.
-- **Safer data.** A power cut in the middle of saving no longer loses the day.
+- **Save what you see.** Public posts on Facebook and Instagram, with pictures, whole albums and reels, and many more websites. If a page shows nothing at first, Satas opens it like a browser and looks again.
+- **A simple Downloads page.** Paste a link, press Download. Everything else waits behind **More options**.
+- **It works in the background.** On Windows, a small icon near the clock shows that Satas is counting your day, also when its window is closed.
+- **Who wears out your disk?** What every app read and wrote, by day and by hour.
+- **Keys and clicks on Linux too.** Only how many, never what you type.
+- **Your hotspot, live** (Android): who is connected and how fast.
 
-## ✨ New in 1.28 for Windows: easy on every PC
+**For Windows also:**
 
-<p align="center"><img src="images/downloads.jpg" alt="Satas asks once before it gets the download tools, and says how big they are" width="100%"></p>
-
-- **Nothing to wait for at setup.** Satas opens right after installing, also on a PC where nothing else was ever installed.
-- **It asks first.** Paste your first video link and Satas tells you what it needs and how big it is. Say yes, and it goes on by itself.
-- **Half the size.** Those tools are now about 100 MB instead of 200 or more.
-- **An update icon beside every tool.** One press looks for a newer version and gets it.
+- **One click and it is there.** Satas opens at once, in front and in full size.
+- **Midnight from the start.** Black and calm. The other 19 colours are one click away.
+- **Ads blocked, on Home.** It needs my free ad blocker [Dhaal](https://github.com/mdsabithossainsami/Dhaal), and Satas offers to install it.
+- **The bar at the top is now an app of its own:** [DockFinder](https://github.com/mdsabithossainsami/MyDockFinder), free, with a Dock and more. Install it from **Settings → More free apps**.
+- **Explore is not empty any more.** Films, live sports and animation, 22 links to official and free places.
+- **Write to me.** My mail address is at the end of Settings.
 
 [Everything that changed](CHANGELOG.md)
 
