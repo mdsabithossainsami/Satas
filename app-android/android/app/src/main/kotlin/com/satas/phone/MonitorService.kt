@@ -216,6 +216,8 @@ class MonitorService : Service() {
 
     private fun json(key: String): JSONObject? = try { Prefs.get(this, key)?.let { JSONObject(it) } } catch (_: Exception) { null }
 
+    private var lastMusicSave = 0L
+
     private fun minuteChecks(now: Long) {
         val day = HistoryStore.dayKey()
         if (day != lastDay) {
@@ -235,6 +237,8 @@ class MonitorService : Service() {
         try { WifiHistory.tick(this) } catch (_: Exception) {}
         WifiWatch.tick(this, now) { n, names -> handler.post { alert(8801, if (n == 1) "New device on your Wi-Fi" else "$n new devices on your Wi-Fi", "$names. Open Wi-Fi safety to check.") } }
         try { TetherHistory.tick(this) } catch (_: Exception) {}
+        // a long mix is saved now and then, so nothing is lost if Android closes Satas
+        if (now - lastMusicSave >= 300_000) { lastMusicSave = now; try { MusicTracker.flushAll() } catch (_: Exception) {} }
         try { checkMusicReports(day) } catch (_: Exception) {}
     }
 

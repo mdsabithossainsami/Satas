@@ -451,7 +451,7 @@ class _DataPageState extends State<DataPage> with WidgetsBindingObserver {
               const Text('Hotspot and sharing', style: T.title),
               const SizedBox(height: 2),
               Text(
-                tetherTotal == 0 ? 'Nothing shared • tap for history' : '${fmtBytes(tetherTotal)} • ↓ ${fmtBytes(tDown)}  ↑ ${fmtBytes(tUp)}',
+                tetherTotal == 0 ? 'Nothing shared • tap for live speed and history' : '${fmtBytes(tetherTotal)} • ↓ ${fmtBytes(tDown)}  ↑ ${fmtBytes(tUp)}',
                 style: T.small.copyWith(color: tetherTotal > 0 ? AppColors.violet : null),
               ),
             ]),

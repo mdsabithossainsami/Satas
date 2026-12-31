@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -21,6 +22,49 @@ IconData wayIcon(String w) => switch (w) {
       _ => Icons.wifi_tethering_rounded,
     };
 
+IconData deviceIcon(Object? type) => '$type'.contains('PC') || '$type'.contains('Mac')
+    ? Icons.laptop_rounded
+    : '$type'.contains('iPhone')
+        ? Icons.phone_iphone_rounded
+        : Icons.smartphone_rounded;
+
+/// The speed of the last two minutes.
+class _SpeedLine extends CustomPainter {
+  final List<double> v;
+  final Color color;
+  const _SpeedLine(this.v, this.color);
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final base = Paint()..color = Colors.white.withValues(alpha: 0.10);
+    canvas.drawRect(Rect.fromLTWH(0, s.height - 1, s.width, 1), base);
+    if (v.length < 2) return;
+    final top = v.fold<double>(10240, math.max), step = s.width / 59;
+    final x0 = s.width - (v.length - 1) * step;
+    final line = Path();
+    for (var i = 0; i < v.length; i++) {
+      final x = x0 + i * step, y = s.height - 2 - (s.height - 6) * v[i] / top;
+      i == 0 ? line.moveTo(x, y) : line.lineTo(x, y);
+    }
+    canvas.drawPath(
+        Path.from(line)
+          ..lineTo(s.width, s.height)
+          ..lineTo(x0, s.height)
+          ..close(),
+        Paint()..color = color.withValues(alpha: 0.14));
+    canvas.drawPath(
+        line,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..strokeJoin = StrokeJoin.round);
+  }
+
+  @override
+  bool shouldRepaint(_SpeedLine old) => true;
+}
+
 /// Internet this phone shared with other devices: per day, per session, and which devices were on it.
 class TetherPage extends StatefulWidget {
   const TetherPage({super.key});
@@ -28,14 +72,57 @@ class TetherPage extends StatefulWidget {
   State<TetherPage> createState() => _TetherPageState();
 }
 
-class _TetherPageState extends State<TetherPage> {
+class _TetherPageState extends State<TetherPage> with WidgetsBindingObserver {
   Json? d;
+  Json live = {};
+  final speeds = <double>[]; // the last two minutes
+  Timer? clock;
+  bool asking = false;
   bool allDays = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _load();
+    _watch(true);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    clock?.cancel();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) => _watch(s == AppLifecycleState.resumed);
+
+  void _watch(bool on) {
+    clock?.cancel();
+    clock = null;
+    if (!on) return;
+    _live();
+    clock = Timer.periodic(const Duration(seconds: 2), (_) => _live());
+  }
+
+  Future<void> _live() async {
+    if (asking) return; // the last answer is still on its way
+    asking = true;
+    try {
+      final r = await PhoneApi.hotspotLive();
+      if (!mounted) return;
+      setState(() {
+        if (live['on'] == true && r['on'] != true) speeds.clear();
+        live = r;
+        final v = ((r['downNow'] as num?) ?? -1) + ((r['upNow'] as num?) ?? 0);
+        if (v >= 0) speeds.add(v.toDouble());
+        if (speeds.length > 60) speeds.removeAt(0);
+      });
+    } catch (_) {
+    } finally {
+      asking = false;
+    }
   }
 
   Future<void> _load() async {
@@ -68,6 +155,7 @@ class _TetherPageState extends State<TetherPage> {
       children: data == null
           ? [const Padding(padding: EdgeInsets.all(60), child: Center(child: CircularProgressIndicator()))]
           : [
+              _liveCard(),
               Glass(
                 tint: active.isNotEmpty ? AppColors.green : null,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -82,6 +170,10 @@ class _TetherPageState extends State<TetherPage> {
                   ]),
                 ]),
               ),
+              if (asJsonList(data['byDevice']).isNotEmpty) ...[
+                const SectionLabel('Used by each device'),
+                Glass(child: Column(children: [for (final c in asJsonList(data['byDevice']).take(30)) _useRow(c, asJsonList(data['byDevice']).first)])),
+              ],
               if (clients.isNotEmpty) ...[
                 const SectionLabel('Devices that used your internet'),
                 Glass(
@@ -111,12 +203,105 @@ class _TetherPageState extends State<TetherPage> {
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 8),
                 child: Text(
-                  'Daily totals come from Android and include every way together. Devices are found by scanning the shared network every '
-                  '5 minutes (names come from Windows/Bonjour replies). Android does not let apps read the other phone\'s model or Android version.',
+                  'Daily totals come from Android and include every way together. Devices are found by looking through the shared network '
+                  '(names come from Windows/Bonjour replies). Android counts one total for everybody: a device has its exact number while it is the '
+                  'only one connected; with more at once the total is split evenly and marked with "about". Android does not let apps read the other phone\'s model or Android version.',
                   style: T.small,
                 ),
               ),
             ],
+    );
+  }
+
+  static String _speed(num v) => v < 0 ? '…' : '${fmtBytes(v.round())}/s';
+
+  Widget _liveCard() {
+    if (live['on'] != true) {
+      return Glass(
+        child: Row(children: [
+          IconBadge(Icons.wifi_tethering_off_rounded, AppColors.sub, size: 42),
+          const SizedBox(width: 12),
+          const Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Live', style: T.title),
+              SizedBox(height: 2),
+              Text('Turn on the hotspot. The speed and the devices then show up here by themselves.', style: T.small),
+            ]),
+          ),
+        ]),
+      );
+    }
+    final down = (live['downNow'] as num?) ?? -1, up = (live['upNow'] as num?) ?? -1;
+    final list = asJsonList(live['devices']);
+    return Glass(
+      tint: AppColors.green,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        CardHeader(Icons.wifi_tethering_rounded, AppColors.green, 'Live',
+            subtitle: '${list.length} ${list.length == 1 ? 'device' : 'devices'} connected • ${(live['ways'] as List?)?.join(', ') ?? ''}',
+            trailing: const Pill('On', AppColors.green)),
+        const SizedBox(height: 12),
+        Row(children: [
+          Expanded(child: Stat('Download', _speed(down), color: AppColors.cyan)),
+          Expanded(child: Stat('Upload', _speed(up), color: AppColors.pink)),
+          Expanded(child: Stat('Today', fmtBytes(((live['todayDown'] as num?) ?? 0).toInt() + ((live['todayUp'] as num?) ?? 0).toInt()), color: AppColors.violet)),
+        ]),
+        const SizedBox(height: 12),
+        SizedBox(height: 46, width: double.infinity, child: CustomPaint(painter: _SpeedLine(List.of(speeds), AppColors.cyan))),
+        const SizedBox(height: 6),
+        if (list.isEmpty)
+          Text(live['searching'] == true ? 'Looking for devices…' : 'No device found yet.', style: T.small)
+        else
+          for (final c in list) _liveRow(c, down, up),
+        if (list.any((c) => c['alone'] != true)) ...[
+          const SizedBox(height: 4),
+          const Text('Several devices are on: Android only gives their speed together, so each one shows its share as "about".', style: T.small),
+        ],
+      ]),
+    );
+  }
+
+  Widget _liveRow(Json c, num down, num up) {
+    final alone = c['alone'] == true;
+    final used = ((c['down'] as num?) ?? 0).toInt() + ((c['up'] as num?) ?? 0).toInt();
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(children: [
+        Icon(deviceIcon(c['type']), size: 22, color: AppColors.green),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('${c['name'] ?? c['type'] ?? 'Device'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body.copyWith(fontWeight: FontWeight.w700)),
+            Text('Since ${fmtTime(DateTime.fromMillisecondsSinceEpoch((c['first'] as num).toInt()))} • ${c['ip']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: T.small),
+          ]),
+        ),
+        const SizedBox(width: 8),
+        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Text(alone ? '↓ ${_speed(down)}' : 'together', style: T.num.copyWith(fontSize: 15, color: alone ? AppColors.cyan : AppColors.sub)),
+          Text('${((c['shared'] as num?) ?? 0) > 0 ? 'about ' : ''}${fmtBytes(used)} today', style: T.small),
+        ]),
+      ]),
+    );
+  }
+
+  Widget _useRow(Json c, Json top) {
+    int n(Json x, String k) => ((x[k] as num?) ?? 0).toInt();
+    final used = n(c, 'down') + n(c, 'up'), most = math.max(1, n(top, 'down') + n(top, 'up'));
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(deviceIcon(c['type']), size: 18, color: AppColors.violet),
+          const SizedBox(width: 10),
+          Expanded(child: Text('${c['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body.copyWith(fontWeight: FontWeight.w700))),
+          Text('${n(c, 'shared') > 0 ? 'about ' : ''}${fmtBytes(used)}', style: T.num.copyWith(fontSize: 15)),
+        ]),
+        const SizedBox(height: 5),
+        GlassBar(used / most, height: 5, colors: [AppColors.violet, AppColors.pink]),
+        const SizedBox(height: 3),
+        Text(
+            '↓ ${fmtBytes(n(c, 'down'))}  ↑ ${fmtBytes(n(c, 'up'))} • ${n(c, 'days')} ${n(c, 'days') == 1 ? 'day' : 'days'} • connected ${fmtDuration(Duration(milliseconds: n(c, 'ms')))}',
+            style: T.small),
+      ]),
     );
   }
 
@@ -170,14 +355,7 @@ class _TetherPageState extends State<TetherPage> {
   Widget _clientRow(Json c, {bool showWay = false}) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 5),
         child: Row(children: [
-          Icon(
-              '${c['type']}'.contains('PC') || '${c['type']}'.contains('Mac')
-                  ? Icons.laptop_rounded
-                  : '${c['type']}'.contains('iPhone')
-                      ? Icons.phone_iphone_rounded
-                      : Icons.smartphone_rounded,
-              size: 18,
-              color: AppColors.cyan),
+          Icon(deviceIcon(c['type']), size: 18, color: AppColors.cyan),
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

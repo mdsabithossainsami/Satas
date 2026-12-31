@@ -196,9 +196,10 @@ object TetherHistory {
         return sum
     }
 
-    /** Called once a minute. Scans for connected devices every 5 minutes while sharing is on. */
+    /** Called once a minute. The devices come from Hotspot, which looks for them on its own thread. */
     @Synchronized
     fun tick(ctx: Context) {
+        Hotspot.tick(ctx)
         val act = active()
         val o = JsonFile.read(ctx, FILE)
         val cur = o.optJSONObject("cur") ?: JSONObject()
@@ -217,25 +218,15 @@ object TetherHistory {
             val c = cur.optJSONObject(iface) ?: JSONObject().put("way", v.first).put("start", now).put("iface", iface)
                 .put("clients", JSONObject())
             c.put("last", now)
-            if (now - c.optLong("scanned") > 5 * 60_000 && now - c.optLong("start") > 20_000) {
-                c.put("scanned", now)
-                try {
-                    val found = NetInfo.scanSubnet(v.second, v.third, null, quick = true)
-                    val clients = c.optJSONObject("clients") ?: JSONObject()
-                    for (d in found) {
-                        if (d["self"] == true) continue
-                        val ip = d["ip"] as String
-                        val e = clients.optJSONObject(ip) ?: JSONObject().put("first", now)
-                        e.put("last", now)
-                        (d["name"] as? String)?.let { e.put("name", it) }
-                        (d["type"] as? String)?.let { e.put("type", it) }
-                        (d["mac"] as? String)?.let { e.put("mac", it) }
-                        clients.put(ip, e)
-                    }
-                    c.put("clients", clients)
-                } catch (_: Exception) {
-                }
+            val clients = c.optJSONObject("clients") ?: JSONObject()
+            for (d in Hotspot.here(iface)) {
+                val ip = d["ip"] as String
+                val e = clients.optJSONObject(ip) ?: JSONObject().put("first", now)
+                e.put("last", d["seen"])
+                for (k in listOf("name", "type", "mac")) (d[k] as? String)?.let { e.put(k, it) }
+                clients.put(ip, e)
             }
+            c.put("clients", clients)
             cur.put(iface, c)
         }
         val trimmed = JSONArray()
@@ -280,7 +271,7 @@ object TetherHistory {
             val clients = (s["clients"] as? Map<String, Map<String, Any?>> ?: emptyMap()).map { (ip, v) -> v + mapOf("ip" to ip) }
             s - "clients" + mapOf("clients" to clients)
         }.sortedByDescending { (it["start"] as Number).toLong() }
-        return mapOf("daily" to daily, "sessions" to list, "active" to active().values.map { it.first }.distinct())
+        return mapOf("daily" to daily, "byDevice" to Hotspot.devices(ctx, days), "sessions" to list, "active" to active().values.map { it.first }.distinct())
     }
 }
 

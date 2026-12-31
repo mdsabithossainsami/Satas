@@ -82,6 +82,7 @@ class MainActivity : FlutterActivity() {
                     }
                     "wifiHistory" -> async(result) { WifiHistory.read(this) }
                     "tetherHistory" -> async(result) { TetherHistory.read(this, call.argument<Int>("days") ?: 90) }
+                    "hotspotLive" -> async(result) { Hotspot.live(this) }
                     "btHistory" -> async(result) { BtHistory.read(this) }
                     "appDetail" -> async(result) { Extras.appDetail(this, call.argument<String>("pkg") ?: "", call.argument<Int>("days") ?: 14) }
                     "browserInfo" -> {
@@ -405,6 +406,7 @@ class MainActivity : FlutterActivity() {
                         val cookie = if (call.argument<Boolean>("cookies") == true) browserCookie(url) else null
                         async(result) { Dl.info(this, url, call.argument<Boolean>("playlist") == true, cookie) }
                     }
+                    "webCookie" -> result.success(browserCookie(call.argument<String>("url") ?: "") ?: "")
                     "dlStart" -> {
                         val url = call.argument<String>("url") ?: ""
                         val cookie = if (call.argument<Boolean>("cookies") == true) browserCookie(url) else null
