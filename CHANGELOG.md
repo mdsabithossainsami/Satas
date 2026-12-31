@@ -1,5 +1,42 @@
 # What changed
 
+## 1.32.0 for Windows and Linux, 1.2.0 for Android
+
+**Downloads**
+- Public posts on Facebook and Instagram: pictures, whole albums, videos and reels
+- Many more websites. When a page shows nothing at first, Satas on a PC opens it in your own browser program, with an empty profile of its own, and looks for pictures and videos there
+- A page needs a sign-in? You can sign in yourself, in the window of that page. Satas never sees your password, and **Forget them** removes the sign-ins again
+- The page is simple now: paste a link, choose the quality, Download. Everything else is behind **More options**
+- Several pictures come as a grid. Take all of them, or only some
+
+**In the background (Windows)**
+- Satas keeps counting after you close its window, and a small icon near the clock shows it. Turn the icon on or off in **Activity**
+- If the recorder stops for any reason, it starts again by itself
+- What was counted is saved before Windows turns off
+
+**Keys and clicks**
+- Windows: strange "keys" that no keyboard has are no longer counted
+- Linux: counted now too, on desktops with X11. Only how often, never what you type. Wayland does not allow it
+
+**Disks**
+- Which app read and wrote how much, by day and by hour
+
+**Android**
+- The hotspot, live: who is connected, the speed, and how much each device used. With several devices at once Android gives only one total, so Satas says "about"
+- Listening time in the music report, without asking to read your notifications
+
+**New in Windows since 1.28.0**
+- Satas opens at once, in front and in full size. Clicking the icon again brings the same window back
+- **Ads blocked** on Home: right now, today and in total. The numbers come from my free ad blocker Dhaal; without it, Satas offers to install it
+- **More free apps** in Settings: DockFinder and Dhaal, with **Install now** or from GitHub. The file is checked before it is used
+- Explore starts with 22 links for films, live sports and animation, all from official or free places
+- My mail address at the end of Settings, for problems, ideas and anything else
+- **Midnight** is now the colour from the start. If you chose another one, it stays
+- The Satas Bar is gone. DockFinder does this better, as an app of its own
+- Repaired: links could get lost when two pages opened the list at the same moment
+
+There was no 1.29.0 or 1.31.0 to download; what was made for them is in this version. The Mac stays at 1.27.0 and is in the same release.
+
 ## 1.30.0 for Linux
 
 **Updates itself**
