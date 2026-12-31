@@ -4,7 +4,7 @@ Every tab has a **Choose what this tab shows** button at the top right. With it 
 
 - [Home](#-home) · [Disks](#-disks) · [Battery and electricity](#-battery-and-electricity) · [Network](#-network) · [Activity and History](#️-activity-and-history)
 - [Downloads](#️-downloads) · [Share](#-share) · [Life](#-life) · [Explore](#-explore)
-- [Security](#️-security) · [Cyber Lab](#-cyber-lab) · [Updates](#-updates) · [Satas Bar and look](#-satas-bar-and-look)
+- [Security](#️-security) · [Cyber Lab](#-cyber-lab) · [Updates](#-updates) · [Look and more](#-look-and-more)
 - [What is different on a Mac](#-what-is-different-on-a-mac) · [What is different on Linux](#-what-is-different-on-linux) · [Satas on Android](#-satas-on-android)
 
 ## 🏠 Home
@@ -14,6 +14,7 @@ Every tab has a **Choose what this tab shows** button at the top right. With it 
 - Power modes, and a button that frees memory
 - Junk cleaner, uninstaller, programs that start with Windows, crash history
 - Every running app with its memory and processor use
+- Ads and trackers blocked right now, today and in total, if you use my free ad blocker Dhaal (Windows)
 - All details about the PC: board, memory, graphics, Windows and more
 
 ## 💽 Disks
@@ -21,7 +22,8 @@ Every tab has a **Choose what this tab shows** button at the top right. With it 
 - Health in percent, with the reasons in plain words
 - Temperature, hours of use, how much was written in all
 - A history for every drive, also for the ones that are not plugged in now
-- Speed test, and which apps write the most
+- Speed test
+- Which app read and wrote how much, by day and by hour
 - What fills the space, and a finder for files that are saved twice
 
 ## 🔋 Battery and electricity
@@ -54,11 +56,14 @@ No PC measures its own wall socket. On battery the numbers are measured; plugged
 - Screen time per app and per hour, sittings, when the PC was on or asleep
 - How often keys and mouse buttons were pressed (numbers only, never what you type)
 - One page for every day, kept as long as you like
+- Counting goes on when the window is closed. On Windows a small icon near the clock shows it; you can turn the icon off
 
 ## ⬇️ Downloads
 
 - Paste one link or many: video, music, pictures, playlists, files, magnet links and torrent files
-- Choose quality, only the sound, subtitles, or only a part of a video
+- Public posts on Facebook and Instagram, with whole albums, and many other websites. Several pictures come as a grid to choose from
+- Choose the quality and press Download. Only the sound, subtitles, a part of a video and more are behind **More options**
+- If a page needs a sign-in, you sign in yourself in the window of that page. Satas never sees the password, and you can make it forget the sign-in
 - Pause, continue, start later
 - Files from Telegram groups you are in, with your own account
 - On Windows, Satas asks before it gets a tool for the first time, and an icon beside each tool looks for a newer version
@@ -80,6 +85,7 @@ Up to version 1.26.23 this tab also had plans, budget, food and medicine, gym, w
 
 ## 🧭 Explore
 
+- 22 links to begin with (Windows): films, live sports and animation, from official and free places. Delete what you don't want; it does not come back
 - Bookmarks from your browsers, sorted into categories by themselves (you can turn that off)
 - **Edit categories**: add, rename, give them an icon and a colour, move, delete and bring back. A category you delete stays deleted
 - A check that shows which links work, moved or are dead
@@ -107,10 +113,11 @@ Scan and record only your own devices and networks.
 
 Programs, Windows, drivers and the tools Satas uses, in one list. Update one, or everything. Every tool has its own update icon.
 
-## 🍎 Satas Bar and look
+## 🎨 Look and more
 
-- A slim bar at the top of the screen with clock, calendar, sound, brightness and more. It is off at first
-- Colour themes, glass style, moving background, text size
+- 20 colour themes (Satas for Windows starts in **Midnight**), glass style, moving background, text size
+- **More free apps** (Windows): get [DockFinder](https://github.com/mdsabithossainsami/MyDockFinder), a menu bar and a Dock, and [Dhaal](https://github.com/mdsabithossainsami/Dhaal), an ad blocker, with one click. Satas fetches them from their GitHub pages and checks the file before it is used
+- My mail address, at the end of Settings
 - A backup of everything Satas saved, in one locked file
 - Search with **Ctrl + K** (**⌘ K** on a Mac) opens any tab or tool
 
@@ -120,7 +127,7 @@ Almost everything above works on a Mac too. These things do not, or not as well:
 
 | | On a Mac |
 |:--|:--|
-| Satas Bar | Not there: macOS has its own bar at the top |
+| Number of blocked ads, More free apps | Not there: Dhaal and DockFinder are made for Windows |
 | Keys and clicks | Only how many there were in all. Which key was pressed is not known, so there is no picture of the keyboard |
 | Health of drives | macOS itself says only "healthy" or "failing". Temperature, wear and errors need the free smartmontools, which Satas can get from [Homebrew](https://brew.sh) |
 | Heat and speed of the processor | macOS does not show them to other programs |
@@ -139,8 +146,8 @@ Almost everything above works on Linux too. These things do not, or not as well:
 
 | | On Linux |
 |:--|:--|
-| Satas Bar | Not there |
-| How often keys and mouse buttons were pressed | Not counted. Linux shows keys only to the window you are using |
+| Number of blocked ads, More free apps | Not there: Dhaal and DockFinder are made for Windows |
+| How often keys and mouse buttons were pressed | Counted on desktops with X11. Wayland tells no app about keys in other windows, so nothing is counted there |
 | Screen time per app | On GNOME and KDE with Wayland only the total can be counted, not each app |
 | Data used per app | A rough number. Short connections are missing |
 | Who used the camera and microphone | Only who uses them right now, no history |
@@ -156,7 +163,7 @@ An app of its own, made for a phone. **Find** opens every part by its name.
 
 **Downloads and music**
 
-- Downloader: share a link to Satas, or paste it. Video, music or picture; quality, language, subtitles, playlists; pause and continue
+- Downloader: share a link to Satas, or paste it. Video, music, pictures or a whole album from a grid, also from public posts on Facebook and Instagram; quality, language, subtitles, playlists; pause and continue
 - YT Music: search, play, save on the phone, lyrics, sound mixer
 
 **The phone**
@@ -169,6 +176,7 @@ An app of its own, made for a phone. **Find** opens every part by its name.
 **Network**
 
 - Speed test, devices on your Wi-Fi, a list of every Wi-Fi you joined, a warning about fake Wi-Fi
+- Your hotspot live: who is connected, how fast, and how much each device used
 - DNS that blocks ads, your own WireGuard VPN, a comparison of free VPNs
 - Firewall: no internet for the apps you choose
 
@@ -189,4 +197,4 @@ An app of its own, made for a phone. **Find** opens every part by its name.
 
 - Send files to a PC or phone beside you, also to Satas on Windows, Mac or Linux
 
-What the PC version has and the phone does not: torrents, Telegram downloads, sending with a code, disk health, electricity cost, Cyber Lab, Updates and Satas Bar.
+What the PC version has and the phone does not: torrents, Telegram downloads, sending with a code, disk health, electricity cost, Cyber Lab, Updates and the number of blocked ads.
