@@ -249,12 +249,18 @@ class LinkInfo {
   bool get live => raw['is_live'] == true;
   List<Map<String, dynamic>> get entries => [for (final e in (raw['entries'] as List? ?? [])) if (e is Map) Map<String, dynamic>.from(e)];
 
-  /// Video heights on offer, biggest first.
+  /// A video's quality is its short side: a 1080 x 1920 reel is "1080p".
+  static int _res(Map f) {
+    final h = (f['height'] as num?)?.toInt() ?? 0, w = (f['width'] as num?)?.toInt() ?? 0;
+    return w > 0 && w < h ? w : h;
+  }
+
+  /// Video qualities on offer, biggest first.
   List<int> get heights {
     final s = <int>{};
     for (final f in (raw['formats'] as List? ?? [])) {
-      final h = (f as Map)['height'];
-      if (h is int && h >= 144 && f['vcodec'] != 'none') s.add(h);
+      final h = _res(f as Map);
+      if (h >= 144 && f['vcodec'] != 'none') s.add(h);
     }
     return s.toList()..sort((a, b) => b - a);
   }
@@ -276,7 +282,7 @@ class LinkInfo {
 
     final a = best((m) => m['vcodec'] == 'none' && m['acodec'] != 'none');
     if (audioOnly) return a == 0 ? null : a;
-    final v = best((m) => m['height'] == h && m['vcodec'] != 'none');
+    final v = best((m) => _res(m) == h && m['vcodec'] != 'none');
     return v == 0 ? null : v + a;
   }
 
