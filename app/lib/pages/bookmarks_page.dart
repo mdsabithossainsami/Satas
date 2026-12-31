@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../core/api.dart';
 import '../core/bookmarks.dart';
+import '../core/starter_links.dart';
 import '../core/browsers.dart';
 import '../core/store.dart';
 import '../ui/glass.dart';
@@ -68,7 +69,11 @@ class Bookmarks {
     }
   }
 
-  static Future<BmData> load() async {
+  // Two pages can ask at the same moment: both wait for the one reading, or the second would undo the first.
+  static Future<BmData>? _loading;
+  static Future<BmData> load() => _loading ??= _load();
+
+  static Future<BmData> _load() async {
     if (!_loaded) {
       data = BmData.fromJson(await Store.json('bookmarks'));
       if (Store.get('bookmarks') == null) {
@@ -76,6 +81,10 @@ class Bookmarks {
         for (final s in defaultCats) {
           data.catFor(s.key);
         }
+      }
+      if (!Store.flagOf('bm_starter')) {
+        Store.setFlag('bm_starter', true);
+        if (addStarterLinks(data) > 0) await Store.setJson('bookmarks', data.toJson());
       }
       auto = await Store.flag('bm_auto', def: true);
       _loaded = true;
