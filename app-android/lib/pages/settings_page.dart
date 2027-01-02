@@ -7,6 +7,7 @@ import '../core/profile.dart';
 import '../core/ui_prefs.dart';
 import 'home_page.dart' show ProfilePage, ProfilePhoto;
 import 'security_page.dart';
+import 'self_update_card.dart';
 import '../ui/glass.dart';
 import '../ui/skin.dart';
 import 'backup_page.dart';
@@ -117,6 +118,8 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
             Icon(Icons.chevron_right_rounded, color: AppColors.sub),
           ]),
         ),
+        const SectionLabel('Update Satas'),
+        const SelfUpdateCard(),
         const SectionLabel('Style'),
         SizedBox(
           height: 132,
@@ -210,14 +213,14 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
               child: Text(
                 'Privacy: Satas has no account, no ads and no tracking. Everything it records stays on this phone, what you type is '
                 'encrypted, and nothing goes into cloud backups. The internet is used only when you use a feature that needs it, like the downloader, music, '
-                'lyrics, link check, speed test or LocalSend, and only to talk to that service.',
+                'lyrics, link check, speed test or LocalSend, and only to talk to that service. Once a day Satas asks GitHub for a newer version, unless you turn that off above.',
                 style: T.sub,
               ),
             ),
           ]),
         ),
         Glass(
-          onTap: () => showLicensePage(context: context, applicationName: 'Satas', applicationVersion: '1.2.0', applicationLegalese: 'Free to use, not for sale. Made with the help of AI and of the projects below.'),
+          onTap: () => showLicensePage(context: context, applicationName: 'Satas', applicationVersion: '1.3.0', applicationLegalese: 'Free to use, not for sale. Made with the help of AI and of the projects below.'),
           child: Row(children: [
             IconBadge(Icons.favorite_rounded, AppColors.pink, size: 34),
             const SizedBox(width: 12),
