@@ -12,9 +12,12 @@
 
 ## Install
 
-1. Open [Releases](../../../releases/latest) and download `Satas-Setup-1.32.0.exe`.
-2. Run it and follow the steps. Satas is installed for your own Windows account. Nothing else is downloaded.
-3. If Windows shows **"Windows protected your PC"**: the file is not signed with a paid certificate, so Windows does not know who made it. If you trust this page, press **More info → Run anyway**. If you are not sure, don't install it.
+1. Open [Releases](../../../releases/latest) and download `Satas-Setup-1.33.0.exe`.
+2. Your browser may say that the file is **not commonly downloaded**, because few people have it so far. If you trust this page, choose **Keep**. In Edge: **⋯ → Keep → Show more → Keep anyway**.
+3. Run it and follow the steps. Satas is installed for your own Windows account. Nothing else is downloaded.
+4. If Windows shows **"Windows protected your PC"**: the file is not signed with a paid certificate, so Windows does not know who made it. If you trust this page, press **More info → Run anyway**. If you are not sure, don't install it.
+
+There is no **Run anyway**? Then **Smart App Control** is on, which some new Windows 11 PCs have. It lets no unsigned program run and has no exception for a single one. I don't ask you to turn it off: on such a PC Satas cannot be installed.
 
 ## The first download
 
@@ -22,7 +25,11 @@ Videos and music need a few free tools (about 100 MB). Satas asks the first time
 
 ## Update
 
-Download the new installer and run it over the old version. Your settings, history and notes stay. In Satas: **Updates → Satas tools → Newest Satas**.
+**From 1.33.0 on, inside the app:** open **Settings → Update Satas** and press **Update**. Satas closes, the new one takes its place and opens again. Turn on **Update by itself** there, and it happens when you close Satas.
+
+**From an older version, once by hand:** download the new installer and run it over the old version.
+
+Your settings, history and notes stay.
 
 ## Remove
 
@@ -71,38 +78,38 @@ Without step 1 your data stays in `~/Library/Application Support/Satas`. The rec
 
 ## Start it (AppImage)
 
-1. Open [Releases](../../../releases/latest) and download `Satas-1.32.0-x86_64.AppImage`. Put it where it can stay, like your home folder.
+1. Open [Releases](../../../releases/latest) and download `Satas-1.33.0-x86_64.AppImage`. Put it where it can stay, like your home folder.
 2. Allow it to run: right-click → **Properties** → **Executable as program** (the words differ a little from desktop to desktop). Or in a terminal:
 
 ```bash
-chmod +x Satas-1.32.0-x86_64.AppImage
+chmod +x Satas-1.33.0-x86_64.AppImage
 ```
 
 3. Double-click it, or:
 
 ```bash
-./Satas-1.32.0-x86_64.AppImage
+./Satas-1.33.0-x86_64.AppImage
 ```
 
 4. If you want it in your list of apps: **Settings → Show Satas in the app menu**.
 
 ## If the AppImage does not start (tar.gz)
 
-Some Linux PCs have no FUSE, which an AppImage needs. Then download `Satas-1.32.0-linux-x64.tar.gz`, and:
+Some Linux PCs have no FUSE, which an AppImage needs. Then download `Satas-1.33.0-linux-x64.tar.gz`, and:
 
 ```bash
-tar xzf Satas-1.32.0-linux-x64.tar.gz
+tar xzf Satas-1.33.0-linux-x64.tar.gz
 ```
 
 ```bash
-./Satas-1.32.0/install.sh
+./Satas-1.33.0/install.sh
 ```
 
 It is installed for your own account only, without administrator rights.
 
 ## Update on Linux
 
-**From 1.30.0 on, inside the app:** open **Updates** and press **Update** on the first card, then **Restart Satas**. Satas looks for a new version once a day. If that PC has no internet, copy the new file to its Downloads folder or bring it on a USB drive, and press **Update from a file**.
+**From 1.30.0 on, inside the app:** open **Updates** and press **Update** on the first card, then **Restart Satas**. Satas looks for a new version once a day. If that PC has no internet, copy the new file to its Downloads folder or bring it on a USB drive, and press **Update from a file**. From 1.33.0 on the same card is also in **Settings**, with a switch to **update by itself**.
 
 **From an older version, once by hand:**
 
@@ -127,14 +134,16 @@ Without step 1 your data stays in `~/.local/share/satas`.
 
 ## Install on Android
 
-1. On the phone, open [Releases](../../../releases/latest) and download `Satas-Android-1.2.0.apk`.
+1. On the phone, open [Releases](../../../releases/latest) and download `Satas-Android-1.3.0.apk`.
 2. Open the file from the notification or from your Files app. If Android asks, allow that app to **install unknown apps**. You can turn this off again afterwards.
-3. If Play Protect offers to **scan the app**, let it. You don't have to turn Play Protect off, and I ask you not to.
+3. If Play Protect offers to **scan the app**, let it. You don't have to turn Play Protect off, and I ask you not to. If it says that it does not know the developer, and you trust this page, tap **More details → Install anyway**.
 4. Satas asks for a permission only when you open the part that needs it. You can say no; then only that part does not work. What each one is for: [PRIVACY](../PRIVACY.md#android).
 
 ## Update on Android
 
-Download the new APK and open it. It is installed over the old one, and your data stays. **Don't remove the old one first**: Android deletes the data of an app that is removed.
+**From 1.3.0 on, inside the app:** open **Settings → Update Satas** and tap **Update**. The first time, Android asks you to allow installs from Satas. After that it asks only whether to install the new one.
+
+**From an older version, once by hand:** download the new APK and open it. It is installed over the old one, and your data stays. **Don't remove the old one first**: Android deletes the data of an app that is removed.
 
 ## Remove from Android
 
@@ -147,7 +156,7 @@ Every file has a fingerprint (SHA-256). If yours is the same as the one on this 
 **Windows:** open PowerShell in the download folder and run:
 
 ```powershell
-Get-FileHash .\Satas-Setup-1.32.0.exe -Algorithm SHA256
+Get-FileHash .\Satas-Setup-1.33.0.exe -Algorithm SHA256
 ```
 
 It must show this (capital letters do not matter):
@@ -165,11 +174,11 @@ shasum -a 256 Satas-1.27.0-mac.dmg
 **Linux:** open a terminal in the download folder and run the line of the file you have:
 
 ```bash
-sha256sum Satas-1.32.0-x86_64.AppImage
+sha256sum Satas-1.33.0-x86_64.AppImage
 ```
 
 ```bash
-sha256sum Satas-1.32.0-linux-x64.tar.gz
+sha256sum Satas-1.33.0-linux-x64.tar.gz
 ```
 
 They must show:
