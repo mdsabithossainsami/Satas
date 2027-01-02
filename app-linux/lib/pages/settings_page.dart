@@ -17,6 +17,7 @@ import '../win/tracker.dart' show Tracker;
 import 'arrange_tabs.dart';
 import 'backup_page.dart';
 import 'contact_card.dart';
+import 'self_update_card.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -138,6 +139,8 @@ class _SettingsPageState extends State<SettingsPage> {
           }),
         ),
       ],
+      const SectionLabel('Update Satas'),
+      const SelfUpdateCard(ask: false),
       const SectionLabel('Background'),
       Glass(
         child: Column(children: [
