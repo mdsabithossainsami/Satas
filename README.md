@@ -9,13 +9,13 @@
 <h3 align="center">⬇️ Download Satas</h3>
 
 <p align="center">
-  <a href="../../releases/download/v1.32.0/Satas-Setup-1.32.0.exe"><img src="https://img.shields.io/badge/Windows-0E7490?style=for-the-badge" alt="Download for Windows" height="42"></a>
+  <a href="../../releases/download/v1.33.0/Satas-Setup-1.33.0.exe"><img src="https://img.shields.io/badge/Windows-0E7490?style=for-the-badge" alt="Download for Windows" height="42"></a>
   &nbsp;
   <a href="../../releases/download/v1.27.0/Satas-1.27.0-mac.dmg"><img src="https://img.shields.io/badge/Mac-334155?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac" height="42"></a>
   &nbsp;
-  <a href="../../releases/download/v1.32.0/Satas-1.32.0-x86_64.AppImage"><img src="https://img.shields.io/badge/Linux-B45309?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux" height="42"></a>
+  <a href="../../releases/download/v1.33.0/Satas-1.33.0-x86_64.AppImage"><img src="https://img.shields.io/badge/Linux-B45309?style=for-the-badge&logo=linux&logoColor=white" alt="Download for Linux" height="42"></a>
   &nbsp;
-  <a href="../../releases/download/v1.32.0/Satas-Android-1.2.0.apk"><img src="https://img.shields.io/badge/Android-15803D?style=for-the-badge&logo=android&logoColor=white" alt="Download for Android" height="42"></a>
+  <a href="../../releases/download/v1.33.0/Satas-Android-1.3.0.apk"><img src="https://img.shields.io/badge/Android-15803D?style=for-the-badge&logo=android&logoColor=white" alt="Download for Android" height="42"></a>
 </p>
 
 <p align="center">
@@ -159,9 +159,10 @@ The Android version is an app of its own, made for a phone: one app instead of t
 <summary><b>🪟 Windows 10 / 11</b></summary>
 <br>
 
-1. Download [`Satas-Setup-1.32.0.exe`](../../releases/download/v1.32.0/Satas-Setup-1.32.0.exe).
-2. Run it. No administrator needed, nothing else to download, on a new PC or an old one.
-3. Windows will probably show a blue **"Windows protected your PC"** box. That is because I have not bought a certificate to sign the file, so Windows does not know me. If you trust this page, press **More info → Run anyway**. If you are not sure, don't install it.
+1. Download [`Satas-Setup-1.33.0.exe`](../../releases/download/v1.33.0/Satas-Setup-1.33.0.exe).
+2. Your browser may say that the file is **not commonly downloaded**. If you trust this page, choose **Keep** (in Edge: **⋯ → Keep → Show more → Keep anyway**).
+3. Run it. No administrator needed, nothing else to download, on a new PC or an old one.
+4. Windows will probably show a blue **"Windows protected your PC"** box. That is because I have not bought a certificate to sign the file, so Windows does not know me. If you trust this page, press **More info → Run anyway**. If you are not sure, don't install it.
 
 </details>
 
@@ -189,11 +190,11 @@ For macOS 12 or newer, on Apple chips (M1 and later) and on Intel.
 
 One file for all the usual kinds of Linux (Ubuntu, Mint, Debian, Fedora, Arch, openSUSE and more). There is nothing to install.
 
-1. Download [`Satas-1.32.0-x86_64.AppImage`](../../releases/download/v1.32.0/Satas-1.32.0-x86_64.AppImage). Keep it in a place where it can stay, like your home folder.
+1. Download [`Satas-1.33.0-x86_64.AppImage`](../../releases/download/v1.33.0/Satas-1.33.0-x86_64.AppImage). Keep it in a place where it can stay, like your home folder.
 2. Right-click the file → **Properties** → allow it to run as a program.
 3. Double-click it. To have Satas in your list of apps, turn on **Settings → Show Satas in the app menu**.
 
-It does not start? Take `Satas-1.32.0-linux-x64.tar.gz` instead: [how to](docs/INSTALL.md#linux).
+It does not start? Take `Satas-1.33.0-linux-x64.tar.gz` instead: [how to](docs/INSTALL.md#linux).
 
 <p align="center">
   <img src="images/linux.jpg" alt="Satas on Linux" width="70%">
@@ -205,9 +206,9 @@ It does not start? Take `Satas-1.32.0-linux-x64.tar.gz` instead: [how to](docs/I
 <summary><b>📱 Android 7 or newer</b></summary>
 <br>
 
-1. On the phone, download [`Satas-Android-1.2.0.apk`](../../releases/download/v1.32.0/Satas-Android-1.2.0.apk).
+1. On the phone, download [`Satas-Android-1.3.0.apk`](../../releases/download/v1.33.0/Satas-Android-1.3.0.apk).
 2. Open the file. The first time, Android asks if your browser may install apps: allow it for this one time.
-3. Google Play Protect may want to **scan** the app, because it does not come from the Play Store. Let it scan, and keep Play Protect on.
+3. Google Play Protect may want to **scan** the app, because it does not come from the Play Store. Let it scan, and keep Play Protect on. If it says that it does not know the developer, and you trust this page, tap **More details → Install anyway**.
 
 Almost every phone since about 2017 can run it (64-bit ARM). [More about installing](docs/INSTALL.md#android).
 
@@ -238,13 +239,13 @@ Satas for Windows and Linux can show how you use your keyboard and mouse: your m
 
 ## 🧪 Tested?
 
-Yes. I have checked its features myself, on **my own Windows 11 laptop**. That is one PC. I could not try Windows 10, a desktop PC or every brand of drive, so something may look or work differently on yours. Version 1.28.0 was also installed and tried on a completely fresh Windows 11 inside a virtual machine: first start, every tab, getting the download tools, a real download and removing it again. 1.32.0 was installed over 1.28.0 there and opened, too. Its Downloads page was tried with real public links, and the rest passed its automatic tests. I have not used it for long yet. If you find a problem, [tell me](../../issues/new/choose) so I can look at it.
+Yes. I have checked its features myself, on **my own Windows 11 laptop**. That is one PC. I could not try Windows 10, a desktop PC or every brand of drive, so something may look or work differently on yours. Version 1.28.0 was also installed and tried on a completely fresh Windows 11 inside a virtual machine: first start, every tab, getting the download tools, a real download and removing it again. The new version was tried there too: an older copy found the new one on GitHub, fetched it, and put it in place, once with the button and once by itself after closing. Version 1.33.0 was installed over 1.32.0 and opened, and its DNS page switched to a server with encryption and to one without. The rest passed its automatic tests. I have not used it for long yet. If you find a problem, [tell me](../../issues/new/choose) so I can look at it.
 
 **The Linux version is still young.** It was started, with its window checked, on Ubuntu 22.04, Debian 13, Fedora 44, Arch, openSUSE Tumbleweed and AlmaLinux 8. That was inside a virtual machine, **not yet on a real Linux PC**. Wi-Fi, real graphics cards and the window that asks for your password could not be tried there.
 
 **The Mac version** stays at 1.27.0 for now. I have no Mac. It was built, tested automatically and opened page by page on GitHub's own Macs, one with an Apple chip and one with Intel. Battery, Wi-Fi, Touch ID and drives on USB could not be tried there. If you have a Mac, please [tell me](../../issues/new/choose) how it works.
 
-**The Android version is new too.** I have tried version 1.0.0 on my own phone. 1.2.0 passed its automatic tests, but it was not tried on a real phone yet. There are thousands of kinds of Android phones, so something may work differently on yours.
+**The Android version is new too.** I have tried version 1.0.0 on my own phone. 1.3.0 passed its automatic tests, but it was not tried on a real phone yet. There are thousands of kinds of Android phones, so something may work differently on yours.
 
 Satas is given as it is, without any guarantee. Keep a backup of important files, as you should with any program.
 
