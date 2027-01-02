@@ -2,6 +2,7 @@ import '../core/keep.dart';
 import 'package:flutter/material.dart';
 
 import '../core/store.dart';
+import '../ui/dns_icon.dart';
 import '../ui/glass.dart';
 import '../ui/theme.dart';
 import '../win/dns.dart';
@@ -75,12 +76,20 @@ class _DnsPageState extends State<DnsPage> {
 
   Future<void> _use(DnsServer? s) async {
     final strict = Store.flagOf('dns_strict');
+    if (s != null && strict && !s.secret) {
+      return setState(() {
+        msgBad = true;
+        msg = '${s.name} has no encryption. Turn off "Encrypted only" to use it.';
+      });
+    }
     final ok = await showDialog<bool>(
       context: context,
       builder: (x) => AlertDialog(
         title: Text(s == null ? 'Go back to automatic DNS?' : 'Use ${s.name} on this PC?'),
         content: Text(s == null
             ? 'Your router / internet provider will answer name lookups again, not encrypted.\n\nLinux will ask for your password.'
+            : !s.secret
+            ? 'Every app on this PC will use ${s.name} (${s.ips.join(', ')}).\n\nIt is not encrypted: your internet provider can see every site name you open.\n\nLinux will ask for your password.'
             : 'Every app on this PC will use ${s.name} (${s.ips.join(', ')}), encrypted with DNS-over-TLS${resolvedHere ? '' : ' where this Linux can do that (it needs systemd-resolved)'}.\n'
                 '${strict ? 'Encrypted only is on: if the server is down, sites will not open until you go back to automatic.' : 'If the encrypted way fails, Linux falls back to normal DNS so the internet keeps working.'}\n\n'
                 'Linux will ask for your password.'),
@@ -116,7 +125,7 @@ class _DnsPageState extends State<DnsPage> {
     final cur = _current;
     final using = cur.isEmpty ? null : dnsByIp(cur.first);
     // "fastest" means within the chosen kind; on All, family filters are left out
-    final answered = list.where((s) => ping[s.name]?.$1 != null && (k != 'all' || s.kind != 'family')).toList()..sort((a, b) => ping[a.name]!.$1!.compareTo(ping[b.name]!.$1!));
+    final answered = list.where((s) => s.secret && ping[s.name]?.$1 != null && (k != 'all' || s.kind != 'family')).toList()..sort((a, b) => ping[a.name]!.$1!.compareTo(ping[b.name]!.$1!));
     return GlassPage(
       loading: testing.isNotEmpty && ping.isNotEmpty,
       title: 'Private DNS',
@@ -164,12 +173,15 @@ class _DnsPageState extends State<DnsPage> {
     return Glass(
       tint: on ? AppColors.green : null,
       child: Row(children: [
+        DnsIcon(s.name, size: 44),
+        const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Flexible(child: Text(s.name, style: T.title)),
               const SizedBox(width: 8),
               Pill(dnsKinds[s.kind]!, AppColors.cyan),
+              if (!s.secret) ...[const SizedBox(width: 6), Pill('Not encrypted', AppColors.amber)],
               if (on) ...[const SizedBox(width: 6), Pill('In use', AppColors.green, icon: Icons.check_rounded)],
             ]),
             const SizedBox(height: 4),
