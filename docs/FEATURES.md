@@ -111,7 +111,7 @@ Scan and record only your own devices and networks.
 
 ## 🔄 Updates
 
-Programs, Windows, drivers and the tools Satas uses, in one list. Update one, or everything. Every tool has its own update icon.
+Programs, Windows, drivers and the tools Satas uses, in one list. Update one, or everything. Every tool has its own update icon. Satas keeps itself up to date too, if you want: **Settings → Update Satas**.
 
 ## 🎨 Look and more
 
