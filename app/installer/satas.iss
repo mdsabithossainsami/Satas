@@ -2,7 +2,7 @@
 ; Installs for the current user only (no admin), into %LOCALAPPDATA%\Programs\Satas.
 
 #define AppName "Satas"
-#define AppVersion "1.32.0"
+#define AppVersion "1.33.0"
 #define Src "..\build\windows\x64\runner\Release"
 ; Microsoft Visual C++ files that Satas.exe needs and a clean Windows does not have. They come with Visual Studio's
 ; Build Tools; look for your version number under VC\Redist\MSVC, or give the folder: ISCC /DCrt="..." installer\satas.iss
@@ -19,6 +19,15 @@ AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher=Satas
+AppPublisherURL=https://github.com/mdsabithossainsami/Satas
+AppSupportURL=https://github.com/mdsabithossainsami/Satas
+AppCopyright=Copyright (C) 2026 Satas
+; Who made the file and which version it is: Windows shows this, and a file that leaves it empty looks suspicious to virus scanners.
+VersionInfoVersion={#AppVersion}
+VersionInfoProductVersion={#AppVersion}
+VersionInfoCompany=Satas
+VersionInfoProductName=Satas
+VersionInfoDescription=Satas Setup
 DefaultDirName={localappdata}\Programs\Satas
 DefaultGroupName=Satas
 DisableProgramGroupPage=yes
@@ -58,6 +67,8 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 ; The recorder goes on at once, also when Satas is not opened now (only if it was switched on).
 Filename: "{app}\Satas.exe"; Parameters: "--tracker"; Flags: nowait; Check: RecorderOn
 Filename: "{app}\Satas.exe"; Description: "Open Satas now"; Flags: nowait postinstall skipifsilent
+; Satas updates itself: it runs this setup quietly and wants to be opened again.
+Filename: "{app}\Satas.exe"; Flags: nowait; Check: OpenAgain
 
 [UninstallRun]
 Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM Satas.exe"; Flags: runhidden; RunOnceId: "StopSatas"
@@ -77,6 +88,11 @@ end;
 function BarOn: Boolean;
 begin
   Result := RegValueExists(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'Satas bar');
+end;
+
+function OpenAgain: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:OPENSATAS|0}') = '1');
 end;
 
 function RecorderOn: Boolean;
