@@ -13,6 +13,7 @@ import '../ui/tool_row.dart';
 import '../win/tools.dart';
 import '../win/pc_updates.dart';
 import '../win/updates.dart';
+import 'self_update_card.dart';
 import 'tools/common.dart' show glassInput;
 
 /// Everything on this PC that can be updated, in one place.
@@ -389,10 +390,7 @@ class _UpdatesPageState extends State<UpdatesPage> with PartsAware {
               right: GlassButton(listStep == null ? 'Update now' : '$listStep', icon: Icons.refresh_rounded, primary: false, busy: listStep != null, onPressed: listStep == null ? _lists : null)),
         ]),
       ),
-      Glass(
-        child: _row(Icons.auto_awesome_rounded, AppColors.cyan, 'Satas itself', 'Get the newest setup file and run it over this one. Your data is kept.',
-            right: GlassButton('Newest Satas', icon: Icons.open_in_new_rounded, primary: false, onPressed: () => PhoneApi.openLink('https://github.com/mdsabithossainsami/Satas/releases/latest'))),
-      ),
+      const SelfUpdateCard(),
     ];
   }
 
