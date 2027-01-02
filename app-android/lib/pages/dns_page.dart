@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/api.dart';
 import '../core/store.dart';
+import '../ui/dns_icon.dart';
 import '../ui/glass.dart';
 import '../ui/theme.dart';
 import 'tools/common.dart' show glassInput;
@@ -30,6 +31,10 @@ const dnsServers = [
   DnsServer('Quad9 fast routes', 'dns11.quad9.net', 'safe', 'Quad9 that finds nearer video servers, but shares part of your address', 'Quad9, Switzerland (non-profit)'),
   DnsServer('CIRA protected', 'protected.canadianshield.cira.ca', 'safe', 'Blocks virus and phishing sites', 'CIRA, Canada (non-profit)'),
   DnsServer('Yandex safe', 'safe.dot.dns.yandex.net', 'safe', 'Blocks harmful sites, but run by a Russian company', 'Yandex, Russia'),
+  DnsServer('Gcore', 'gcoredns.com', 'fast', 'No filter, many servers around the world', 'Gcore, Luxembourg'),
+  DnsServer('OpenDNS', 'dns.opendns.com', 'fast', 'Old and stable, run by Cisco. Blocks known phishing sites', 'Cisco, USA'),
+  DnsServer('AliDNS', 'dns.alidns.com', 'fast', 'Fast in Asia, but run by a Chinese company', 'Alibaba, China'),
+  DnsServer('Yandex', 'common.dot.dns.yandex.net', 'fast', 'No filter, but run by a Russian company', 'Yandex, Russia'),
   DnsServer('Cloudflare', 'one.one.one.one', 'fast', 'Usually the fastest. Good for gaming and streaming, blocks nothing', 'Cloudflare, USA'),
   DnsServer('Google', 'dns.google', 'fast', 'Very reliable on slow networks, but Google runs it', 'Google, USA'),
   DnsServer('Mullvad', 'dns.mullvad.net', 'fast', 'No filter, no logs. Best for privacy without blocking', 'Mullvad, Sweden'),
@@ -49,6 +54,8 @@ const dnsServers = [
   DnsServer('CIRA family', 'family.canadianshield.cira.ca', 'family', 'Blocks harmful and adult sites', 'CIRA, Canada (non-profit)'),
   DnsServer('AdGuard family', 'family.adguard-dns.com', 'family', 'Blocks ads and adult sites, safe search on', 'AdGuard, Cyprus'),
   DnsServer('Cloudflare family', 'family.cloudflare-dns.com', 'family', 'Fast, blocks malware and adult sites', 'Cloudflare, USA'),
+  DnsServer('OpenDNS FamilyShield', 'familyshield.opendns.com', 'family', 'Blocks adult sites, nothing to set up', 'Cisco, USA'),
+  DnsServer('Yandex family', 'family.dot.dns.yandex.net', 'family', 'Blocks harmful and adult sites, but run by a Russian company', 'Yandex, Russia'),
   DnsServer('CleanBrowsing family', 'family-filter-dns.cleanbrowsing.org', 'family', 'The strictest, good for a child\'s phone', 'CleanBrowsing, USA'),
 ];
 
@@ -203,7 +210,10 @@ class _DnsPageState extends State<DnsPage> with WidgetsBindingObserver {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             CardHeader(Icons.dns_rounded, AppColors.cyan, 'In use now', trailing: c == null ? null : _pingPill(c)),
             const SizedBox(height: 12),
-            Text(c ?? (now['active'] == true ? 'Automatic, encrypted' : 'Your network\'s DNS'), style: T.num),
+            Row(children: [
+              if (c != null) ...[DnsIcon(known?.name ?? c, size: 34), const SizedBox(width: 10)],
+              Expanded(child: Text(c ?? (now['active'] == true ? 'Automatic, encrypted' : 'Your network\'s DNS'), style: T.num)),
+            ]),
             const SizedBox(height: 4),
             Text(
               known?.best ?? (c != null || now['active'] == true ? 'Encrypted, so your internet company can\'t read the names' : 'Not encrypted: your internet company can see every site name'),
@@ -240,6 +250,7 @@ class _DnsPageState extends State<DnsPage> with WidgetsBindingObserver {
                   onPressed: () => copyText(context, 'adb shell pm grant com.satas.phone android.permission.WRITE_SECURE_SETTINGS')),
             ]),
           ),
+        const Text('Comodo, Verisign and Alternate DNS are missing here on purpose: they do not offer the encrypted DNS that Android needs. Satas on a PC has them.', style: T.small, textAlign: TextAlign.center),
         const Text('Testing contacts each server once. A VPN can use its own DNS instead of this one.', style: T.small, textAlign: TextAlign.center),
       ],
     );
@@ -252,6 +263,8 @@ class _DnsPageState extends State<DnsPage> with WidgetsBindingObserver {
       tint: on ? AppColors.green : null,
       padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
       child: Row(children: [
+        DnsIcon(d.name),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
