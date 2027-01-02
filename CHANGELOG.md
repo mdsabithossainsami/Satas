@@ -1,5 +1,23 @@
 # What changed
 
+## 1.33.0 for Windows and Linux, 1.3.0 for Android
+
+**Satas keeps itself up to date**
+- **Settings → Update Satas**: which version you have, whether there is a newer one, and one button that brings it
+- **Look for a new Satas**: asks this GitHub page once a day and tells you. On from the start, and you can turn it off
+- Windows and Linux: **Update by itself** gets the new one in the background. Windows puts it in place when you close Satas, Linux at once, for the next start. Off from the start. The .deb package you built yourself still asks for your password
+- Android: **Get it by itself** on Wi-Fi. Android always asks you before it installs
+- Every file is compared with the checksum GitHub shows before it is used
+
+**DNS**
+- Every provider has its own small mark, so you find it faster
+- New on a PC: Gcore, AliDNS, Yandex (three kinds), Comodo Secure DNS, Verisign Public DNS and Alternate DNS. Satas says clearly which of them are **not encrypted**
+- New on Android: Gcore, OpenDNS (two kinds), AliDNS and Yandex (two more kinds)
+- Linux: several servers of the Safety list could not be switched on. They can now
+
+**Small things**
+- Messages at the bottom with a button go away by themselves again
+
 ## 1.32.0 for Windows and Linux, 1.2.0 for Android
 
 **Downloads**
