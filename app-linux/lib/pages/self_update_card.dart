@@ -10,7 +10,18 @@ import '../win/ytdlp.dart';
 
 /// Satas itself: which version this is, whether there is a newer one, and the button that brings it.
 class SelfUpdateCard extends StatefulWidget {
-  const SelfUpdateCard({super.key});
+  final bool ask; // looks at once when it is shown
+  const SelfUpdateCard({super.key, this.ask = true});
+
+  /// "Update by itself" has put a new one in place, or found one: every card shows it.
+  static void tell(NewSatas n, {required bool done}) {
+    _SelfUpdateCardState._next = n;
+    _SelfUpdateCardState._asked = true;
+    _SelfUpdateCardState._done = done;
+    _news.value++;
+  }
+
+  static final _news = ValueNotifier(0);
   @override
   State<SelfUpdateCard> createState() => _SelfUpdateCardState();
 }
@@ -22,11 +33,19 @@ class _SelfUpdateCardState extends State<SelfUpdateCard> {
   static String? _say, _err;
 
   void _set(void Function() f) => mounted ? setState(f) : f();
+  void _fresh() => _set(() {});
+
+  @override
+  void dispose() {
+    SelfUpdateCard._news.removeListener(_fresh);
+    super.dispose();
+  }
 
   @override
   void initState() {
     super.initState();
-    if (!_asked && !_busy && !_done) _check();
+    SelfUpdateCard._news.addListener(_fresh);
+    if (widget.ask && !_asked && !_busy && !_done) _check();
   }
 
   Future<void> _check() async {
@@ -50,6 +69,14 @@ class _SelfUpdateCardState extends State<SelfUpdateCard> {
       _busy = false;
       _say = null;
     });
+  }
+
+  /// Turned on: a new one is fetched now, not a day later.
+  Future<void> _byItself(bool v) async {
+    _set(() => SelfUpdate.byItself = v);
+    if (!v || _busy || _done) return;
+    if (_next == null) await _check();
+    if (_next != null && SelfUpdate.byItself) await _install(_next!);
   }
 
   Future<void> _choose() async {
@@ -110,8 +137,17 @@ class _SelfUpdateCardState extends State<SelfUpdateCard> {
     if (!await SelfUpdate.restart()) _set(() => _err = 'Close Satas and open it again to use the new one.');
   }
 
+  Widget _switch(IconData i, Color c, String title, String sub, bool v, ValueChanged<bool>? on) => Row(children: [
+        IconBadge(i, c, size: 36),
+        const SizedBox(width: 12),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: T.title), const SizedBox(height: 2), Text(sub, style: T.small)])),
+        const SizedBox(width: 12),
+        Switch(value: v, onChanged: on),
+      ]);
+
   @override
   Widget build(BuildContext context) {
+    final look = SelfUpdate.looks;
     final n = _next, v = SelfUpdate.version;
     final sub = _done
         ? 'Satas ${n!.version} is in place. It opens with the next start.'
@@ -139,6 +175,18 @@ class _SelfUpdateCardState extends State<SelfUpdateCard> {
             if (n != null && n.page.isNotEmpty) GlassButton('What is new', icon: Icons.open_in_new_rounded, primary: false, onPressed: () => PhoneApi.openLink(n.page)),
           ],
         ]),
+        if (SelfUpdate.online && SelfUpdate.kind != Kind.other) ...[
+          const Divider(height: 28),
+          _switch(Icons.notifications_rounded, AppColors.pink, 'Look for a new Satas', 'Asks GitHub once a day, when Satas opens, and tells you', look, (v) => setState(() => SelfUpdate.looks = v)),
+          const SizedBox(height: 14),
+          _switch(
+              Icons.download_done_rounded,
+              AppColors.green,
+              'Update by itself',
+              SelfUpdate.canByItself ? 'Gets the new one and puts it in place. It opens with the next start' : 'Not for the .deb package: Linux asks for your password each time',
+              look && SelfUpdate.byItself,
+              look && SelfUpdate.canByItself ? _byItself : null),
+        ],
         const SizedBox(height: 10),
         Text(
             '${SelfUpdate.online ? 'It comes from the GitHub page of Satas and is checked before it is used.' : 'This version is not on GitHub.'} Installed as ${SelfUpdate.kindText}. Your data stays as it is.',

@@ -127,9 +127,18 @@ class SelfUpdate {
     }
   }
 
-  /// At the start of Satas, once a day at most, and only when "keep up to date" is on.
+  /// Look for a new version once a day.
+  static bool get looks => Store.flagOf('self_look', def: Store.flagOf('upd_auto', def: true));
+  static set looks(bool v) => Store.setFlag('self_look', v);
+
+  /// Also put it in place without asking. A package needs the password, so that one always asks.
+  static bool get canByItself => kind == Kind.appImage || kind == Kind.folder;
+  static bool get byItself => canByItself && Store.flagOf('self_get');
+  static set byItself(bool v) => Store.setFlag('self_get', v);
+
+  /// At the start of Satas, once a day at most, and only when the user wants it.
   static Future<NewSatas?> checkQuietly() async {
-    if (!online || !Store.flagOf('upd_auto', def: true)) return null;
+    if (!online || !looks) return null;
     final last = DateTime.tryParse(Store.get('self_last') ?? '');
     if (last != null && DateTime.now().difference(last).inHours.abs() < 20) return null;
     try {
