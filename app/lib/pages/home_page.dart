@@ -398,7 +398,7 @@ class _HomePageState extends State<HomePage> with LiveState, PartsAware {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
-        duration: const Duration(seconds: 6),
+        persist: false, duration: const Duration(seconds: 6),
         content: Text('Full speed on, ${fmtBytes(r.$1)} of memory freed${heavy == null ? '' : '. ${heavy.name} is using ${heavy.cpu.round()}% of the processor'}'),
         action: heavy == null ? null : SnackBarAction(label: 'See apps', onPressed: () => SubPage.open(context, const ProcessorPage())),
       ));
