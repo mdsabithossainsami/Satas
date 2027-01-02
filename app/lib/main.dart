@@ -19,6 +19,7 @@ import 'pages/home_page.dart';
 import 'pages/security_page.dart';
 import 'pages/tasks_page.dart';
 import 'pages/search.dart';
+import 'pages/self_update_card.dart';
 import 'pages/settings_page.dart';
 import 'core/roots.dart';
 import 'ui/glass.dart';
@@ -28,6 +29,7 @@ import 'ui/theme.dart';
 import 'win/alerts.dart';
 import 'win/disk.dart';
 import 'win/native.dart';
+import 'win/self_update.dart';
 import 'win/tracker.dart';
 import 'win/ytdlp.dart';
 import 'pages/activity_page.dart';
@@ -150,15 +152,22 @@ class _ShellState extends State<Shell> {
   late int tab = tabIndex(TabOrder.of([for (final t in movableTabs) t.$2]).firstWhere((l) => !TabOrder.hidden.contains(l), orElse: () => 'Settings'));
   final _keys = <int, GlobalKey<NavigatorState>>{};
   late final _built = <int>{tab};
-  Timer? clip;
+  Timer? clip, _news;
+  // "Update by itself": the new Satas takes its place when this window is closed.
+  late final _end = AppLifecycleListener(onExitRequested: () async {
+    if (SelfUpdate.byItself && SelfUpdate.i.file != null) await SelfUpdate.i.run(open: false);
+    return AppExitResponse.exit;
+  });
   String? lastClip;
 
   @override
   void initState() {
     super.initState();
     goTab.addListener(_go);
+    _end; // starts to listen
     TabOrder.changes.addListener(_again);
     DlManager.i.load();
+    _news = Timer(const Duration(seconds: 12), _newer);
     clip = Timer.periodic(const Duration(milliseconds: 1500), (_) => _checkClip());
   }
 
@@ -167,6 +176,8 @@ class _ShellState extends State<Shell> {
     goTab.removeListener(_go);
     TabOrder.changes.removeListener(_again);
     clip?.cancel();
+    _news?.cancel();
+    _end.dispose();
     super.dispose();
   }
 
@@ -192,6 +203,17 @@ class _ShellState extends State<Shell> {
     });
   }
 
+  /// Once a day: is there a newer Satas?
+  Future<void> _newer() async {
+    if (!await SelfUpdate.i.daily() || !mounted) return;
+    final u = SelfUpdate.i, ready = u.file != null;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      persist: false, duration: const Duration(seconds: 12),
+      content: Text(ready ? 'Satas ${u.next!.version} is ready. It is put in place when you close Satas.' : 'Satas ${u.next!.version} is here'),
+      action: SnackBarAction(label: ready ? 'Now' : 'Update', onPressed: () => mounted ? updateSatasNow(context, tell: true) : null),
+    ));
+  }
+
   // "Offer copied links": off unless the user turns it on in Downloads settings.
   Future<void> _checkClip() async {
     if (!Store.flagOf('dl_clip')) return;
@@ -201,7 +223,7 @@ class _ShellState extends State<Shell> {
     lastClip = t;
     if (first || !looksLikeLink(t) || !mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      duration: const Duration(seconds: 8),
+      persist: false, duration: const Duration(seconds: 8),
       content: Text('Copied a link from ${Uri.tryParse(t)?.host ?? 'the web'}. Download it?'),
       action: SnackBarAction(label: 'Download', onPressed: () {
         pendingLink.value = t;
