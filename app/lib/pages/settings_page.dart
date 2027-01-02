@@ -14,6 +14,7 @@ import '../win/backup.dart';
 import 'arrange_tabs.dart';
 import 'backup_page.dart';
 import 'friends.dart';
+import 'self_update_card.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -123,6 +124,8 @@ class _SettingsPageState extends State<SettingsPage> {
           onChanged: (i) => UiPrefs.setTextScale(const [0.92, 1.0, 1.1, 1.2][i]),
         ),
       ),
+      const SectionLabel('Update Satas'),
+      const SelfUpdateCard(),
       const SectionLabel('More free apps'),
       const FriendCards(),
       const SectionLabel('Background'),
