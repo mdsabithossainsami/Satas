@@ -122,6 +122,7 @@ class _ShellState extends State<Shell> {
   late final _built = <int>{tab};
   Timer? clip;
   String? lastClip;
+  bool _clipInitialized = false;
 
   @override
   void initState() {
@@ -164,12 +165,18 @@ class _ShellState extends State<Shell> {
 
   // "Offer copied links": off unless the user turns it on in Downloads settings.
   Future<void> _checkClip() async {
-    if (!Store.flagOf('dl_clip')) return;
+    if (!Store.flagOf('dl_clip')) {
+      _clipInitialized = false;
+      lastClip = null;
+      return;
+    }
     final t = (await Clipboard.getData('text/plain'))?.text?.trim();
-    if (t == null || t == lastClip) return;
-    final first = lastClip == null;
+    if (!mounted || !Store.flagOf('dl_clip')) return;
+    // Even an empty clipboard is a valid baseline for the next copy.
+    final changed = _clipInitialized && t != lastClip;
+    _clipInitialized = true;
     lastClip = t;
-    if (first || !looksLikeLink(t) || !mounted) return;
+    if (!changed || t == null || !looksLikeLink(t)) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       duration: const Duration(seconds: 8),
       content: Text('Copied a link from ${Uri.tryParse(t)?.host ?? 'the web'}. Download it?'),
