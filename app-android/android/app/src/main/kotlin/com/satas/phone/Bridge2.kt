@@ -44,6 +44,13 @@ class Bridge2(private val a: Activity) {
         fun l(k: String) = call.argument<List<String>>(k) ?: emptyList()
         when (call.method) {
             "phoneInfo" -> async(r) { DeviceInfo.all(a) }
+            "selfInfo" -> async(r) { SelfUpdate.info(a) }
+            "selfCheck" -> async(r) { SelfUpdate.check(a, s("path"), s("sha"), s("version")) }
+            "openSelfInstall" -> bg.execute {
+                val bad = try { SelfUpdate.check(a, s("path"), s("sha"), s("version")) } catch (e: Exception) { e.message ?: "The file could not be checked." }
+                main.post { r.success(bad ?: try { SelfUpdate.install(a, s("path")) } catch (e: Exception) { "Android did not open its installer. Get the file from the GitHub page." }) }
+            }
+            "onWifi" -> async(r) { Dl.onWifi(a) }
             "dnsNow" -> async(r) { DnsTool.current(a) }
             "dnsPing" -> async(r) { DnsTool.ping(s("host")) }
             "dnsSet" -> async(r) { DnsTool.set(a, call.argument<String>("host")) }
