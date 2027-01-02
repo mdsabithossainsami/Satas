@@ -182,7 +182,7 @@ class _TasksPageState extends State<TasksPage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
-        content: Text('Deleted "${t.title}"'),
+        persist: false, content: Text('Deleted "${t.title}"'),
         action: SnackBarAction(
           label: 'Undo',
           onPressed: () {

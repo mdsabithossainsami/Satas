@@ -263,7 +263,7 @@ Future<void> checkClipboardLink(BuildContext context, void Function(String url) 
   if (!context.mounted) return;
   final host = Uri.tryParse(u)?.host.replaceFirst('www.', '') ?? u;
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-    duration: const Duration(seconds: 8),
+    persist: false, duration: const Duration(seconds: 8),
     behavior: SnackBarBehavior.floating,
     content: Text('Copied link from $host. Download it?'),
     action: SnackBarAction(label: 'Download', onPressed: () => open(u)),

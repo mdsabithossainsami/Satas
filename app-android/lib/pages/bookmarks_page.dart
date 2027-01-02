@@ -847,7 +847,7 @@ mixin _BmPageMixin<W extends StatefulWidget> on State<W> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
-        content: Text(msg),
+        persist: false, content: Text(msg),
         duration: const Duration(seconds: 4),
         action: SnackBarAction(
           label: 'Undo',
