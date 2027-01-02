@@ -18,13 +18,13 @@ Everything is in one folder on your PC: `%LOCALAPPDATA%\Satas` on Windows, `~/Li
 - **When you use something that needs it:** downloads, link and website checks, speed test, your public address, sharing, VPN list, website lists. The website you use sees your request, as it would in a browser.
 - **When a page for a download shows nothing at first:** Satas on a PC opens it once more in your own browser program, with that separate profile. If you signed in there, your sign-in goes only to the website it belongs to. Satas never sees your password.
 - **Use my browser sign-in** (Downloads, off from the start): only if you turn it on, Satas reads the sign-in of your own browser on this PC and sends it only to that website.
-- **About once a day:** a look for new versions of the tools it has fetched and, on Linux, of Satas itself (GitHub) and of your programs (the update tool of Windows, of macOS and Homebrew, or of your Linux).
+- **About once a day:** a look for new versions of the tools it has fetched, of Satas itself (GitHub; on Windows, Linux and Android), and of your programs (the update tool of Windows, of macOS and Homebrew, or of your Linux).
 - **About once a week:** the website lists.
 - **When you press "Install now"** for DockFinder or Dhaal: their pages on GitHub. Nothing is fetched before.
 
 The number of blocked ads on Home comes from Dhaal on the same PC. Satas asks only for the sums, never which pages, and sends them nowhere.
 
-You can turn off the automatic updates in **Updates**, and the weekly link check in **Explore**.
+You can turn off the look for a new Satas in **Settings → Update Satas**, the other automatic updates in **Updates**, and the weekly link check in **Explore**.
 
 ## What is on from the start
 
@@ -51,7 +51,7 @@ Satas on Android asks for a permission only for the part that needs it:
 
 It does **not** ask for Accessibility, for reading your notifications, or for your SMS, contacts or calls.
 
-It goes online for the part you use (downloads, music, lyrics, link check, speed test, website lists), for the music lists you told it to follow, and at most once a day, before a download, to look for a new yt-dlp on GitHub.
+It goes online for the part you use (downloads, music, lyrics, link check, speed test, website lists), for the music lists you told it to follow, at most once a day, before a download, to look for a new yt-dlp on GitHub, and once a day to look there for a new Satas (**Settings → Update Satas** turns that off).
 
 ## Delete everything
 
