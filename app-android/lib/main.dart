@@ -12,6 +12,7 @@ import 'core/format.dart';
 import 'core/guard.dart';
 import 'core/nav.dart';
 import 'core/profile.dart';
+import 'core/self_update.dart';
 import 'core/store.dart';
 import 'core/ui_prefs.dart';
 import 'pages/downloader_page.dart' show DownloaderPage, findUrl, checkClipboardLink;
@@ -202,6 +203,24 @@ class _ShellState extends State<Shell> with TickerProviderStateMixin, WidgetsBin
     await PhoneApi.ensureService();
     // LocalSend only runs when you switch it on (Share page).
     if (await Store.flag('ls_on')) ls.start();
+    Future.delayed(const Duration(seconds: 8), _newer);
+  }
+
+  /// Once a day: is there a newer Satas?
+  Future<void> _newer() async {
+    if (!mounted || !await SelfUpdate.i.daily() || !mounted) return;
+    final u = SelfUpdate.i, ready = u.file != null;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      persist: false, duration: const Duration(seconds: 10),
+      content: Text('Satas ${u.next!.version} is ${ready ? 'ready' : 'here'}'),
+      action: SnackBarAction(label: ready ? 'Install' : 'See', onPressed: () {
+        if (ready) {
+          u.install();
+        } else if (mounted) {
+          SubPage.open(context, const SettingsPage());
+        }
+      }),
+    ));
   }
 
   @override
