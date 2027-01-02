@@ -18,6 +18,7 @@ import 'pages/memory_page.dart';
 import 'pages/security_page.dart';
 import 'pages/tasks_page.dart';
 import 'pages/search.dart';
+import 'pages/self_update_card.dart';
 import 'pages/settings_page.dart';
 import 'ui/glass.dart';
 import 'ui/liquid.dart';
@@ -178,13 +179,16 @@ class _ShellState extends State<Shell> {
     });
   }
 
-  /// Once a day: is there a newer Satas? Only says so; the user decides.
+  /// Once a day: is there a newer Satas? Puts it in place only when "Update by itself" is on.
   Future<void> _newer() async {
     final n = await SelfUpdate.checkQuietly();
     if (n == null || !mounted) return;
+    final done = SelfUpdate.byItself && await SelfUpdate.install(n, (_) {}) == null;
+    SelfUpdateCard.tell(n, done: done);
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      duration: const Duration(seconds: 12),
-      content: Text('Satas ${n.version} is here'),
+      persist: false, duration: const Duration(seconds: 12),
+      content: Text(done ? 'Satas ${n.version} is in place. It opens with the next start.' : 'Satas ${n.version} is here'),
       action: SnackBarAction(label: 'See', onPressed: () => _open(tabIndex('Updates'))),
     ));
   }
@@ -198,7 +202,7 @@ class _ShellState extends State<Shell> {
     lastClip = t;
     if (first || !looksLikeLink(t) || !mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      duration: const Duration(seconds: 8),
+      persist: false, duration: const Duration(seconds: 8),
       content: Text('Copied a link from ${Uri.tryParse(t)?.host ?? 'the web'}. Download it?'),
       action: SnackBarAction(label: 'Download', onPressed: () {
         pendingLink.value = t;
