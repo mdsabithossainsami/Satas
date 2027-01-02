@@ -8,6 +8,7 @@ class DnsServer {
   final String name, kind, doh, best, who;
   final List<String> ips;
   final bool plain; // answers normal (port 53) DNS too
+  bool get secret => doh.isNotEmpty; // offers encrypted DNS
   const DnsServer(this.name, this.kind, this.ips, this.doh, this.best, this.who, {this.plain = true});
 }
 
@@ -18,6 +19,7 @@ const dnsServers = [
   DnsServer('Control D ads + malware', 'ads', ['76.76.2.2', '76.76.10.2'], 'https://freedns.controld.com/p2', 'Blocks ads, trackers and harmful sites', 'Control D, Canada'),
   DnsServer('Control D ads + social', 'ads', ['76.76.2.3', '76.76.10.3'], 'https://freedns.controld.com/p3', 'Blocks ads, harmful sites and social networks. Good for studying', 'Control D, Canada'),
   DnsServer('LibreDNS no ads', 'ads', ['116.202.176.26'], 'https://doh.libredns.gr/noads', 'Small community server that blocks ads, no logs. Encrypted only', 'LibreOps, Greece', plain: false),
+  DnsServer('Alternate DNS', 'ads', ['44.222.89.164'], '', 'Blocks many ads. One far server in the USA, not encrypted', 'Alternate DNS, USA'),
   DnsServer('DNS4EU no ads', 'ads', ['86.54.11.13', '86.54.11.213'], 'https://noads.joindns4.eu/dns-query', 'Blocks ads and harmful sites under EU privacy rules', 'DNS4EU, Europe'),
   DnsServer('Quad9', 'safe', ['9.9.9.9', '149.112.112.112'], 'https://dns.quad9.net/dns-query', 'Blocks virus and phishing sites. Good for banking and everyday use', 'Quad9, Switzerland (non-profit)'),
   DnsServer('Cloudflare security', 'safe', ['1.1.1.2', '1.0.0.2'], 'https://security.cloudflare-dns.com/dns-query', 'Fast, and blocks harmful sites', 'Cloudflare, USA'),
@@ -27,6 +29,8 @@ const dnsServers = [
   DnsServer('DNS4EU protective', 'safe', ['86.54.11.1', '86.54.11.201'], 'https://protective.joindns4.eu/dns-query', 'Blocks scam and virus sites under EU privacy rules', 'DNS4EU, Europe'),
   DnsServer('Quad9 fast routes', 'safe', ['9.9.9.11', '149.112.112.11'], 'https://dns11.quad9.net/dns-query', 'Quad9 that finds nearer video servers, but shares part of your address', 'Quad9, Switzerland (non-profit)'),
   DnsServer('CIRA protected', 'safe', ['149.112.121.20', '149.112.122.20'], 'https://protected.canadianshield.cira.ca/dns-query', 'Blocks virus and phishing sites', 'CIRA, Canada (non-profit)'),
+  DnsServer('Yandex safe', 'safe', ['77.88.8.88', '77.88.8.2'], 'https://safe.dot.dns.yandex.net/dns-query', 'Blocks harmful sites, but run by a Russian company', 'Yandex, Russia'),
+  DnsServer('Comodo Secure DNS', 'safe', ['8.26.56.26', '8.20.247.20'], '', 'Blocks harmful sites. Not encrypted', 'Comodo, USA'),
   DnsServer('Cloudflare', 'fast', ['1.1.1.1', '1.0.0.1'], 'https://cloudflare-dns.com/dns-query', 'Usually the fastest. Good for gaming and streaming, blocks nothing', 'Cloudflare, USA'),
   DnsServer('Google', 'fast', ['8.8.8.8', '8.8.4.4'], 'https://dns.google/dns-query', 'Very reliable on slow networks, but Google runs it', 'Google, USA'),
   DnsServer('Mullvad', 'fast', ['194.242.2.2'], 'https://dns.mullvad.net/dns-query', 'No filter, no logs. Best for privacy without blocking. Encrypted only', 'Mullvad, Sweden', plain: false),
@@ -35,6 +39,10 @@ const dnsServers = [
   DnsServer('OpenDNS', 'fast', ['208.67.222.222', '208.67.220.220'], 'https://doh.opendns.com/dns-query', 'Old and stable, run by Cisco', 'Cisco, USA'),
   DnsServer('NextDNS', 'fast', ['45.90.28.0', '45.90.30.0'], 'https://dns.nextdns.io', 'No filter here. Make a free account to build your own filter', 'NextDNS, USA'),
   DnsServer('Control D', 'fast', ['76.76.2.0', '76.76.10.0'], 'https://freedns.controld.com/p0', 'No filter, many servers', 'Control D, Canada'),
+  DnsServer('Gcore', 'fast', ['95.85.95.85', '2.56.220.2'], 'https://gcoredns.com/dns-query', 'No filter, many servers around the world', 'Gcore, Luxembourg'),
+  DnsServer('AliDNS', 'fast', ['223.5.5.5', '223.6.6.6'], 'https://dns.alidns.com/dns-query', 'Fast in Asia, but run by a Chinese company', 'Alibaba, China'),
+  DnsServer('Yandex', 'fast', ['77.88.8.8', '77.88.8.1'], 'https://common.dot.dns.yandex.net/dns-query', 'No filter, but run by a Russian company', 'Yandex, Russia'),
+  DnsServer('Verisign Public DNS', 'fast', ['64.6.64.6', '64.6.65.6'], '', 'Stable, blocks nothing. Not encrypted', 'UltraDNS, USA (Verisign before)'),
   DnsServer('Quad9 unfiltered', 'fast', ['9.9.9.10', '149.112.112.10'], 'https://dns10.quad9.net/dns-query', 'Quad9 without blocking', 'Quad9, Switzerland (non-profit)'),
   DnsServer('DNS4EU unfiltered', 'fast', ['86.54.11.100', '86.54.11.200'], 'https://unfiltered.joindns4.eu/dns-query', 'No filter, EU privacy rules', 'DNS4EU, Europe'),
   DnsServer('Wikimedia', 'fast', ['185.71.138.138'], 'https://wikimedia-dns.org/dns-query', 'Made to open Wikipedia where it is blocked. Encrypted only', 'Wikimedia Foundation (non-profit)', plain: false),
@@ -48,6 +56,7 @@ const dnsServers = [
   DnsServer('AdGuard family', 'family', ['94.140.14.15', '94.140.15.16'], 'https://family.adguard-dns.com/dns-query', 'Blocks ads and adult sites, safe search on', 'AdGuard, Cyprus'),
   DnsServer('Cloudflare family', 'family', ['1.1.1.3', '1.0.0.3'], 'https://family.cloudflare-dns.com/dns-query', 'Fast, blocks malware and adult sites', 'Cloudflare, USA'),
   DnsServer('CleanBrowsing family', 'family', ['185.228.168.168', '185.228.169.168'], 'https://doh.cleanbrowsing.org/doh/family-filter/', 'The strictest, good for a child\'s PC', 'CleanBrowsing, USA'),
+  DnsServer('Yandex family', 'family', ['77.88.8.7', '77.88.8.3'], 'https://family.dot.dns.yandex.net/dns-query', 'Blocks harmful and adult sites, but run by a Russian company', 'Yandex, Russia'),
   DnsServer('OpenDNS FamilyShield', 'family', ['208.67.222.123', '208.67.220.123'], 'https://doh.familyshield.opendns.com/dns-query', 'Blocks adult sites, nothing to set up', 'Cisco, USA'),
 ];
 
@@ -146,6 +155,7 @@ $out = @{ adapters = $ad }
 /// Sets (or resets) DNS on every real network adapter. Needs admin, so Windows asks (UAC).
 /// Returns null when done, or the reason it failed.
 Future<String?> dnsApply(DnsServer? s, {bool strict = false}) async {
+  if (s != null && strict && !s.secret) return '${s.name} has no encryption. Turn off "Encrypted only" to use it.';
   final dir = Directory.systemTemp.createTempSync('satas_dns');
   final script = File('${dir.path}\\dns.ps1');
   final out = File('${dir.path}\\result.txt');
@@ -160,15 +170,15 @@ try {
   } else {
     $list = $ips -split ','
     $fb = -not [bool]$strict
-    foreach ($ip in $list) {
+    if ($tpl) { foreach ($ip in $list) {
       if (Get-DnsClientDohServerAddress -ServerAddress $ip -ErrorAction SilentlyContinue) { Set-DnsClientDohServerAddress -ServerAddress $ip -DohTemplate $tpl -AllowFallbackToUdp $fb -AutoUpgrade $true | Out-Null }
       else { Add-DnsClientDohServerAddress -ServerAddress $ip -DohTemplate $tpl -AllowFallbackToUdp $fb -AutoUpgrade $true | Out-Null }
-    }
+    } }
     foreach ($a in $ad) {
       Set-DnsClientServerAddress -InterfaceIndex $a.ifIndex -ServerAddresses $list
       $k = "$base\$($a.InterfaceGuid)\DohInterfaceSettings"
       Remove-Item $k -Recurse -Force -ErrorAction SilentlyContinue
-      foreach ($ip in $list) { New-Item "$k\Doh\$ip" -Force | Out-Null; New-ItemProperty "$k\Doh\$ip" -Name DohFlags -PropertyType QWord -Value 1 -Force | Out-Null }
+      if ($tpl) { foreach ($ip in $list) { New-Item "$k\Doh\$ip" -Force | Out-Null; New-ItemProperty "$k\Doh\$ip" -Name DohFlags -PropertyType QWord -Value 1 -Force | Out-Null } }
     }
   }
   Clear-DnsClientCache
